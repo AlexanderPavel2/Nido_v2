@@ -1,0 +1,505 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Nido | Mi ambiente</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/ambiente.css?v=1"
+    >
+
+    <script
+        src="/static/js/ambiente.js?v=1"
+        defer
+    ></script>
+</head>
+
+<body>
+
+    <!-- ================================= -->
+    <!-- BARRA SUPERIOR -->
+    <!-- ================================= -->
+
+    <header class="amb-barra">
+
+        <a class="amb-logo" href="/panel">
+            <span class="amb-logo-icono">⌂</span>
+            <span>nido</span>
+        </a>
+
+        <nav aria-label="Navegación principal">
+
+            <a href="/panel">
+                Asistente IA
+            </a>
+
+            <a
+                href="/ambiente"
+                class="amb-enlace-activo"
+                aria-current="page"
+            >
+                Mi ambiente
+            </a>
+
+        </nav>
+
+        <button
+            id="btn-salir-ambiente"
+            class="amb-btn amb-btn-secundario"
+            type="button"
+        >
+            Cerrar sesión
+        </button>
+
+    </header>
+
+
+    <!-- ================================= -->
+    <!-- CONTENIDO -->
+    <!-- ================================= -->
+
+    <main class="amb-contenido">
+
+        <section class="amb-cabecera">
+
+            <div>
+
+                <p class="amb-etiqueta">
+                    CONTROL DEL HOGAR
+                </p>
+
+                <h1>Mi ambiente</h1>
+
+                <p>
+                    Consulta y controla los dispositivos
+                    virtuales de tu apartamento.
+                </p>
+
+                <p
+                    id="usuario-ambiente"
+                    class="amb-usuario"
+                >
+                    Verificando sesión...
+                </p>
+
+            </div>
+
+            <button
+                id="btn-actualizar"
+                class="amb-btn amb-btn-secundario"
+                type="button"
+            >
+                ↻ Actualizar estados
+            </button>
+
+        </section>
+
+        <p
+            id="mensaje-ambiente"
+            class="amb-mensaje"
+            role="status"
+            aria-live="polite"
+        >
+            
+            <nav
+                class="amb-pestanas"
+                aria-label="Seleccionar habitación"
+            >
+                <button
+                    type="button"
+                    class="amb-pestana amb-pestana-activa"
+                    data-zona="sala"
+                    aria-pressed="true"
+                >
+                    ⌂ Salón
+                </button>
+
+                <button
+                    type="button"
+                    class="amb-pestana"
+                    data-zona="dormitorio"
+                    aria-pressed="false"
+                >
+                    ▱ Dormitorio
+                </button>
+
+                <button
+                    type="button"
+                    class="amb-pestana"
+                    data-zona="entrada"
+                    aria-pressed="false"
+                >
+                    ▣ Entrada
+                </button>
+            </nav>
+
+        </p>
+
+
+        <!-- ================================= -->
+        <!-- SALA -->
+        <!-- ================================= -->
+
+        <section class="amb-zona">
+
+            <div class="amb-zona-titulo">
+
+                <span class="amb-zona-icono">⌂</span>
+
+                <div>
+                    <h2>Sala</h2>
+                    <p>Iluminación y climatización</p>
+                </div>
+
+            </div>
+
+            <div class="amb-grid">
+
+                <!-- LUZ DE SALA -->
+
+                <article class="amb-tarjeta">
+
+                    <div class="amb-tarjeta-superior">
+
+                        <div class="amb-icono">
+                            ☀
+                        </div>
+
+                        <span
+                            id="estado-luz_sala"
+                            class="amb-estado"
+                        >
+                            Cargando...
+                        </span>
+
+                    </div>
+
+                    <h3>Luz de la sala</h3>
+
+                    <p>
+                        Iluminación principal
+                        de la sala.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="amb-btn amb-btn-principal"
+                        data-clave="luz_sala"
+                        data-control="alternar"
+                        disabled
+                    >
+                        Cargando...
+                    </button>
+
+                </article>
+
+
+                <!-- AIRE ACONDICIONADO -->
+
+                <article class="amb-tarjeta">
+
+                    <div class="amb-tarjeta-superior">
+
+                        <div class="amb-icono">
+                            ◉
+                        </div>
+
+                        <span
+                            id="estado-aire_acondicionado"
+                            class="amb-estado"
+                        >
+                            Cargando...
+                        </span>
+
+                    </div>
+
+                    <h3>Aire acondicionado</h3>
+
+                    <p>
+                        Controla la temperatura virtual
+                        entre 16 y 30 °C.
+                    </p>
+
+                    <div class="amb-valor-principal">
+                        <strong id="temperatura-actual">
+                            -- °C
+                        </strong>
+                        <span>Temperatura configurada</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="amb-btn amb-btn-principal"
+                        data-clave="aire_acondicionado"
+                        data-control="alternar"
+                        disabled
+                    >
+                        Cargando...
+                    </button>
+
+                    <div class="amb-controles">
+
+                        <button
+                            type="button"
+                            class="amb-btn amb-btn-secundario"
+                            data-clave="aire_acondicionado"
+                            data-control="disminuir"
+                            disabled
+                        >
+                            − 1 °C
+                        </button>
+
+                        <button
+                            type="button"
+                            class="amb-btn amb-btn-secundario"
+                            data-clave="aire_acondicionado"
+                            data-control="aumentar"
+                            disabled
+                        >
+                            + 1 °C
+                        </button>
+
+                    </div>
+
+                    <label
+                        class="amb-label"
+                        for="temperatura-objetivo"
+                    >
+                        Establecer temperatura
+                    </label>
+
+                    <div class="amb-control-valor">
+
+                        <input
+                            id="temperatura-objetivo"
+                            type="number"
+                            min="16"
+                            max="30"
+                            step="1"
+                            value="28"
+                            disabled
+                        >
+
+                        <button
+                            type="button"
+                            class="amb-btn amb-btn-secundario"
+                            data-clave="aire_acondicionado"
+                            data-control="establecer"
+                            disabled
+                        >
+                            Aplicar
+                        </button>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================= -->
+        <!-- DORMITORIO -->
+        <!-- ================================= -->
+
+        <section class="amb-zona">
+
+            <div class="amb-zona-titulo">
+
+                <span class="amb-zona-icono">☾</span>
+
+                <div>
+                    <h2>Dormitorio</h2>
+                    <p>Iluminación y ventilación</p>
+                </div>
+
+            </div>
+
+            <div class="amb-grid">
+
+                <!-- LUZ DE HABITACIÓN -->
+
+                <article class="amb-tarjeta">
+
+                    <div class="amb-tarjeta-superior">
+
+                        <div class="amb-icono">
+                            ☀
+                        </div>
+
+                        <span
+                            id="estado-luz_habitacion"
+                            class="amb-estado"
+                        >
+                            Cargando...
+                        </span>
+
+                    </div>
+
+                    <h3>Luz de la habitación</h3>
+
+                    <p>
+                        Controla la iluminación
+                        del dormitorio.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="amb-btn amb-btn-principal"
+                        data-clave="luz_habitacion"
+                        data-control="alternar"
+                        disabled
+                    >
+                        Cargando...
+                    </button>
+
+                </article>
+
+
+                <!-- VENTILADOR -->
+
+                <article class="amb-tarjeta">
+
+                    <div class="amb-tarjeta-superior">
+
+                        <div class="amb-icono">
+                            ✺
+                        </div>
+
+                        <span
+                            id="estado-ventilador"
+                            class="amb-estado"
+                        >
+                            Cargando...
+                        </span>
+
+                    </div>
+
+                    <h3>Ventilador</h3>
+
+                    <p>
+                        Ajusta la velocidad
+                        entre 0 y 3.
+                    </p>
+
+                    <div class="amb-valor-principal">
+                        <strong id="velocidad-actual">
+                            --
+                        </strong>
+                        <span>Velocidad actual</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="amb-btn amb-btn-principal"
+                        data-clave="ventilador"
+                        data-control="alternar"
+                        disabled
+                    >
+                        Cargando...
+                    </button>
+
+                    <div class="amb-controles">
+
+                        <button
+                            type="button"
+                            class="amb-btn amb-btn-secundario"
+                            data-clave="ventilador"
+                            data-control="disminuir"
+                            disabled
+                        >
+                            − Velocidad
+                        </button>
+
+                        <button
+                            type="button"
+                            class="amb-btn amb-btn-secundario"
+                            data-clave="ventilador"
+                            data-control="aumentar"
+                            disabled
+                        >
+                            + Velocidad
+                        </button>
+
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================================= -->
+        <!-- ENTRADA -->
+        <!-- ================================= -->
+
+        <section class="amb-zona">
+
+            <div class="amb-zona-titulo">
+
+                <span class="amb-zona-icono">▣</span>
+
+                <div>
+                    <h2>Entrada</h2>
+                    <p>Acceso virtual al apartamento</p>
+                </div>
+
+            </div>
+
+            <div class="amb-grid">
+
+                <article class="amb-tarjeta">
+
+                    <div class="amb-tarjeta-superior">
+
+                        <div class="amb-icono">
+                            ⌂
+                        </div>
+
+                        <span
+                            id="estado-puerta_principal"
+                            class="amb-estado"
+                        >
+                            Cargando...
+                        </span>
+
+                    </div>
+
+                    <h3>Puerta principal</h3>
+
+                    <p>
+                        Abre o cierra la puerta
+                        virtual de Nido.
+                    </p>
+
+                    <button
+                        type="button"
+                        class="amb-btn amb-btn-principal"
+                        data-clave="puerta_principal"
+                        data-control="alternar"
+                        disabled
+                    >
+                        Cargando...
+                    </button>
+
+                </article>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Nido | Iniciar sesión</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/estilos.css"
+    >
+
+    <script
+        src="/static/js/login.js"
+        defer
+    ></script>
+</head>
+
+<body class="pagina-login">
+
+    <main class="login-contenedor">
+
+        <!-- PANEL IZQUIERDO -->
+
+        <section class="login-hero">
+
+            <div class="hero-contenido">
+
+                <div class="marca marca-clara">
+                    <span class="marca-icono">⌂</span>
+                    <span>nido</span>
+                </div>
+
+                <div class="hero-mensaje">
+
+                    <p class="etiqueta">
+                        TU HOGAR INTELIGENTE
+                    </p>
+
+                    <h1>
+                        Tu hogar,<br>
+                        en sintonía contigo.
+                    </h1>
+
+                    <p>
+                        Controla tus espacios y dispositivos
+                        con ayuda de un agente inteligente.
+                    </p>
+
+                </div>
+
+                <div class="hero-tarjeta">
+
+                    <div class="tarjeta-superior">
+                        <strong>Nido IA</strong>
+                        <span>● Sistema virtual</span>
+                    </div>
+
+                    <p class="tarjeta-frase">
+                        "Nido, prepara mi habitación".
+                    </p>
+
+                    <p class="tarjeta-descripcion">
+                        Tu espacio se adapta a tus instrucciones.
+                    </p>
+
+                    <div class="tarjeta-elementos">
+                        <span>☀ Iluminación</span>
+                        <span>◉ Temperatura</span>
+                        <span>⌂ Ambiente</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- PANEL DERECHO -->
+
+        <section class="login-acceso">
+
+            <div class="acceso-superior">
+                <span>Español</span>
+                <span>Acceso privado</span>
+            </div>
+
+            <div class="acceso-centro">
+
+                <div class="login-formulario">
+
+                    <p class="etiqueta">
+                        BIENVENIDO A CASA
+                    </p>
+
+                    <h2>Inicia sesión</h2>
+
+                    <p class="descripcion">
+                        Accede a tu apartamento y controla
+                        sus dispositivos desde Nido.
+                    </p>
+
+                    <div class="informacion-cuenta">
+
+                        <span class="informacion-icono">⌂</span>
+
+                        <div>
+                            <strong>
+                                Tu apartamento, tu espacio
+                            </strong>
+
+                            <p>
+                                Utiliza las credenciales
+                                de tu cuenta autorizada.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <form id="form-login">
+
+                        <div class="campo">
+
+                            <label for="usuario">
+                                Usuario
+                            </label>
+
+                            <input
+                                id="usuario"
+                                name="username"
+                                type="text"
+                                placeholder="Ingresa tu usuario"
+                                autocomplete="username"
+                                minlength="3"
+                                maxlength="30"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="campo">
+
+                            <label for="contrasena">
+                                Contraseña
+                            </label>
+
+                            <input
+                                id="contrasena"
+                                name="password"
+                                type="password"
+                                placeholder="Ingresa tu contraseña"
+                                autocomplete="current-password"
+                                maxlength="128"
+                                required
+                            >
+
+                        </div>
+
+                        <button
+                            id="btn-login"
+                            class="boton-principal"
+                            type="submit"
+                        >
+                            Iniciar sesión
+                        </button>
+
+                    </form>
+
+                    <p
+                        id="mensaje-login"
+                        class="mensaje-formulario"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+                    <p class="nota-seguridad">
+                        Una cuenta autorizada por apartamento.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <footer class="acceso-pie">
+                <p>Tu hogar es privado. Tus datos también.</p>
+                <p>© Nido · Agente inteligente de domótica</p>
+            </footer>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

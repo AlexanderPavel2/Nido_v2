@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="theme-color"
+        content="#f7f5f1"
+    >
+
+    <title>Nido | Asistente IA</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/estilos.css?v=2"
+    >
+
+    <script
+        src="/static/js/panel.js?v=2"
+        defer
+    ></script>
+</head>
+
+<body class="nido-chat-page">
+
+    <div class="nido-pantalla">
+
+        <!-- ============================== -->
+        <!-- BARRA LATERAL -->
+        <!-- ============================== -->
+
+        <aside class="nido-lateral">
+
+            <div class="nido-lateral-superior">
+
+                <a
+                    class="nido-logo"
+                    href="/panel"
+                >
+                    <span class="nido-logo-icono">
+                        ⌂
+                    </span>
+
+                    <span>nido</span>
+                </a>
+
+                <p class="nido-lateral-subtitulo">
+                    Tu hogar inteligente
+                </p>
+
+            </div>
+
+            <nav
+                class="nido-navegacion"
+                aria-label="Navegación principal"
+            >
+
+                <a
+                    class="nido-nav-item nido-nav-activo"
+                    href="/panel"
+                    aria-current="page"
+                >
+                    <span>✦</span>
+                    Asistente IA
+                </a>
+
+                <a
+                    class="nido-nav-item"
+                    href="/dispositivos"
+                >
+                    <span>⌂</span>
+                    Ver dispositivos
+                </a>
+
+                <a class="nido-nav-item" href="/ambiente" style="display: inline-flex; align-items: center; text-decoration: none;">
+                    <span>⌂</span>
+                    Mi ambiente
+                </a>
+
+            </nav>
+
+            <div class="nido-lateral-inferior">
+
+                <div class="nido-cuenta">
+
+                    <div class="nido-avatar">
+                        <span>◉</span>
+                    </div>
+
+                    <div class="nido-cuenta-info">
+
+                        <strong id="usuario-actual">
+                            Cargando...
+                        </strong>
+
+                        <span id="apartamento-actual">
+                            Verificando apartamento
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <button
+                    id="btn-salir"
+                    class="nido-boton-salir"
+                    type="button"
+                >
+                    Cerrar sesión
+                </button>
+
+            </div>
+
+        </aside>
+
+
+        <!-- ============================== -->
+        <!-- CONTENIDO PRINCIPAL -->
+        <!-- ============================== -->
+
+        <main class="nido-principal">
+
+            <!-- Encabezado -->
+
+            <header class="nido-chat-header">
+
+                <div class="nido-chat-identidad">
+
+                    <div class="nido-asistente-icono">
+                        ✦
+                    </div>
+
+                    <div>
+
+                        <h1>Asistente IA</h1>
+
+                        <p>
+                            <span class="nido-punto-estado"></span>
+                            Nido · Domótica virtual
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <button
+                    id="btn-nueva-conversacion"
+                    class="nido-boton-nueva"
+                    type="button"
+                >
+                    <span aria-hidden="true">＋</span>
+                    Nueva conversación
+                </button>
+
+            </header>
+
+
+            <!-- ============================== -->
+            <!-- CONTENEDOR DEL CHAT -->
+            <!-- ============================== -->
+
+            <section
+                class="nido-chat-cuerpo"
+                aria-label="Conversación con Nido"
+            >
+
+                <!-- Bienvenida -->
+
+                <div
+                    id="nido-bienvenida"
+                    class="nido-bienvenida"
+                >
+
+                                        
+                    <!-- ====================================== -->
+                    <!-- RESUMEN DEL HOGAR - DISEÑO DEL SVG -->
+                    <!-- ====================================== -->
+
+                    <aside
+                        class="nido-resumen-hogar"
+                        aria-label="Resumen del apartamento"
+                    >
+
+                        <div class="nido-hogar-fotografia">
+
+                            <span class="nido-hogar-chip">
+                                ⌂ Sala
+                            </span>
+
+                            <div class="nido-hogar-foto-texto">
+                                <span>MI HOGAR</span>
+
+                                <h3>Un momento para ti.</h3>
+
+                                <p>
+                                    Tu ambiente, conectado con Nido.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="nido-hogar-tarjeta">
+
+                            <div class="nido-hogar-titulo">
+                                <h3>El resto de tu hogar</h3>
+
+                                <span>En tiempo real</span>
+                            </div>
+
+                            <div
+                                id="nido-resumen-dispositivos"
+                                class="nido-hogar-dispositivos"
+                            >
+                                Consultando dispositivos...
+                            </div>
+
+                            <a
+                                href="/ambiente"
+                                class="nido-hogar-enlace"
+                            >
+                                Ver y ajustar mi ambiente
+                            </a>
+
+                        </div>
+
+                    </aside>
+
+
+                </div>
+
+
+                <!-- Mensajes dinámicos -->
+
+                <div
+                    id="chat-mensajes"
+                    class="nido-mensajes"
+                    role="log"
+                    aria-label="Mensajes de la conversación"
+                    aria-live="polite"
+                    aria-relevant="additions"
+                ></div>
+
+
+                <!-- Sugerencias -->
+
+                <div
+                    id="chat-sugerencias"
+                    class="nido-sugerencias"
+                >
+
+                    <p>Prueba una instrucción</p>
+
+                    <div class="nido-sugerencias-lista">
+
+                        <button
+                            type="button"
+                            class="nido-sugerencia"
+                            data-mensaje="Enciende la luz de la sala"
+                        >
+                            Encender luz de sala
+                        </button>
+
+                        <button
+                            type="button"
+                            class="nido-sugerencia"
+                            data-mensaje="Sube la temperatura a 28"
+                        >
+                            Ajustar temperatura a 28 °C
+                        </button>
+
+                        <button
+                            type="button"
+                            class="nido-sugerencia"
+                            data-mensaje="Enciende el ventilador"
+                        >
+                            Encender ventilador
+                        </button>
+
+                        <button
+                            type="button"
+                            class="nido-sugerencia"
+                            data-mensaje="Apaga la luz de la habitación"
+                        >
+                            Apagar luz de habitación
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- ============================== -->
+            <!-- ENTRADA DE MENSAJES -->
+            <!-- ============================== -->
+
+            <footer class="nido-chat-footer">
+
+                <p
+                    id="chat-estado"
+                    class="nido-chat-estado"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+                <form
+                    id="chat-formulario"
+                    class="nido-chat-formulario"
+                >
+
+                    <label
+                        class="nido-visualmente-oculto"
+                        for="chat-entrada"
+                    >
+                        Escribe tu instrucción
+                    </label>
+
+                    <textarea
+                        id="chat-entrada"
+                        rows="2"
+                        maxlength="500"
+                        placeholder="Escribe una instrucción para Nido..."
+                        aria-label="Mensaje para el asistente"
+                        disabled
+                    ></textarea>
+
+                    <button
+                        id="chat-enviar"
+                        class="nido-boton-enviar"
+                        type="submit"
+                        aria-label="Enviar mensaje"
+                        disabled
+                    >
+                        ➤
+                    </button>
+
+                </form>
+
+                <p class="nido-chat-aviso">
+                    Nido controla dispositivos virtuales.
+                    Las acciones se verifican antes de ejecutarse.
+                </p>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

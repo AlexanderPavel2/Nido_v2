@@ -1,0 +1,513 @@
+
+/* ==========================================
+   NIDO 2.0 - MI AMBIENTE
+========================================== */
+
+:root {
+    --fondo: #f7f5f1;
+    --blanco: #ffffff;
+    --cafe: #78624d;
+    --cafe-oscuro: #594532;
+    --texto: #332d27;
+    --texto-suave: #80776d;
+    --borde: #e5dfd6;
+    --crema: #f0ece5;
+    --verde: #4b815e;
+    --rojo: #b84642;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--texto);
+    background: var(--fondo);
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+a {
+    color: inherit;
+}
+
+/* ==========================================
+   ENCABEZADO
+========================================== */
+
+.amb-barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 18px max(24px, calc((100vw - 1160px) / 2));
+    background: white;
+    border-bottom: 1px solid var(--borde);
+}
+
+.amb-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+    text-decoration: none;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.amb-logo-icono {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--cafe);
+    color: white;
+    font-size: 27px;
+    font-weight: 400;
+}
+
+.amb-barra nav {
+    display: flex;
+    gap: 8px;
+}
+
+.amb-barra nav a {
+    padding: 11px 16px;
+    border-radius: 10px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--texto-suave);
+}
+
+.amb-barra nav a:hover {
+    background: var(--crema);
+}
+
+.amb-barra nav .amb-enlace-activo {
+    background: var(--crema);
+    color: var(--cafe);
+}
+
+/* ==========================================
+   BOTONES
+========================================== */
+
+.amb-btn {
+    min-height: 42px;
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1px solid var(--borde);
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 0.2s;
+}
+
+.amb-btn-principal {
+    background: var(--cafe);
+    border-color: var(--cafe);
+    color: white;
+}
+
+.amb-btn-principal:hover:not(:disabled) {
+    background: var(--cafe-oscuro);
+}
+
+.amb-btn-secundario {
+    background: white;
+    color: var(--cafe);
+}
+
+.amb-btn-secundario:hover:not(:disabled) {
+    background: var(--crema);
+}
+
+/* ==========================================
+   CONTENIDO PRINCIPAL
+========================================== */
+
+.amb-contenido {
+    width: min(1160px, calc(100% - 40px));
+    margin: 42px auto 70px;
+}
+
+.amb-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+}
+
+.amb-etiqueta {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--cafe);
+}
+
+.amb-cabecera h1 {
+    margin: 12px 0;
+    font-size: clamp(30px, 4vw, 42px);
+    letter-spacing: -1px;
+}
+
+.amb-cabecera p {
+    color: var(--texto-suave);
+    line-height: 1.6;
+}
+
+.amb-cabecera .amb-usuario {
+    font-size: 12px;
+    color: var(--cafe);
+    font-weight: 600;
+}
+
+.amb-mensaje {
+    min-height: 23px;
+    margin: 25px 0;
+    font-size: 13px;
+    color: var(--texto-suave);
+}
+
+.amb-mensaje[data-tipo="ok"] {
+    color: var(--verde);
+}
+
+.amb-mensaje[data-tipo="error"] {
+    color: var(--rojo);
+}
+
+/* ==========================================
+   HABITACIONES
+========================================== */
+
+.amb-zona {
+    margin-top: 45px;
+}
+
+.amb-zona-titulo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.amb-zona-icono {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    background: #eae1d5;
+    border-radius: 14px;
+    color: var(--cafe);
+    font-size: 26px;
+}
+
+.amb-zona-titulo h2 {
+    margin: 0 0 6px;
+    font-size: 22px;
+}
+
+.amb-zona-titulo p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--texto-suave);
+}
+
+.amb-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+/* ==========================================
+   TARJETAS DE DISPOSITIVOS
+========================================== */
+
+.amb-tarjeta {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    padding: 25px;
+    background: white;
+    border: 1px solid var(--borde);
+    border-radius: 18px;
+}
+
+.amb-tarjeta-superior {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.amb-icono {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    background: var(--crema);
+    color: var(--cafe);
+    font-size: 26px;
+}
+
+.amb-estado {
+    padding: 8px 12px;
+    border-radius: 30px;
+    background: #f2efea;
+    color: #82776a;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.amb-estado.amb-encendido {
+    background: #e6f2e9;
+    color: var(--verde);
+}
+
+.amb-tarjeta h3 {
+    margin: 6px 0 0;
+    font-size: 19px;
+}
+
+.amb-tarjeta > p {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: var(--texto-suave);
+    line-height: 1.7;
+}
+
+.amb-tarjeta > .amb-btn-principal {
+    width: 100%;
+    margin-top: auto;
+}
+
+/* ==========================================
+   TEMPERATURA Y VELOCIDAD
+========================================== */
+
+.amb-valor-principal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 15px;
+    background: #f8f5f0;
+    border-radius: 13px;
+}
+
+.amb-valor-principal strong {
+    font-size: 34px;
+    line-height: 1.2;
+}
+
+.amb-valor-principal span {
+    color: var(--texto-suave);
+    font-size: 12px;
+}
+
+.amb-controles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.amb-label {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.amb-control-valor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+}
+
+.amb-control-valor input {
+    width: 100%;
+    min-width: 0;
+    height: 43px;
+    padding: 0 13px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: white;
+    color: var(--texto);
+}
+
+.amb-control-valor input:focus {
+    outline: 2px solid #c6b4a0;
+    outline-offset: 1px;
+}
+
+/* ==========================================
+   DISEÑO RESPONSIVE
+========================================== */
+
+@media (max-width: 800px) {
+
+    .amb-barra {
+        flex-wrap: wrap;
+        padding: 15px 20px;
+    }
+
+    .amb-barra nav {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+    }
+
+    .amb-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .amb-contenido {
+        margin-top: 30px;
+    }
+
+}
+
+@media (max-width: 500px) {
+
+    .amb-contenido {
+        width: calc(100% - 28px);
+    }
+
+    .amb-cabecera {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .amb-cabecera h1 {
+        font-size: 32px;
+    }
+
+    .amb-tarjeta {
+        padding: 19px;
+    }
+
+    .amb-barra nav a {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .amb-controles {
+        gap: 7px;
+    }
+
+    .amb-controles .amb-btn {
+        padding-inline: 8px;
+    }
+
+}
+
+
+/* ==========================================
+   MI AMBIENTE - ESTILO DEL SVG
+========================================== */
+
+body {
+    background: #f8f6f1;
+}
+
+.amb-barra {
+    background: #fffcf8;
+    border-bottom-color: #ded8cd;
+}
+
+.amb-contenido {
+    max-width: 1280px;
+}
+
+.amb-cabecera h1 {
+    font-size: clamp(30px, 4vw, 43px);
+    font-weight: 750;
+}
+
+.amb-pestanas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin: 30px 0 20px;
+}
+
+.amb-pestana {
+    min-width: 155px;
+    min-height: 46px;
+    padding: 11px 18px;
+    border: 1px solid #e2dcd2;
+    border-radius: 12px;
+    background: #fffcf8;
+    color: #76604a;
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.amb-pestana:hover {
+    background: #ede6dc;
+}
+
+.amb-pestana-activa {
+    background: #76604a;
+    border-color: #76604a;
+    color: white;
+}
+
+.amb-pestana-activa:hover {
+    background: #594735;
+}
+
+.amb-zona {
+    margin-top: 18px;
+}
+
+.amb-zona[hidden] {
+    display: none;
+}
+
+.amb-tarjeta {
+    border-color: #ded8cd;
+    background: #fffcf8;
+    box-shadow:
+        0 3px 15px rgba(60, 45, 30, .025);
+}
+
+.amb-btn-principal {
+    background: #76604a;
+    border-color: #76604a;
+}
+
+.amb-valor-principal {
+    background: #f2ede6;
+}
+
+@media (max-width: 600px) {
+
+    .amb-pestanas {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+    }
+
+    .amb-pestana {
+        min-width: 0;
+        padding: 11px 6px;
+        font-size: 11px;
+    }
+}
