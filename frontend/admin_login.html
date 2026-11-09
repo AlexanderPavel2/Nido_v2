@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Nido | Administración</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/admin.css?v=1"
+    >
+
+    <script
+        src="/static/js/admin_login.js?v=1"
+        defer
+    ></script>
+</head>
+
+<body class="admin-login-pagina">
+
+    <main class="admin-login-tarjeta">
+
+        <div class="admin-logo">
+            <span>⌂</span>
+            nido
+        </div>
+
+        <p class="admin-etiqueta">
+            ADMINISTRACIÓN DEL NEGOCIO
+        </p>
+
+        <h1>Bienvenido a Nido</h1>
+
+        <p class="admin-descripcion">
+            Ingresa con tu cuenta administrativa
+            para gestionar clientes y apartamentos.
+        </p>
+
+        <form id="form-admin-login">
+
+            <label for="admin-usuario">
+                Usuario administrador
+            </label>
+
+            <input
+                id="admin-usuario"
+                type="text"
+                autocomplete="username"
+                minlength="3"
+                maxlength="30"
+                required
+            >
+
+            <label for="admin-contrasena">
+                Contraseña
+            </label>
+
+            <input
+                id="admin-contrasena"
+                type="password"
+                autocomplete="current-password"
+                required
+            >
+
+            <button
+                id="admin-btn-ingresar"
+                class="admin-boton"
+                type="submit"
+            >
+                Ingresar
+            </button>
+
+        </form>
+
+        <p
+            id="admin-login-mensaje"
+            class="admin-mensaje"
+            role="status"
+            aria-live="polite"
+        ></p>
+
+        <p class="admin-pie">
+            Acceso exclusivo del administrador.
+        </p>
+
+        <a
+            href="/login"
+            class="admin-enlace"
+        >
+            Ir al acceso de clientes
+        </a>
+
+    </main>
+
+</body>
+</html>

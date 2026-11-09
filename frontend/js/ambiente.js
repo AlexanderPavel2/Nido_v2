@@ -2,58 +2,633 @@
 "use strict";
 
 // ==========================================
-// NIDO 2.0 - CONTROL DE MI AMBIENTE
+// NIDO 2.0 - MI AMBIENTE
 // ==========================================
 
-// ELEMENTOS
-
-const mensajeAmbiente = document.getElementById(
-    "mensaje-ambiente"
-);
-
-const usuarioAmbiente = document.getElementById(
-    "usuario-ambiente"
-);
-
-const botonActualizar = document.getElementById(
-    "btn-actualizar"
-);
-
-const botonSalir = document.getElementById(
-    "btn-salir-ambiente"
-);
-
-const temperaturaObjetivo = document.getElementById(
-    "temperatura-objetivo"
-);
-
-const botonesControl = document.querySelectorAll(
-    "button[data-control]"
-);
+const $ = (id) => document.getElementById(id);
 
 
 // ==========================================
-// VARIABLES
+// HABITACIONES
 // ==========================================
+
+const titulos = {
+  salon: "Salón",
+  dormitorio: "Dormitorio",
+  entrada: "Entrada"
+};
+
+const clavesPorZona = {
+  salon: [
+    "luz_sala",
+    "aire_acondicionado"
+  ],
+
+  dormitorio: [
+    "luz_habitacion",
+    "ventilador"
+  ],
+
+  entrada: [
+    "puerta_principal"
+  ]
+};
+
+const nombres = {
+  luz_sala: "Iluminación de sala",
+
+  luz_habitacion: "Iluminación de habitación",
+
+  aire_acondicionado: "Temperatura",
+
+  ventilador: "Ventilador",
+
+  puerta_principal: "Puerta principal"
+};
+
+
+// ==========================================
+// ESTADO DE LA INTERFAZ
+// ==========================================
+
+let cuenta = null;
 
 let estados = {};
 
 let ocupado = false;
 
-let conectado = false;
+let zona = (
+  new URLSearchParams(
+    location.search
+  ).get("zona") || "salon"
+);
 
-let numeroConsulta = 0;
+if (!titulos[zona]) {
+  zona = "salon";
+}
 
 
 // ==========================================
 // MOSTRAR MENSAJES
 // ==========================================
 
-function mostrarMensaje(texto, tipo = "") {
+function mensaje(
+  texto,
+  error = false
+) {
 
-    mensajeAmbiente.textContent = texto;
+  $("mensaje-ambiente").textContent = texto;
 
-    mensajeAmbiente.dataset.tipo = tipo;
+  $("mensaje-ambiente").classList.toggle(
+    "error",
+    error
+  );
+
+}
+
+
+// ==========================================
+// CREAR ELEMENTOS HTML
+// ==========================================
+
+function elemento(
+  etiqueta,
+  clase = "",
+  texto = ""
+) {
+
+  const el = document.createElement(
+    etiqueta
+  );
+
+  if (clase) {
+    el.className = clase;
+  }
+
+  if (texto) {
+    el.textContent = texto;
+  }
+
+  return el;
+
+}
+
+
+// ==========================================
+// CREAR BOTÓN
+// ==========================================
+
+function boton(
+  texto,
+  clave,
+  control,
+  valor = null,
+  deshabilitado = false
+) {
+
+  const b = elemento(
+    "button",
+    "amb-boton",
+    texto
+  );
+
+  b.type = "button";
+
+  b.dataset.clave = clave;
+
+  b.dataset.control = control;
+
+  if (valor !== null) {
+
+    b.dataset.valor = String(
+      valor
+    );
+
+  }
+
+  b.disabled = (
+    ocupado ||
+    deshabilitado
+  );
+
+  return b;
+
+}
+
+
+// ==========================================
+// CREAR INTERRUPTOR
+// ==========================================
+
+function interruptor(
+  clave,
+  encendido
+) {
+
+  const b = boton(
+    "",
+    clave,
+    "alternar"
+  );
+
+  b.className = (
+    "amb-interruptor" +
+    (encendido ? " encendido" : "")
+  );
+
+  b.setAttribute(
+    "role",
+    "switch"
+  );
+
+  b.setAttribute(
+    "aria-checked",
+    String(encendido)
+  );
+
+  b.setAttribute(
+    "aria-label",
+    `${nombres[clave]}: ${
+      encendido ? "apagar" : "encender"
+    }`
+  );
+
+  const punto = elemento(
+    "span",
+    "amb-interruptor-punto"
+  );
+
+  b.append(punto);
+
+  return b;
+
+}
+
+
+// ==========================================
+// ESTRUCTURA BÁSICA DE TARJETA
+// ==========================================
+
+function tarjetaBase(
+  clave,
+  descripcion,
+  encendido
+) {
+
+  const tarjeta = elemento(
+    "article",
+    "amb-tarjeta"
+  );
+
+  const superior = elemento(
+    "div",
+    "amb-tarjeta-superior"
+  );
+
+  const titulo = elemento(
+    "div"
+  );
+
+  titulo.append(
+    elemento(
+      "h3",
+      "",
+      nombres[clave]
+    ),
+
+    elemento(
+      "p",
+      "",
+      descripcion
+    )
+  );
+
+  superior.append(
+    titulo,
+    interruptor(
+      clave,
+      encendido
+    )
+  );
+
+  tarjeta.append(superior);
+
+  return tarjeta;
+
+}
+
+
+// ==========================================
+// TARJETA DE LUZ
+// ==========================================
+
+function tarjetaLuz(
+  clave,
+  estado
+) {
+
+  const tarjeta = tarjetaBase(
+    clave,
+    "Iluminación virtual",
+    estado.encendido
+  );
+
+  tarjeta.append(
+    elemento(
+      "div",
+      "amb-lectura",
+
+      estado.encendido
+        ? "Encendida"
+        : "Apagada"
+    )
+  );
+
+  tarjeta.append(
+    elemento(
+      "p",
+      "amb-ayuda",
+      "El ajuste de intensidad estará "
+      + "disponible después."
+    )
+  );
+
+  return tarjeta;
+
+}
+
+
+// ==========================================
+// TARJETA DEL AIRE ACONDICIONADO
+// ==========================================
+
+function tarjetaAire(
+  clave,
+  estado
+) {
+
+  const tarjeta = tarjetaBase(
+    clave,
+    "Climatización del salón · 16 a 30 °C",
+    estado.encendido
+  );
+
+  const fila = elemento(
+    "div",
+    "amb-temperatura"
+  );
+
+  fila.append(
+    boton(
+      "−",
+      clave,
+      "disminuir",
+      1,
+      !estado.encendido ||
+      estado.temperatura <= 16
+    )
+  );
+
+  fila.append(
+    elemento(
+      "strong",
+      "amb-numero",
+      `${estado.temperatura} °C`
+    )
+  );
+
+  fila.append(
+    boton(
+      "+",
+      clave,
+      "aumentar",
+      1,
+      !estado.encendido ||
+      estado.temperatura >= 30
+    )
+  );
+
+  tarjeta.append(fila);
+
+  tarjeta.append(
+    elemento(
+      "p",
+      "amb-ayuda",
+
+      estado.encendido
+        ? "Temperatura configurada"
+        : "Enciende primero el aire acondicionado."
+    )
+  );
+
+  // Temperatura objetivo
+  const ajuste = elemento(
+    "div",
+    "amb-ajuste"
+  );
+
+  const input = document.createElement(
+    "input"
+  );
+
+  input.type = "number";
+
+  input.min = "16";
+
+  input.max = "30";
+
+  input.step = "1";
+
+  input.value = String(
+    estado.temperatura
+  );
+
+  input.id = "temperatura-objetivo";
+
+  input.setAttribute(
+    "aria-label",
+    "Temperatura objetivo en grados Celsius"
+  );
+
+  input.disabled = (
+    !estado.encendido ||
+    ocupado
+  );
+
+  ajuste.append(
+    input,
+
+    boton(
+      "Aplicar",
+      clave,
+      "establecer",
+      null,
+      !estado.encendido
+    )
+  );
+
+  tarjeta.append(ajuste);
+
+  return tarjeta;
+
+}
+
+
+// ==========================================
+// TARJETA DEL VENTILADOR
+// ==========================================
+
+function tarjetaVentilador(
+  clave,
+  estado
+) {
+
+  const tarjeta = tarjetaBase(
+    clave,
+    "Ventilación del dormitorio · niveles 0 a 3",
+    estado.encendido
+  );
+
+  tarjeta.append(
+    elemento(
+      "div",
+      "amb-lectura",
+      `Nivel ${estado.velocidad}`
+    )
+  );
+
+  const fila = elemento(
+    "div",
+    "amb-controles"
+  );
+
+  fila.append(
+    boton(
+      "− Velocidad",
+      clave,
+      "disminuir",
+      1,
+
+      !estado.encendido ||
+      estado.velocidad <= 0
+    )
+  );
+
+  fila.append(
+    boton(
+      "+ Velocidad",
+      clave,
+      "aumentar",
+      1,
+
+      !estado.encendido ||
+      estado.velocidad >= 3
+    )
+  );
+
+  tarjeta.append(fila);
+
+  return tarjeta;
+
+}
+
+
+// ==========================================
+// TARJETA DE PUERTA
+// ==========================================
+
+function tarjetaPuerta(
+  clave,
+  estado
+) {
+
+  const tarjeta = elemento(
+    "article",
+    "amb-tarjeta"
+  );
+
+  tarjeta.append(
+    elemento(
+      "h3",
+      "",
+      "Puerta principal"
+    )
+  );
+
+  tarjeta.append(
+    elemento(
+      "p",
+      "amb-ayuda",
+      "Control de acceso virtual"
+    )
+  );
+
+  tarjeta.append(
+    elemento(
+      "div",
+      "amb-lectura",
+
+      estado.abierta
+        ? "Abierta"
+        : "Cerrada"
+    )
+  );
+
+  tarjeta.append(
+    boton(
+      estado.abierta
+        ? "Cerrar puerta"
+        : "Abrir puerta",
+
+      clave,
+      "alternar"
+    )
+  );
+
+  return tarjeta;
+
+}
+
+
+// ==========================================
+// DIBUJAR DISPOSITIVOS
+// ==========================================
+
+function pintar() {
+
+  $("zona-titulo").textContent = (
+    titulos[zona]
+  );
+
+  document.querySelectorAll(
+    "[data-zona]"
+  ).forEach(boton => {
+
+    const activa = (
+      boton.dataset.zona === zona
+    );
+
+    boton.classList.toggle(
+      "activo",
+      activa
+    );
+
+    boton.setAttribute(
+      "aria-pressed",
+      String(activa)
+    );
+
+  });
+
+  const contenedor = $(
+    "tarjetas-dispositivos"
+  );
+
+  contenedor.replaceChildren();
+
+  for (
+    const clave
+    of clavesPorZona[zona]
+  ) {
+
+    const estado = estados[clave];
+
+    if (!estado) {
+
+      contenedor.append(
+        elemento(
+          "p",
+          "amb-ayuda",
+          `${nombres[clave]} no disponible.`
+        )
+      );
+
+      continue;
+    }
+
+    if (clave.startsWith("luz_")) {
+
+      contenedor.append(
+        tarjetaLuz(
+          clave,
+          estado
+        )
+      );
+
+    } else if (
+      clave === "aire_acondicionado"
+    ) {
+
+      contenedor.append(
+        tarjetaAire(
+          clave,
+          estado
+        )
+      );
+
+    } else if (
+      clave === "ventilador"
+    ) {
+
+      contenedor.append(
+        tarjetaVentilador(
+          clave,
+          estado
+        )
+      );
+
+    } else {
+
+      contenedor.append(
+        tarjetaPuerta(
+          clave,
+          estado
+        )
+      );
+
+    }
+
+  }
 
 }
 
@@ -62,494 +637,439 @@ function mostrarMensaje(texto, tipo = "") {
 // PETICIONES A FASTAPI
 // ==========================================
 
-async function solicitar(url, opciones = {}) {
-
-    const respuesta = await fetch(url, {
-        credentials: "same-origin",
-        cache: "no-store",
-        ...opciones
-    });
-
-    if (respuesta.status === 401) {
-
-        window.location.replace("/login");
-
-        throw new Error(
-            "Tu sesión terminó. Inicia sesión nuevamente."
-        );
-
-    }
-
-    const datos = await respuesta.json().catch(
-        () => ({})
-    );
-
-    if (!respuesta.ok) {
-
-        throw new Error(
-            typeof datos.detail === "string"
-                ? datos.detail
-                : "La solicitud no pudo completarse."
-        );
-
-    }
-
-    return datos;
-
-}
-
-
-// ==========================================
-// ACTUALIZAR TEXTO DE ESTADO
-// ==========================================
-
-function mostrarEstadoDispositivo(clave, texto, activo) {
-
-    const elemento = document.getElementById(
-        "estado-" + clave
-    );
-
-    if (!elemento) {
-        return;
-    }
-
-    elemento.textContent = texto;
-
-    elemento.classList.toggle(
-        "amb-encendido",
-        activo
-    );
-
-}
-
-
-// ==========================================
-// ACTUALIZAR BOTONES
-// ==========================================
-
-function actualizarBotones() {
-
-    botonesControl.forEach(boton => {
-
-        const clave = boton.dataset.clave;
-
-        const control = boton.dataset.control;
-
-        const estado = estados[clave];
-
-        let deshabilitado = (
-            ocupado ||
-            !conectado ||
-            !estado
-        );
-
-        if (estado) {
-
-            // Encender/apagar o abrir/cerrar
-            if (control === "alternar") {
-
-                if (clave === "puerta_principal") {
-
-                    boton.textContent = estado.abierta
-                        ? "Cerrar puerta"
-                        : "Abrir puerta";
-
-                } else {
-
-                    boton.textContent = estado.encendido
-                        ? "Apagar"
-                        : "Encender";
-
-                }
-
-            }
-
-            // Controles del aire acondicionado
-            if (clave === "aire_acondicionado") {
-
-                if (
-                    ["aumentar", "disminuir", "establecer"]
-                        .includes(control)
-                ) {
-
-                    if (!estado.encendido) {
-                        deshabilitado = true;
-                    }
-
-                }
-
-                if (
-                    control === "aumentar" &&
-                    estado.temperatura >= 30
-                ) {
-                    deshabilitado = true;
-                }
-
-                if (
-                    control === "disminuir" &&
-                    estado.temperatura <= 16
-                ) {
-                    deshabilitado = true;
-                }
-
-            }
-
-            // Controles del ventilador
-            if (clave === "ventilador") {
-
-                if (
-                    ["aumentar", "disminuir"]
-                        .includes(control)
-                ) {
-
-                    if (!estado.encendido) {
-                        deshabilitado = true;
-                    }
-
-                }
-
-                if (
-                    control === "aumentar" &&
-                    estado.velocidad >= 3
-                ) {
-                    deshabilitado = true;
-                }
-
-                if (
-                    control === "disminuir" &&
-                    estado.velocidad <= 0
-                ) {
-                    deshabilitado = true;
-                }
-
-            }
-
-        }
-
-        boton.disabled = deshabilitado;
-
-    });
-
-    const aire = estados["aire_acondicionado"];
-
-    temperaturaObjetivo.disabled = (
-        ocupado ||
-        !conectado ||
-        !aire ||
-        !aire.encendido
-    );
-
-    botonActualizar.disabled = ocupado;
-
-}
-
-
-// ==========================================
-// DIBUJAR LOS ESTADOS
-// ==========================================
-
-function pintarDispositivos() {
-
-    const luzSala = estados["luz_sala"];
-
-    const luzHabitacion = estados["luz_habitacion"];
-
-    const aire = estados["aire_acondicionado"];
-
-    const ventilador = estados["ventilador"];
-
-    const puerta = estados["puerta_principal"];
-
-
-    // Luz de sala
-    if (luzSala) {
-
-        mostrarEstadoDispositivo(
-            "luz_sala",
-            luzSala.encendido ? "Encendida" : "Apagada",
-            luzSala.encendido
-        );
-
-    }
-
-
-    // Luz del dormitorio
-    if (luzHabitacion) {
-
-        mostrarEstadoDispositivo(
-            "luz_habitacion",
-            luzHabitacion.encendido
-                ? "Encendida"
-                : "Apagada",
-            luzHabitacion.encendido
-        );
-
-    }
-
-
-    // Aire acondicionado
-    if (aire) {
-
-        mostrarEstadoDispositivo(
-            "aire_acondicionado",
-            aire.encendido ? "Encendido" : "Apagado",
-            aire.encendido
-        );
-
-        document.getElementById(
-            "temperatura-actual"
-        ).textContent = aire.temperatura + " °C";
-
-    }
-
-
-    // Ventilador
-    if (ventilador) {
-
-        mostrarEstadoDispositivo(
-            "ventilador",
-            ventilador.encendido
-                ? "Encendido"
-                : "Apagado",
-            ventilador.encendido
-        );
-
-        document.getElementById(
-            "velocidad-actual"
-        ).textContent = ventilador.velocidad;
-
-    }
-
-
-    // Puerta virtual
-    if (puerta) {
-
-        mostrarEstadoDispositivo(
-            "puerta_principal",
-            puerta.abierta ? "Abierta" : "Cerrada",
-            puerta.abierta
-        );
-
-    }
-
-    actualizarBotones();
-
-}
-
-
-// ==========================================
-// CONSULTAR ESTADOS EN SQLITE
-// ==========================================
-
-async function cargarDispositivos(
-    mostrarConfirmacion = false
+async function leerJson(
+  url,
+  opciones = {}
 ) {
 
-    const consultaActual = ++numeroConsulta;
+  const respuesta = await fetch(
+    url,
+    {
+      credentials: "same-origin",
 
-    const datos = await solicitar("/dispositivos");
+      cache: "no-store",
 
-    if (consultaActual !== numeroConsulta) {
-        return;
+      ...opciones
     }
+  );
 
-    if (!Array.isArray(datos.dispositivos)) {
+  if (respuesta.status === 401) {
 
-        throw new Error(
-            "FastAPI devolvió un formato incorrecto."
-        );
+    location.replace("/login");
 
-    }
-
-    estados = {};
-
-    for (const dispositivo of datos.dispositivos) {
-
-        estados[dispositivo.clave] = dispositivo.estado;
-
-    }
-
-    conectado = true;
-
-    pintarDispositivos();
-
-    if (mostrarConfirmacion) {
-
-        mostrarMensaje(
-            "Estados actualizados correctamente.",
-            "ok"
-        );
-
-    }
-
-}
-
-
-// ==========================================
-// PREPARAR UNA ACCIÓN
-// ==========================================
-
-function construirOrden(boton) {
-
-    const clave = boton.dataset.clave;
-
-    const control = boton.dataset.control;
-
-    const estado = estados[clave];
-
-    if (!estado) {
-
-        throw new Error(
-            "No se encontró el dispositivo."
-        );
-
-    }
-
-    let accion = control;
-
-    let valor = null;
-
-
-    // Botón principal
-    if (control === "alternar") {
-
-        if (clave === "puerta_principal") {
-
-            accion = estado.abierta
-                ? "cerrar"
-                : "abrir";
-
-        } else {
-
-            accion = estado.encendido
-                ? "apagar"
-                : "encender";
-
-        }
-
-    }
-
-
-    // Aumentar o disminuir en una unidad
-    if (
-        control === "aumentar" ||
-        control === "disminuir"
-    ) {
-
-        valor = 1;
-
-    }
-
-
-    // Establecer una temperatura exacta
-    if (control === "establecer") {
-
-        const numero = Number(
-            temperaturaObjetivo.value
-        );
-
-        if (
-            temperaturaObjetivo.value.trim() === "" ||
-            !Number.isInteger(numero) ||
-            numero < 16 ||
-            numero > 30
-        ) {
-
-            throw new Error(
-                "Ingresa una temperatura entera " +
-                "entre 16 y 30 °C."
-            );
-
-        }
-
-        valor = numero;
-
-    }
-
-    return {
-        clave: clave,
-        accion: accion,
-        valor: valor
-    };
-
-}
-
-
-// ==========================================
-// EJECUTAR ACCIÓN
-// ==========================================
-
-async function ejecutarControl(boton) {
-
-    if (ocupado || !conectado) {
-        return;
-    }
-
-    let orden;
-
-    try {
-
-        orden = construirOrden(boton);
-
-    } catch (error) {
-
-        mostrarMensaje(
-            error.message,
-            "error"
-        );
-
-        return;
-
-    }
-
-    ocupado = true;
-
-    actualizarBotones();
-
-    mostrarMensaje(
-        "Aplicando cambio al dispositivo..."
+    throw new Error(
+      "La sesión ha expirado."
     );
 
+  }
+
+  const datos = await respuesta.json().catch(
+    () => ({})
+  );
+
+  if (!respuesta.ok) {
+
+    throw new Error(
+      typeof datos.detail === "string"
+        ? datos.detail
+        : `Error HTTP ${respuesta.status}`
+    );
+
+  }
+
+  return datos;
+
+}
+
+
+// ==========================================
+// CONSULTAR DISPOSITIVOS EN SQLITE
+// ==========================================
+
+async function cargarDispositivos() {
+
+  const datos = await leerJson(
+    "/dispositivos"
+  );
+
+  if (!Array.isArray(datos.dispositivos)) {
+
+    throw new Error(
+      "Formato de dispositivos inválido."
+    );
+
+  }
+
+  const nuevos = Object.fromEntries(
+    datos.dispositivos.map(
+      dispositivo => [
+        dispositivo.clave,
+        dispositivo.estado
+      ]
+    )
+  );
+
+  // Solo redibujar cuando cambie algún estado.
+  if (
+    JSON.stringify(nuevos) !==
+    JSON.stringify(estados)
+  ) {
+
+    estados = nuevos;
+
+    pintar();
+
+  }
+
+}
+
+
+// ==========================================
+// CONSULTAR HISTORIAL DEL APARTAMENTO
+// ==========================================
+
+async function cargarHistorial() {
+
+  const datos = await leerJson(
+    "/historial?limite=20"
+  );
+
+  if (!Array.isArray(datos.historial)) {
+
+    throw new Error(
+      "Formato del historial inválido."
+    );
+
+  }
+
+  const contenedor = $(
+    "historial-lista"
+  );
+
+  contenedor.replaceChildren();
+
+  // Si todavía no existen acciones.
+  if (datos.historial.length === 0) {
+
+    contenedor.append(
+      elemento(
+        "p",
+        "amb-historial-vacio",
+        "Todavía no hay acciones registradas."
+      )
+    );
+
+    return;
+  }
+
+  const iconos = {
+    luz_sala: "☀",
+    luz_habitacion: "☀",
+    aire_acondicionado: "◉",
+    ventilador: "✺",
+    puerta_principal: "⌂"
+  };
+
+  const acciones = {
+    encender: "Encender",
+    apagar: "Apagar",
+    abrir: "Abrir",
+    cerrar: "Cerrar",
+    aumentar: "Aumentar",
+    disminuir: "Disminuir",
+    establecer: "Establecer"
+  };
+
+  // Crear un elemento por cada acción.
+  for (const registro of datos.historial) {
+
+    const fila = elemento(
+      "article",
+      "amb-historial-registro"
+    );
+
+    const icono = elemento(
+      "span",
+      "amb-historial-icono",
+      iconos[registro.clave] || "⌂"
+    );
+
+    const informacion = elemento(
+      "div",
+      "amb-historial-informacion"
+    );
+
+    const titulo = elemento(
+      "strong",
+      "",
+      nombres[registro.clave] || registro.clave
+    );
+
+    let descripcion = (
+      acciones[registro.accion]
+      || registro.accion
+    );
+
+    if (
+      registro.valor !== null &&
+      registro.valor !== undefined
+    ) {
+
+      let unidad = "";
+
+      if (
+        registro.clave ===
+        "aire_acondicionado"
+      ) {
+        unidad = " °C";
+      }
+
+      if (
+        registro.clave === "ventilador"
+      ) {
+        unidad = " nivel(es)";
+      }
+
+      descripcion += (
+        " · " + registro.valor + unidad
+      );
+
+    }
+
+    const detalle = elemento(
+      "span",
+      "amb-historial-detalle",
+      descripcion
+    );
+
+    // Mostrar la fecha si SQLite la tiene.
+    // No modificar el huso horario de la BD.
+    const textoFecha = registro.fecha
+      ? String(registro.fecha)
+          .replace("T", " ")
+          .slice(0, 19)
+      : "Registro #" + registro.id;
+
+    const fecha = elemento(
+      "span",
+      "amb-historial-fecha",
+      textoFecha
+    );
+
+    informacion.append(
+      titulo,
+      detalle,
+      fecha
+    );
+
+    const etiquetas = {
+      ejecutado: "Ejecutada",
+      sin_cambios: "Sin cambios",
+      no_ejecutado: "No ejecutada"
+    };
+
+    const resultado = elemento(
+      "span",
+      "amb-historial-resultado",
+      etiquetas[registro.resultado]
+        || registro.resultado
+    );
+
+    if (registro.resultado === "ejecutado") {
+
+      resultado.classList.add(
+        "exito"
+      );
+
+    }
+
+    if (
+      registro.resultado ===
+      "no_ejecutado"
+    ) {
+
+      resultado.classList.add(
+        "error"
+      );
+
+    }
+
+    fila.append(
+      icono,
+      informacion,
+      resultado
+    );
+
+    contenedor.append(fila);
+
+  }
+
+}
+
+// ==========================================
+// EJECUTAR ACCIÓN MANUAL
+// ==========================================
+
+async function ejecutar(botonSeleccionado) {
+
+  if (
+    ocupado ||
+    !cuenta
+  ) {
+    return;
+  }
+
+  const clave = (
+    botonSeleccionado.dataset.clave
+  );
+
+  const estado = estados[clave];
+
+  if (!estado) {
+    return;
+  }
+
+  let accion = (
+    botonSeleccionado.dataset.control
+  );
+
+  let valor = (
+    botonSeleccionado.dataset.valor
+      ? Number(
+          botonSeleccionado.dataset.valor
+        )
+      : null
+  );
+
+  // Encender/apagar o abrir/cerrar.
+  if (accion === "alternar") {
+
+    if (
+      clave === "puerta_principal"
+    ) {
+
+      accion = (
+        estado.abierta
+          ? "cerrar"
+          : "abrir"
+      );
+
+    } else {
+
+      accion = (
+        estado.encendido
+          ? "apagar"
+          : "encender"
+      );
+
+    }
+
+  }
+
+  // Temperatura exacta
+  if (accion === "establecer") {
+
+    const campo = $(
+      "temperatura-objetivo"
+    );
+
+    if (
+      !campo ||
+      campo.value.trim() === ""
+    ) {
+
+      return mensaje(
+        "Ingresa la temperatura objetivo.",
+        true
+      );
+
+    }
+
+    valor = Number(
+      campo.value
+    );
+
+    if (
+      !Number.isInteger(valor) ||
+      valor < 16 ||
+      valor > 30
+    ) {
+
+      return mensaje(
+        "La temperatura debe ser un número "
+        + "entero entre 16 y 30 °C.",
+        true
+      );
+
+    }
+
+  }
+
+  ocupado = true;
+
+  pintar();
+
+  mensaje(
+    "Aplicando el cambio..."
+  );
+
+  try {
+
+    const resultado = await leerJson(
+      "/control/manual",
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+
+          "X-Nido-Request": "frontend"
+        },
+
+        body: JSON.stringify({
+          clave,
+          accion,
+          valor
+        })
+      }
+    );
+
+    await cargarDispositivos();
+
+    // Actualizar historial sin invalidar
+    // una acción que ya se ejecutó correctamente.
     try {
 
-        const resultado = await solicitar(
-            "/control/manual",
-            {
-                method: "POST",
-
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-Nido-Request": "frontend"
-                },
-
-                body: JSON.stringify(orden)
-            }
-        );
-
-        // Recuperar el estado real desde SQLite.
-        await cargarDispositivos();
-
-        mostrarMensaje(
-            resultado.respuesta,
-            resultado.estado === "ejecutado"
-                ? "ok"
-                : ""
-        );
+      await cargarHistorial();
 
     } catch (error) {
 
-        mostrarMensaje(
-            error.message,
-            "error"
-        );
-
-    } finally {
-
-        ocupado = false;
-
-        actualizarBotones();
+      console.warn(
+        "No se pudo actualizar el historial:",
+        error
+      );
 
     }
+
+    mensaje(
+      resultado.respuesta ||
+      "Acción aplicada."
+    );
+
+  } catch (error) {
+
+    mensaje(
+      error.message,
+      true
+    );
+
+  } finally {
+
+    ocupado = false;
+
+    pintar();
+
+  }
 
 }
 
@@ -558,25 +1078,48 @@ async function ejecutarControl(boton) {
 // CERRAR SESIÓN
 // ==========================================
 
-async function cerrarSesion() {
+async function salir() {
 
-    botonSalir.disabled = true;
+  if (ocupado) {
+    return;
+  }
 
-    try {
+  try {
 
-        await solicitar("/auth/salir", {
-            method: "POST"
-        });
+    await leerJson(
+      "/auth/salir",
+      {
+        method: "POST"
+      }
+    );
 
-        window.location.replace("/login");
+    if (cuenta) {
 
-    } catch (error) {
+      const id = (
+        `${cuenta.id_apartamento}_` +
+        cuenta.usuario
+      );
 
-        mostrarMensaje(error.message, "error");
+      sessionStorage.removeItem(
+        `nido2_sesion_${id}`
+      );
 
-        botonSalir.disabled = false;
+      sessionStorage.removeItem(
+        `nido2_mensajes_${id}`
+      );
 
     }
+
+    location.replace("/login");
+
+  } catch (error) {
+
+    mensaje(
+      error.message,
+      true
+    );
+
+  }
 
 }
 
@@ -585,177 +1128,173 @@ async function cerrarSesion() {
 // INICIAR MI AMBIENTE
 // ==========================================
 
-async function iniciarAmbiente() {
+async function comenzar() {
 
-    try {
+  try {
 
-        const cuenta = await solicitar(
-            "/auth/estado"
-        );
+    cuenta = await leerJson(
+      "/auth/estado"
+    );
 
-        if (!cuenta.autenticado) {
+    $("usuario-ambiente").textContent = (
+      `${cuenta.usuario} · ` +
+      `Apartamento ${cuenta.id_apartamento}`
+    );
 
-            window.location.replace("/login");
+    await cargarDispositivos();
 
-            return;
+    // Recuperar las últimas acciones.
+    await cargarHistorial();
 
-        }
+    mensaje(
+      "Dispositivos e historial conectados a Nido."
+    );
 
-        usuarioAmbiente.textContent = (
-            "Usuario: " +
-            cuenta.usuario +
-            " · Apartamento " +
-            cuenta.id_apartamento
-        );
+  } catch (error) {
 
-        await cargarDispositivos();
+    mensaje(
+      error.message,
+      true
+    );
 
-        mostrarMensaje(
-            "Dispositivos conectados a Nido.",
-            "ok"
-        );
-
-    } catch (error) {
-
-        mostrarMensaje(error.message, "error");
-
-    }
+  }
 
 }
 
 
 // ==========================================
-// EVENTOS
+// EVENTOS DE HABITACIONES
 // ==========================================
 
-botonesControl.forEach(boton => {
+document.querySelectorAll(
+  ".amb-pestanas button"
+).forEach(boton => {
 
-    boton.addEventListener(
-        "click",
-        () => ejecutarControl(boton)
-    );
+  boton.addEventListener(
+    "click",
+    () => {
+
+      if (ocupado) {
+        return;
+      }
+
+      zona = boton.dataset.zona;
+
+      history.replaceState(
+        null,
+        "",
+        `/ambiente?zona=${zona}`
+      );
+
+      pintar();
+
+    }
+  );
 
 });
 
-botonActualizar.addEventListener(
-    "click",
-    async () => {
 
-        if (ocupado) {
-            return;
-        }
+// ==========================================
+// EVENTOS DE DISPOSITIVOS
+// ==========================================
 
-        try {
+$("tarjetas-dispositivos").addEventListener(
+  "click",
+  evento => {
 
-            await cargarDispositivos(true);
+    const boton = evento.target.closest(
+      "button[data-control]"
+    );
 
-        } catch (error) {
+    if (boton) {
 
-            mostrarMensaje(error.message, "error");
-
-        }
+      ejecutar(boton);
 
     }
-);
 
-botonSalir.addEventListener(
-    "click",
-    cerrarSesion
+  }
 );
 
 
-// Sincronización periódica con SQLite.
-// Útil cuando el chat cambia algún dispositivo.
+// ==========================================
+// ACTUALIZAR MANUALMENTE
+// ==========================================
+
+$("btn-actualizar").addEventListener(
+  "click",
+  async () => {
+
+    try {
+
+      await cargarDispositivos();
+
+      mensaje(
+        "Estados actualizados."
+      );
+
+    } catch (error) {
+
+      mensaje(
+        error.message,
+        true
+      );
+
+    }
+
+  }
+);
+
+
+// ==========================================
+// CERRAR SESIÓN
+// ==========================================
+
+$("btn-salir-ambiente").addEventListener(
+  "click",
+  salir
+);
+
+
+
+// ==========================================
+// SINCRONIZACIÓN AUTOMÁTICA
+// ==========================================
 
 setInterval(
-    async () => {
+  async () => {
 
-        if (ocupado || document.hidden) {
-            return;
-        }
+    if (
+      ocupado ||
+      document.hidden ||
+      !cuenta
+    ) {
+      return;
+    }
 
-        try {
+    // Consultar estados e historial.
+    const resultados = await Promise.allSettled([
+      cargarDispositivos(),
+      cargarHistorial()
+    ]);
 
-            await cargarDispositivos();
+    const huboError = resultados.some(
+      resultado => resultado.status === "rejected"
+    );
 
-        } catch (error) {
+    if (huboError) {
 
-            conectado = false;
+      console.warn(
+        "No se pudo completar la sincronización."
+      );
 
-            actualizarBotones();
+    }
 
-            mostrarMensaje(
-                "No se pudieron actualizar los dispositivos.",
-                "error"
-            );
-
-        }
-
-    },
-    15000
+  },
+  15000
 );
+
 
 
 // INICIAR
 
-actualizarBotones();
-
-iniciarAmbiente();
-
-
-// ==========================================
-// NAVEGACIÓN ENTRE HABITACIONES
-// ==========================================
-
-const pestanasAmbiente = document.querySelectorAll(
-    ".amb-pestana"
-);
-
-const zonasAmbiente = document.querySelectorAll(
-    ".amb-zona[data-zona]"
-);
-
-function mostrarHabitacion(zonaSeleccionada) {
-
-    zonasAmbiente.forEach(zona => {
-
-        zona.hidden = (
-            zona.dataset.zona !== zonaSeleccionada
-        );
-
-    });
-
-    pestanasAmbiente.forEach(boton => {
-
-        const activa = (
-            boton.dataset.zona === zonaSeleccionada
-        );
-
-        boton.classList.toggle(
-            "amb-pestana-activa",
-            activa
-        );
-
-        boton.setAttribute(
-            "aria-pressed",
-            String(activa)
-        );
-
-    });
-
-}
-
-pestanasAmbiente.forEach(boton => {
-
-    boton.addEventListener("click", () => {
-
-        mostrarHabitacion(
-            boton.dataset.zona
-        );
-
-    });
-
-});
-
-// Mostrar el salón inicialmente.
-mostrarHabitacion("sala");
+comenzar();

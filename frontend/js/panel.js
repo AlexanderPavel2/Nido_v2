@@ -5,116 +5,81 @@
 // NIDO 2.0 - ASISTENTE IA WEB
 // ==========================================
 
-// ELEMENTOS DE LA INTERFAZ
+const $ = (id) => document.getElementById(id);
 
-const usuarioActual = document.getElementById(
-    "usuario-actual"
-);
+const form = $("form-chat");
 
-const apartamentoActual = document.getElementById(
-    "apartamento-actual"
-);
+const entrada = $("chat-entrada");
 
-const botonSalir = document.getElementById(
-    "btn-salir"
-);
+const enviar = $("chat-enviar");
 
-const botonNueva = document.getElementById(
-    "btn-nueva-conversacion"
-);
+const mensajesEl = $("chat-mensajes");
 
-const formulario = document.getElementById(
-    "chat-formulario"
-);
+const bienvenida = $("chat-bienvenida");
 
-const entrada = document.getElementById(
-    "chat-entrada"
-);
+const estadoEl = $("chat-estado");
 
-const botonEnviar = document.getElementById(
-    "chat-enviar"
-);
+let cuenta = null;
 
-const contenedorMensajes = document.getElementById(
-    "chat-mensajes"
-);
-
-const bienvenida = document.getElementById(
-    "nido-bienvenida"
-);
-
-const sugerencias = document.getElementById(
-    "chat-sugerencias"
-);
-
-const cuerpoChat = document.querySelector(
-    ".nido-chat-cuerpo"
-);
-
-const estadoChat = document.getElementById(
-    "chat-estado"
-);
-
-
-// ==========================================
-// ESTADO DE LA APLICACIÓN
-// ==========================================
-
-let cuentaActiva = null;
-
-let sesionId = null;
+let sesionId = "";
 
 let mensajes = [];
 
-let enviando = false;
+let ocupado = false;
 
-let clavesAlmacenamiento = null;
+let claves = null;
 
 
 // ==========================================
-// GENERAR IDENTIFICADOR DE CONVERSACIÓN
+// MENSAJE INICIAL DE NIDO
 // ==========================================
 
-function generarSesionId() {
-
-    return crypto.randomUUID().replaceAll("-", "");
-
-}
+const SALUDO_INICIAL =
+    "¡Hola! Soy Nido, tu asistente virtual. " +
+    "Puedo ayudarte a controlar las luces, " +
+    "la temperatura y otros dispositivos " +
+    "de tu hogar. También podemos conversar. " +
+    "¿Qué te gustaría hacer hoy?";
 
 
 // ==========================================
 // MOSTRAR ESTADO
 // ==========================================
 
-function mostrarEstado(mensaje = "", tipo = "") {
+function informar(
+    texto = "",
+    error = false
+) {
 
-    estadoChat.textContent = mensaje;
+    estadoEl.textContent = texto;
 
-    estadoChat.dataset.tipo = tipo;
+    estadoEl.classList.toggle(
+        "error",
+        error
+    );
 
 }
 
 
 // ==========================================
-// ACTIVAR O DESACTIVAR EL FORMULARIO
+// DISPONIBILIDAD DE LOS CONTROLES
 // ==========================================
 
-function actualizarFormulario() {
+function disponibilidad() {
 
-    const disponible = cuentaActiva !== null && !enviando;
+    entrada.disabled = !cuenta || ocupado;
 
-    entrada.disabled = !disponible;
-
-    botonEnviar.disabled = (
-        !disponible ||
-        entrada.value.trim().length === 0
+    enviar.disabled = (
+        !cuenta ||
+        ocupado ||
+        !entrada.value.trim()
     );
 
     document.querySelectorAll(
-        ".nido-sugerencia"
+        "[data-ejemplo]"
     ).forEach(boton => {
 
-        boton.disabled = !disponible;
+        boton.disabled = !cuenta || ocupado;
 
     });
 
@@ -122,135 +87,119 @@ function actualizarFormulario() {
 
 
 // ==========================================
-// GUARDAR MENSAJES DE ESTA PESTAÑA
+// MOSTRAR UN MENSAJE
 // ==========================================
 
-function guardarMensajes() {
+function agregarBurbuja(
+    rol,
+    texto
+) {
 
-    if (!clavesAlmacenamiento) {
-        return;
-    }
-
-    // Guardamos un máximo de 60 mensajes visibles.
-    mensajes = mensajes.slice(-60);
-
-    sessionStorage.setItem(
-        clavesAlmacenamiento.mensajes,
-        JSON.stringify(mensajes)
+    const fila = document.createElement(
+        "div"
     );
-
-}
-
-
-// ==========================================
-// DIBUJAR UN MENSAJE
-// ==========================================
-
-function dibujarMensaje(rol, texto) {
-
-    const fila = document.createElement("div");
 
     fila.className = (
-        rol === "usuario"
-            ? "nido-fila-mensaje nido-fila-usuario"
-            : "nido-fila-mensaje nido-fila-asistente"
+        `fila-mensaje ${rol === "usuario"
+            ? "fila-usuario"
+            : "fila-nido"
+        }`
     );
 
-    const icono = document.createElement("span");
-
-    icono.className = "nido-mensaje-icono";
-
-    icono.textContent = (
-        rol === "usuario" ? "●" : "✦"
+    const burbuja = document.createElement(
+        "p"
     );
 
-    const burbuja = document.createElement("div");
+    burbuja.className = "burbuja";
 
-    burbuja.className = "nido-mensaje-burbuja";
-
-    // textContent evita interpretar HTML del usuario.
+    // Evitar interpretar HTML de la API.
     burbuja.textContent = texto;
 
-    fila.appendChild(icono);
+    fila.append(burbuja);
 
-    fila.appendChild(burbuja);
+    mensajesEl.append(fila);
 
-    contenedorMensajes.appendChild(fila);
-
-    requestAnimationFrame(() => {
-
-        cuerpoChat.scrollTop = cuerpoChat.scrollHeight;
-
-    });
-
-}
-
-
-// ==========================================
-// AGREGAR UN MENSAJE
-// ==========================================
-
-function agregarMensaje(rol, texto) {
-
-    mensajes.push({
-        rol: rol,
-        texto: texto
-    });
-
-    dibujarMensaje(rol, texto);
-
-    guardarMensajes();
-
-    actualizarBienvenida();
-
-}
-
-
-// ==========================================
-// MOSTRAR U OCULTAR BIENVENIDA
-// ==========================================
-
-function actualizarBienvenida() {
-
-    const chatVacio = mensajes.length === 0;
-
-    bienvenida.hidden = !chatVacio;
-
-    sugerencias.hidden = !chatVacio;
-
-}
-
-
-// ==========================================
-// RECUPERAR CONVERSACIÓN DE ESTA PESTAÑA
-// ==========================================
-
-function recuperarConversacion() {
-
-    const identificador = (
-        cuentaActiva.id_apartamento +
-        "_" +
-        cuentaActiva.usuario
+    bienvenida.hidden = (
+        mensajes.length > 0
     );
 
-    clavesAlmacenamiento = {
-        sesion: "nido2_sesion_" + identificador,
-        mensajes: "nido2_mensajes_" + identificador
+    const scroll = $("chat-scroll");
+
+    scroll.scrollTop = scroll.scrollHeight;
+
+}
+
+
+// ==========================================
+// AGREGAR UN MENSAJE AL HISTORIAL VISUAL
+// ==========================================
+
+function agregarMensaje(
+    rol,
+    texto
+) {
+
+    mensajes.push({
+        rol,
+        texto
+    });
+
+    // Máximo 60 mensajes en esta pestaña.
+    mensajes = mensajes.slice(-60);
+
+    agregarBurbuja(
+        rol,
+        texto
+    );
+
+    if (claves) {
+
+        sessionStorage.setItem(
+            claves.mensajes,
+            JSON.stringify(mensajes)
+        );
+
+    }
+
+}
+
+
+// ==========================================
+// RECUPERAR CONVERSACIÓN
+// ==========================================
+
+function iniciarConversacionLocal() {
+
+    const cuentaId = (
+        `${cuenta.id_apartamento}_` +
+        cuenta.usuario
+    );
+
+    claves = {
+        sesion: `nido2_sesion_${cuentaId}`,
+
+        mensajes: `nido2_mensajes_${cuentaId}`
     };
 
-    sesionId = sessionStorage.getItem(
-        clavesAlmacenamiento.sesion
+    sesionId = (
+        sessionStorage.getItem(
+            claves.sesion
+        ) || ""
     );
 
     if (
-        !sesionId ||
-        !/^[a-zA-Z0-9_-]{8,64}$/.test(sesionId)
+        !/^[a-zA-Z0-9_-]{8,64}$/.test(
+            sesionId
+        )
     ) {
 
-        sesionId = generarSesionId();
+        sesionId = crypto.randomUUID().replaceAll(
+            "-",
+            ""
+        );
 
         sessionStorage.setItem(
-            clavesAlmacenamiento.sesion,
+            claves.sesion,
             sesionId
         );
 
@@ -258,17 +207,19 @@ function recuperarConversacion() {
 
     try {
 
-        const guardados = JSON.parse(
+        const anterior = JSON.parse(
             sessionStorage.getItem(
-                clavesAlmacenamiento.mensajes
+                claves.mensajes
             ) || "[]"
         );
 
-        mensajes = Array.isArray(guardados)
-            ? guardados.filter(
-                m => (
-                    ["usuario", "asistente"].includes(m.rol) &&
-                    typeof m.texto === "string"
+        mensajes = Array.isArray(anterior)
+            ? anterior.filter(
+                mensaje => (
+                    ["usuario", "nido"].includes(
+                        mensaje.rol
+                    )
+                    && typeof mensaje.texto === "string"
                 )
             ).slice(-60)
             : [];
@@ -279,81 +230,200 @@ function recuperarConversacion() {
 
     }
 
-    contenedorMensajes.replaceChildren();
+    mensajesEl.replaceChildren();
 
-    mensajes.forEach(m => {
+    bienvenida.hidden = (
+        mensajes.length > 0
+    );
 
-        dibujarMensaje(m.rol, m.texto);
+    mensajes.forEach(mensaje => {
+
+        agregarBurbuja(
+            mensaje.rol,
+            mensaje.texto
+        );
 
     });
 
-    actualizarBienvenida();
+        // Saludar solamente cuando no existen mensajes.
+    if (mensajes.length === 0) {
+
+        agregarMensaje(
+        "nido",
+        SALUDO_INICIAL
+        );
+
+    }
 
 }
 
 
 // ==========================================
-// VALIDAR SESIÓN DE FASTAPI
+// PETICIONES A FASTAPI
 // ==========================================
 
-async function cargarSesion() {
+async function leerJson(
+    url,
+    opciones = {}
+) {
 
-    mostrarEstado("Verificando sesión...");
+    const respuesta = await fetch(
+        url,
+        {
+            credentials: "same-origin",
+
+            cache: "no-store",
+
+            ...opciones
+        }
+    );
+
+    if (respuesta.status === 401) {
+
+        location.replace("/login");
+
+        throw new Error(
+            "La sesión ha expirado."
+        );
+
+    }
+
+    const datos = await respuesta.json().catch(
+        () => ({})
+    );
+
+    if (!respuesta.ok) {
+
+        throw new Error(
+            typeof datos.detail === "string"
+                ? datos.detail
+                : `Error HTTP ${respuesta.status}`
+        );
+
+    }
+
+    return datos;
+
+}
+
+
+// ==========================================
+// CONSULTAR RESUMEN DEL HOGAR
+// ==========================================
+
+async function cargarResumen() {
+
+    if (!cuenta) {
+        return;
+    }
 
     try {
 
-        const respuesta = await fetch("/auth/estado", {
-            credentials: "same-origin",
-            cache: "no-store"
-        });
-
-        if (respuesta.status === 401) {
-
-            window.location.replace("/login");
-
-            return;
-
-        }
-
-        if (!respuesta.ok) {
-
-            throw new Error(
-                "No se pudo verificar la sesión."
-            );
-
-        }
-
-        const datos = await respuesta.json();
-
-        if (datos.autenticado !== true) {
-
-            window.location.replace("/login");
-
-            return;
-
-        }
-
-        cuentaActiva = datos;
-
-        usuarioActual.textContent = datos.usuario;
-
-        apartamentoActual.textContent = (
-            "Apartamento " + datos.id_apartamento
+        const datos = await leerJson(
+            "/dispositivos"
         );
 
-        recuperarConversacion();
+        const contenedor = $(
+            "resumen-dispositivos"
+        );
 
-        actualizarResumenHogar();
+        const nombres = {
+            luz_sala: "Luz de sala",
 
-        mostrarEstado("");
+            luz_habitacion: "Luz de habitación",
 
-        actualizarFormulario();
+            aire_acondicionado: "Aire acondicionado",
 
-        entrada.focus();
+            ventilador: "Ventilador",
+
+            puerta_principal: "Puerta principal"
+        };
+
+        contenedor.replaceChildren();
+
+        for (
+            const dispositivo
+            of datos.dispositivos
+        ) {
+
+            const fila = document.createElement(
+                "div"
+            );
+
+            fila.className = "resumen-fila";
+
+            const titulo = document.createElement(
+                "strong"
+            );
+
+            titulo.textContent = (
+                nombres[dispositivo.clave]
+                || dispositivo.clave
+            );
+
+            const lectura = document.createElement(
+                "span"
+            );
+
+            const estado = dispositivo.estado;
+
+            if (
+                dispositivo.clave ===
+                "aire_acondicionado"
+            ) {
+
+                lectura.textContent = (
+                    estado.encendido
+                        ? `${estado.temperatura} °C`
+                        : "Apagado"
+                );
+
+            } else if (
+                dispositivo.clave === "ventilador"
+            ) {
+
+                lectura.textContent = (
+                    estado.encendido
+                        ? `Nivel ${estado.velocidad}`
+                        : "Apagado"
+                );
+
+            } else if (
+                dispositivo.clave ===
+                "puerta_principal"
+            ) {
+
+                lectura.textContent = (
+                    estado.abierta
+                        ? "Abierta"
+                        : "Cerrada"
+                );
+
+            } else {
+
+                lectura.textContent = (
+                    estado.encendido
+                        ? "Encendida"
+                        : "Apagada"
+                );
+
+            }
+
+            fila.append(
+                titulo,
+                lectura
+            );
+
+            contenedor.append(fila);
+
+        }
 
     } catch (error) {
 
-        mostrarEstado(error.message, "error");
+        $("resumen-dispositivos").textContent = (
+            "No se pudieron consultar ",
+            "los dispositivos."
+        );
 
     }
 
@@ -361,152 +431,98 @@ async function cargarSesion() {
 
 
 // ==========================================
-// EXTRAER MENSAJE DE ERROR DE FASTAPI
+// ENVIAR MENSAJE
 // ==========================================
 
-function obtenerDetalleError(datos, codigo) {
+async function enviarMensaje(
+    textoElegido = null
+) {
 
-    if (
-        datos &&
-        typeof datos.detail === "string"
-    ) {
-
-        return datos.detail;
-
-    }
-
-    return (
-        "No se pudo procesar la solicitud. " +
-        "Error HTTP " + codigo + "."
-    );
-
-}
-
-
-// ==========================================
-// ENVIAR MENSAJE AL ASISTENTE
-// ==========================================
-
-async function enviarMensaje(mensajeManual = null) {
-
-    if (!cuentaActiva || enviando) {
+    if (ocupado || !cuenta) {
         return;
     }
 
     const texto = (
-        mensajeManual === null
-            ? entrada.value
-            : mensajeManual
+        textoElegido ?? entrada.value
     ).trim();
 
-    if (!texto || texto.length > 500) {
+    if (
+        !texto ||
+        texto.length > 500
+    ) {
         return;
     }
 
-    enviando = true;
+    ocupado = true;
 
     entrada.value = "";
 
-    actualizarFormulario();
+    disponibilidad();
 
-    agregarMensaje("usuario", texto);
+    agregarMensaje(
+        "usuario",
+        texto
+    );
 
-    mostrarEstado("Nido está procesando tu instrucción...");
+    informar(
+        "Nido está interpretando tu instrucción..."
+    );
 
     try {
 
-        const respuesta = await fetch(
+        const datos = await leerJson(
             "/asistente/conversar",
             {
                 method: "POST",
 
-                credentials: "same-origin",
-
-                cache: "no-store",
-
                 headers: {
                     "Content-Type": "application/json",
+
                     "X-Nido-Request": "frontend"
                 },
 
                 body: JSON.stringify({
                     sesion_id: sesionId,
+
                     mensaje: texto
                 })
             }
         );
 
-        if (respuesta.status === 401) {
+        agregarMensaje(
+            "nido",
 
-            window.location.replace("/login");
-
-            return;
-
-        }
-
-        const datos = await respuesta.json();
-
-        if (!respuesta.ok) {
-
-            throw new Error(
-                obtenerDetalleError(
-                    datos,
-                    respuesta.status
-                )
-            );
-
-        }
-
-        const mensajeRespuesta = (
             typeof datos.respuesta === "string"
                 ? datos.respuesta
-                : "He procesado tu solicitud."
+                : "Solicitud recibida."
         );
 
-        agregarMensaje(
-            "asistente",
-            mensajeRespuesta
+        informar(
+            datos.estado === "requiere_aclaracion"
+                ? "Espero tu aclaración."
+                : ""
         );
 
-        // Resultado de la operación
-        if (datos.estado === "requiere_aclaracion") {
-
-            mostrarEstado(
-                "Nido necesita una aclaración.",
-                "aviso"
-            );
-
-        } else if (datos.estado === "no_ejecutado") {
-
-            mostrarEstado(
-                "No se ejecutó la instrucción.",
-                "aviso"
-            );
-
-        } else {
-
-            mostrarEstado("");
-
-        }
+        await cargarResumen();
 
     } catch (error) {
 
         agregarMensaje(
-            "asistente",
-            "No pude completar la solicitud. " +
+            "nido",
+            "No pude procesar la solicitud: " +
             error.message
         );
 
-        mostrarEstado(
-            "Se produjo un error al procesar la orden.",
-            "error"
+        informar(
+            "Revisa la conexión con FastAPI u Ollama.",
+            true
         );
 
     } finally {
 
-        enviando = false;
+        ocupado = false;
 
-        actualizarFormulario();
+        disponibilidad();
 
         entrada.focus();
 
@@ -516,37 +532,43 @@ async function enviarMensaje(mensajeManual = null) {
 
 
 // ==========================================
-// CREAR UNA NUEVA CONVERSACIÓN
+// NUEVA CONVERSACIÓN
 // ==========================================
 
 function nuevaConversacion() {
 
-    if (enviando || !cuentaActiva) {
+    if (ocupado || !cuenta) {
         return;
     }
 
-    sesionId = generarSesionId();
+    sesionId = crypto.randomUUID().replaceAll(
+        "-",
+        ""
+    );
 
     sessionStorage.setItem(
-        clavesAlmacenamiento.sesion,
+        claves.sesion,
         sesionId
     );
 
     mensajes = [];
 
-    guardarMensajes();
+    mensajesEl.replaceChildren();
 
-    contenedorMensajes.replaceChildren();
+    bienvenida.hidden = false;
 
-    actualizarBienvenida();
-
-    entrada.value = "";
-
-    mostrarEstado(
-        "Nueva conversación creada."
+    sessionStorage.removeItem(
+        claves.mensajes
     );
 
-    actualizarFormulario();
+        agregarMensaje(
+        "nido",
+        SALUDO_INICIAL
+    );
+
+    informar(
+        "Nueva conversación iniciada."
+    );
 
     entrada.focus();
 
@@ -557,42 +579,84 @@ function nuevaConversacion() {
 // CERRAR SESIÓN
 // ==========================================
 
-async function cerrarSesion() {
 
-    botonSalir.disabled = true;
+async function salir() {
+
+    if (ocupado) {
+        return;
+    }
 
     try {
 
-        const respuesta = await fetch("/auth/salir", {
-            method: "POST",
-            credentials: "same-origin"
-        });
+        await leerJson(
+            "/auth/salir",
+            {
+                method: "POST"
+            }
+        );
 
-        if (!respuesta.ok) {
-            throw new Error(
-                "No se pudo cerrar la sesión."
-            );
-        }
+        if (cuenta) {
 
-        if (clavesAlmacenamiento) {
-
-            sessionStorage.removeItem(
-                clavesAlmacenamiento.sesion
+            const id = (
+                `${cuenta.id_apartamento}_` +
+                cuenta.usuario
             );
 
             sessionStorage.removeItem(
-                clavesAlmacenamiento.mensajes
+                `nido2_sesion_${id}`
+            );
+
+            sessionStorage.removeItem(
+                `nido2_mensajes_${id}`
             );
 
         }
 
-        window.location.replace("/login");
+        location.replace("/login");
 
     } catch (error) {
 
-        mostrarEstado(error.message, "error");
+        mensaje(
+            error.message,
+            true
+        );
 
-        botonSalir.disabled = false;
+    }
+
+}
+
+// ==========================================
+// INICIAR PANEL
+// ==========================================
+
+async function comenzar() {
+
+    try {
+
+        cuenta = await leerJson(
+            "/auth/estado"
+        );
+
+        $("usuario-actual").textContent = (
+            cuenta.usuario
+        );
+
+        $("apartamento-actual").textContent = (
+            `Apartamento ${cuenta.id_apartamento}`
+        );
+
+        iniciarConversacionLocal();
+
+        disponibilidad();
+
+        await cargarResumen();
+
+    } catch (error) {
+
+        informar(
+            error.message,
+            true
+        );
 
     }
 
@@ -603,8 +667,7 @@ async function cerrarSesion() {
 // EVENTOS
 // ==========================================
 
-// Botón Enviar y tecla Enter
-formulario.addEventListener(
+form.addEventListener(
     "submit",
     evento => {
 
@@ -615,7 +678,13 @@ formulario.addEventListener(
     }
 );
 
-// Enter envía; Shift + Enter crea una línea nueva.
+
+entrada.addEventListener(
+    "input",
+    disponibilidad
+);
+
+
 entrada.addEventListener(
     "keydown",
     evento => {
@@ -635,156 +704,53 @@ entrada.addEventListener(
     }
 );
 
-// Habilitar el botón al escribir
-entrada.addEventListener(
-    "input",
-    actualizarFormulario
-);
 
-// Sugerencias rápidas
-document.querySelectorAll(
-    ".nido-sugerencia"
-).forEach(boton => {
-
-    boton.addEventListener(
-        "click",
-        () => {
-
-            enviarMensaje(
-                boton.dataset.mensaje
-            );
-
-        }
-    );
-
-});
-
-// Conversación nueva
-botonNueva.addEventListener(
+$("btn-nueva").addEventListener(
     "click",
     nuevaConversacion
 );
 
-// Cerrar sesión
-botonSalir.addEventListener(
+
+$("btn-salir").addEventListener(
     "click",
-    cerrarSesion
+    salir
 );
 
 
-// ==========================================
-// INICIALIZAR PANEL
-// ==========================================
+document.querySelectorAll(
+    "[data-ejemplo]"
+).forEach(boton => {
 
-actualizarFormulario();
-
-cargarSesion();
-
-
-// ==========================================
-// RESUMEN DE DISPOSITIVOS DEL HOGAR
-// ==========================================
-
-async function actualizarResumenHogar() {
-
-    const contenedor = document.getElementById(
-        "nido-resumen-dispositivos"
+    boton.addEventListener(
+        "click",
+        () => enviarMensaje(
+            boton.dataset.ejemplo
+        )
     );
 
-    if (!contenedor || !cuentaActiva) {
-        return;
-    }
+});
 
-    try {
 
-        const respuesta = await fetch("/dispositivos", {
-            credentials: "same-origin",
-            cache: "no-store"
-        });
+// Actualizar estados cada 15 segundos.
+setInterval(
+    () => {
 
-        if (!respuesta.ok) {
-            return;
-        }
+        if (
+            cuenta &&
+            !document.hidden
+        ) {
 
-        const datos = await respuesta.json();
-
-        const nombres = {
-            luz_sala: "Luz de sala",
-            luz_habitacion: "Luz de habitación",
-            aire_acondicionado: "Aire acondicionado",
-            ventilador: "Ventilador",
-            puerta_principal: "Puerta principal"
-        };
-
-        contenedor.replaceChildren();
-
-        for (const dispositivo of datos.dispositivos) {
-
-            const fila = document.createElement("div");
-
-            fila.className = "nido-hogar-dispositivo";
-
-            const nombre = document.createElement("strong");
-
-            nombre.textContent = (
-                nombres[dispositivo.clave]
-                || dispositivo.clave
-            );
-
-            const valor = document.createElement("span");
-
-            const estado = dispositivo.estado;
-
-            if (dispositivo.clave === "aire_acondicionado") {
-
-                valor.textContent = estado.encendido
-                    ? `${estado.temperatura} °C`
-                    : "Apagado";
-
-            } else if (dispositivo.clave === "ventilador") {
-
-                valor.textContent = estado.encendido
-                    ? `Velocidad ${estado.velocidad}`
-                    : "Apagado";
-
-            } else if (dispositivo.clave === "puerta_principal") {
-
-                valor.textContent = estado.abierta
-                    ? "Abierta"
-                    : "Cerrada";
-
-            } else {
-
-                valor.textContent = estado.encendido
-                    ? "Encendida"
-                    : "Apagada";
-
-            }
-
-            fila.appendChild(nombre);
-            fila.appendChild(valor);
-
-            contenedor.appendChild(fila);
+            cargarResumen();
 
         }
 
-    } catch (error) {
-
-        console.warn(
-            "No se pudo actualizar el resumen del hogar."
-        );
-
-    }
-
-}
+    },
+    15000
+);
 
 
-// Sincronizar el resumen después de usar el chat.
-setInterval(() => {
+// INICIO
 
-    if (!document.hidden && cuentaActiva) {
-        actualizarResumenHogar();
-    }
+disponibilidad();
 
-}, 15000);
-
+comenzar();

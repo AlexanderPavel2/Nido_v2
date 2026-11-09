@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Nido | Panel administrativo</title>
+
+    <link
+        rel="stylesheet"
+        href="/static/css/admin.css?v=1"
+    >
+
+    <script
+        src="/static/js/admin.js?v=1"
+        defer
+    ></script>
+</head>
+
+<body>
+
+    <header class="admin-barra">
+
+        <div class="admin-logo">
+            <span>⌂</span>
+            nido
+        </div>
+
+        <div class="admin-barra-derecha">
+
+            <span id="admin-nombre">
+                Verificando sesión...
+            </span>
+
+            <button
+                id="admin-btn-salir"
+                class="admin-boton-secundario"
+                type="button"
+            >
+                Cerrar sesión
+            </button>
+
+        </div>
+
+    </header>
+
+    <main class="admin-contenido">
+
+        <section class="admin-cabecera">
+
+            <p class="admin-etiqueta">
+                GESTIÓN DEL NEGOCIO
+            </p>
+
+            <h1>Administración de clientes</h1>
+
+            <p>
+                Registra un nuevo cliente y crea
+                su apartamento de Nido.
+            </p>
+
+        </section>
+
+        <div class="admin-columnas">
+
+            <section class="admin-panel">
+
+                <h2>Registrar nuevo cliente</h2>
+
+                <p class="admin-descripcion">
+                    Se crearán automáticamente
+                    las habitaciones, los dispositivos
+                    y la cuenta del hogar.
+                </p>
+
+                <form id="form-registrar-cliente">
+
+                    <h3>Datos del cliente</h3>
+
+                    <label for="cliente-nombre">
+                        Nombre del cliente
+                    </label>
+
+                    <input
+                        id="cliente-nombre"
+                        type="text"
+                        minlength="2"
+                        maxlength="100"
+                        required
+                    >
+
+                    <label for="cliente-correo">
+                        Correo (opcional)
+                    </label>
+
+                    <input
+                        id="cliente-correo"
+                        type="email"
+                        maxlength="120"
+                    >
+
+                    <label for="cliente-telefono">
+                        Teléfono (opcional)
+                    </label>
+
+                    <input
+                        id="cliente-telefono"
+                        type="tel"
+                        maxlength="30"
+                    >
+
+                    <h3>Datos del apartamento</h3>
+
+                    <label for="apartamento-codigo">
+                        Código único
+                    </label>
+
+                    <input
+                        id="apartamento-codigo"
+                        type="text"
+                        minlength="3"
+                        maxlength="24"
+                        pattern="[A-Za-z0-9-]+"
+                        placeholder="NIDO-002"
+                        required
+                    >
+
+                    <label for="apartamento-nombre">
+                        Nombre del apartamento
+                    </label>
+
+                    <input
+                        id="apartamento-nombre"
+                        type="text"
+                        minlength="2"
+                        maxlength="100"
+                        placeholder="Apartamento del cliente"
+                        required
+                    >
+
+                    <h3>Cuenta para el hogar</h3>
+
+                    <label for="cuenta-usuario">
+                        Usuario de Nido
+                    </label>
+
+                    <input
+                        id="cuenta-usuario"
+                        type="text"
+                        minlength="3"
+                        maxlength="30"
+                        pattern="[A-Za-z0-9_.-]+"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <label for="cuenta-contrasena">
+                        Contraseña inicial
+                    </label>
+
+                    <input
+                        id="cuenta-contrasena"
+                        type="password"
+                        minlength="12"
+                        maxlength="128"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <label for="cuenta-confirmacion">
+                        Confirmar contraseña
+                    </label>
+
+                    <input
+                        id="cuenta-confirmacion"
+                        type="password"
+                        minlength="12"
+                        maxlength="128"
+                        autocomplete="new-password"
+                        required
+                    >
+
+                    <p class="admin-aviso">
+                        Guarda y entrega la contraseña
+                        de forma segura al cliente.
+                        No se mostrará nuevamente
+                        después del registro.
+                    </p>
+
+                    <button
+                        id="admin-btn-registrar"
+                        class="admin-boton"
+                        type="submit"
+                    >
+                        Registrar cliente y apartamento
+                    </button>
+
+                </form>
+
+                <p
+                    id="admin-registro-mensaje"
+                    class="admin-mensaje"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+            </section>
+
+            <aside class="admin-lateral">
+
+                <div class="admin-panel">
+
+                    <h2>¿Qué crea Nido?</h2>
+
+                    <p>
+                        Cada registro genera:
+                    </p>
+
+                    <div class="admin-resumen-fila">
+                        <span>Cliente</span>
+                        <strong>1</strong>
+                    </div>
+
+                    <div class="admin-resumen-fila">
+                        <span>Apartamento</span>
+                        <strong>1</strong>
+                    </div>
+
+                    <div class="admin-resumen-fila">
+                        <span>Cuenta doméstica</span>
+                        <strong>1</strong>
+                    </div>
+
+                    <div class="admin-resumen-fila">
+                        <span>Habitaciones</span>
+                        <strong>3</strong>
+                    </div>
+
+                    <div class="admin-resumen-fila">
+                        <span>Dispositivos</span>
+                        <strong>5</strong>
+                    </div>
+
+                </div>
+
+                <div
+                    id="admin-resultado"
+                    class="admin-panel"
+                    hidden
+                >
+
+                    <h2>Registro completado</h2>
+
+                    <div id="admin-datos-creados"></div>
+
+                    <p class="admin-descripcion">
+                        El cliente puede iniciar sesión
+                        desde la página principal de Nido.
+                    </p>
+
+                    <a
+                        href="/login"
+                        class="admin-enlace"
+                    >
+                        Acceso doméstico
+                    </a>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+</body>
+</html>

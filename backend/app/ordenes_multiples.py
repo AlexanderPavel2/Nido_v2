@@ -1,42 +1,56 @@
 
-"""
-Nido 2.0: órdenes múltiples.
+"""Órdenes múltiples de Nido 2.0.
 
-Interpreta varias instrucciones y las ejecuta
-en una sola transacción SQLite.
+Interpreta varias acciones y las ejecuta
+en una única transacción SQLite.
 
 Conserva ia.py y domotica.py.
 """
 
 import json
 import re
+
 from contextlib import closing
 
 from backend.app.db import conectar
 from backend.app.domotica import calcular_nuevo_estado
-
 from backend.app.ia import (
     interpretar_mensaje,
     normalizar,
-    objetivo_temperatura,
-    cambio_temperatura,
     cantidades_mencionadas,
 )
 
 
 VERBOS = (
     r"enciende|encender|prende|prender|activa|activar|"
-    r"apaga|apagar|desactiva|desactivar|abre|abrir|"
-    r"cierra|cerrar|pon|ponlo|ponla|ponga|"
-    r"establece|ajusta|ajustalo|dejalo|"
-    r"configura|sube|suba|aumenta|aumente|"
-    r"baja|baje|disminuye|reduce"
+    r"apaga|apagar|desactiva|desactivar|"
+    r"abre|abrir|cierra|cerrar|"
+    r"ponlo|ponla|pon|poner|ponga|"
+    r"ajustalo|ajustala|ajusta|ajustar|"
+    r"configuralo|configura|configurar|"
+    r"dejalo|dejala|deja|"
+    r"establece|establecer|fija|"
+    r"sube|suba|aumenta|aumentar|"
+    r"baja|baje|disminuye|disminuir|reduce"
 )
 
-INICIO_ORDEN = rf"(?:{VERBOS})\b"
+SEPARADOR = re.compile(
+    rf"\s*(?:\s+y\s+|\s+luego\s+|"
+    rf"\s+despues\s+|[,;]\s*)"
+    rf"(?=(?:por favor\s+)?(?:{VERBOS})\b)"
+)
+
+NEGACIONES = re.compile(
+    r"\b(?:no|nunca|excepto|salvo|sin)\b"
+)
 
 
-def obtener_numero(texto):
+# ==========================================
+# OBTENER NÚMERO
+# ==========================================
+
+def _numero(texto: str):
+
     encontrado = re.search(
         r"(?<!\w)\d+(?:[.,]\d+)?(?!\w)",
         texto
@@ -45,132 +59,220 @@ def obtener_numero(texto):
     if not encontrado:
         return None
 
-    numero = float(
+    valor = float(
         encontrado.group().replace(",", ".")
     )
 
     return (
-        int(numero)
-        if numero.is_integer()
-        else numero
+        int(valor)
+        if valor.is_integer()
+        else valor
     )
 
 
-def obtener_accion(texto):
+# ==========================================
+# OBTENER VERBO
+# ==========================================
+
+def _verbo(texto: str):
+
     encontrado = re.search(
-        rf"\b({VERBOS})\b",
+        rf"\b(?:{VERBOS})\b",
         texto
     )
 
-    if not encontrado:
-        return None
+    return (
+        encontrado.group()
+        if encontrado
+        else None
+    )
 
-    palabra = encontrado.group(1)
 
-    if palabra in {
+# ==========================================
+# CLASIFICAR ACCIÓN
+# ==========================================
+
+def _accion(verbo: str | None):
+
+    if verbo in {
         "enciende", "encender",
         "prende", "prender",
         "activa", "activar"
     }:
         return "encender"
 
-    if palabra in {
+    if verbo in {
         "apaga", "apagar",
         "desactiva", "desactivar"
     }:
         return "apagar"
 
-    if palabra in {"abre", "abrir"}:
+    if verbo in {"abre", "abrir"}:
         return "abrir"
 
-    if palabra in {"cierra", "cerrar"}:
+    if verbo in {"cierra", "cerrar"}:
         return "cerrar"
 
-    if palabra in {
+    if verbo in {
         "sube", "suba",
-        "aumenta", "aumente"
+        "aumenta", "aumentar"
     }:
         return "aumentar"
 
-    if palabra in {
+    if verbo in {
         "baja", "baje",
-        "disminuye", "reduce"
+        "disminuye", "disminuir",
+        "reduce"
     }:
         return "disminuir"
 
-    return "establecer"
+    if verbo:
+        return "establecer"
+
+    return None
 
 
 # ==========================================
-# CONTROL DE AMBAS LUCES
+# IDENTIFICAR DISPOSITIVOS
 # ==========================================
 
-def luces_colectivas(texto):
+def _dispositivos_explicitos(texto: str):
 
+    hallados = []
+
+    # Luz de sala
+    if (
+        "luz_sala" in texto
+        or (
+            re.search(
+                r"\b(?:luz|luces)\b",
+                texto
+            )
+            and re.search(
+                r"\bsala|salon\b",
+                texto
+            )
+        )
+    ):
+        hallados.append("luz_sala")
+
+    # Luz de habitación
+    if (
+        "luz_habitacion" in texto
+        or (
+            re.search(
+                r"\b(?:luz|luces)\b",
+                texto
+            )
+            and re.search(
+                r"\b(?:habitacion|dormitorio|cuarto)\b",
+                texto
+            )
+        )
+    ):
+        hallados.append("luz_habitacion")
+
+    # Aire acondicionado
     if re.search(
-        r"\b(?:no|nunca|excepto|salvo)\b",
+        r"\b(?:aire(?:\s+(?:acondicionado|condicionado))?"
+        r"|climatizador)\b",
         texto
     ):
-        raise ValueError(
-            "La orden colectiva contiene una negación "
-            "o excepción que necesita aclaración."
+        hallados.append(
+            "aire_acondicionado"
         )
 
-    tiene_ambas_claves = (
-        "luz_sala" in texto
-        and "luz_habitacion" in texto
-    )
-
-    tiene_ambas_habitaciones = bool(
-        re.search(r"\b(?:luz|luces)\b", texto)
-        and re.search(r"\bsala\b", texto)
-        and re.search(
-            r"\b(?:habitacion|dormitorio|cuarto)\b",
-            texto
-        )
-        and " y " in texto
-        and not re.search(
-            r"\b(?:aire|ventilador|puerta)\b",
-            texto
-        )
-    )
-
-    tiene_grupo = bool(re.search(
-        r"\b(?:(?:todas|ambas)\s+las\s+luces|"
-        r"las\s+luces\s+(?:de\s+)?"
-        r"(?:la\s+)?(?:casa|apartamento|hogar))\b",
+    # Ventilador
+    if re.search(
+        r"\bventilador\b",
         texto
-    ))
+    ):
+        hallados.append("ventilador")
 
-    if not (
-        tiene_ambas_claves
-        or tiene_ambas_habitaciones
-        or tiene_grupo
+    # Puerta
+    if re.search(
+        r"\bpuerta\b",
+        texto
+    ):
+        hallados.append("puerta_principal")
+
+    return list(
+        dict.fromkeys(hallados)
+    )
+
+
+# ==========================================
+# RECONOCER TODAS LAS LUCES
+# ==========================================
+
+def _luces_juntas(texto: str):
+
+    # Ignorar el contenido entre paréntesis
+    # para identificar la acción principal.
+    principal = re.sub(
+        r"\([^)]*\)",
+        "",
+        texto
+    ).strip()
+
+    grupo = bool(
+        re.search(
+            r"\b(?:(?:todas|ambas)\s+las\s+luces|"
+            r"las\s+luces\s+(?:de\s+)?"
+            r"(?:la\s+)?(?:casa|hogar|apartamento))\b",
+            principal
+        )
+    )
+
+    dos_lugares = (
+        (
+            "luz_sala" in texto
+            and "luz_habitacion" in texto
+        )
+        or (
+            re.search(
+                r"\b(?:luz|luces)\b",
+                principal
+            ) is not None
+            and re.search(
+                r"\b(?:sala|salon)\b",
+                principal
+            ) is not None
+            and re.search(
+                r"\b(?:habitacion|dormitorio|cuarto)\b",
+                principal
+            ) is not None
+            and " y " in principal
+        )
+    )
+
+    if not (grupo or dos_lugares):
+        return None
+
+    if re.search(
+        r"\b(?:aire|ventilador|puerta)\b",
+        principal
     ):
         return None
 
-    accion = obtener_accion(texto)
-
-    if accion not in {"encender", "apagar"}:
-        raise ValueError(
-            "Indica si deseas encender o apagar ambas luces."
-        )
-
-    # Ignorar nombres entre paréntesis al contar verbos.
-    texto_principal = re.sub(
-        r"\([^)]*\)", "", texto
-    )
-
-    verbos_encontrados = re.findall(
+    verbos = re.findall(
         rf"\b(?:{VERBOS})\b",
-        texto_principal
+        principal
     )
 
-    if len(verbos_encontrados) != 1:
+    if (
+        len(verbos) != 1
+        or _accion(verbos[0])
+        not in {"encender", "apagar"}
+    ):
         raise ValueError(
-            "Separa claramente las acciones que "
-            "quieres ejecutar."
+            "Indica una única acción: "
+            "encender o apagar ambas luces."
         )
+
+    accion = _accion(
+        verbos[0]
+    )
 
     return [
         {
@@ -187,76 +289,48 @@ def luces_colectivas(texto):
 
 
 # ==========================================
-# SEPARAR INSTRUCCIONES
+# INTERPRETAR UNA INSTRUCCIÓN
 # ==========================================
 
-def separar_instrucciones(texto):
+def _interpretar_parte(
+    parte: str,
+    estados: dict,
+    anterior: str | None
+):
 
-    # Conservar juntos los nombres entre paréntesis.
-    protegido = re.sub(
-        r"\([^)]*\)",
-        lambda m: m.group().replace(
-            " y ", " __y__ "
-        ),
-        texto
-    )
+    texto = normalizar(
+        parte
+    ).strip(" .!?¡¿")
 
-    patron = (
-        rf"(?:\s+y\s+|\s+luego\s+|"
-        rf"\s+despues\s+|[,;]\s*)"
-        rf"(?={INICIO_ORDEN})"
-    )
+    if NEGACIONES.search(texto):
 
-    partes = re.split(
-        patron,
-        protegido
-    )
-
-    return [
-        parte.replace(
-            " __y__ ", " y "
-        ).strip(" .!? ")
-        for parte in partes
-        if parte.strip(" .!? ")
-    ]
-
-
-# ==========================================
-# INTERPRETAR UNA PARTE
-# ==========================================
-
-def interpretar_parte(parte, estados, anterior):
-
-    texto = normalizar(parte).strip(" .!?")
-
-    if re.search(
-        r"\b(?:no|nunca|excepto|salvo)\b",
-        texto
-    ):
         raise ValueError(
-            "No ejecutaré instrucciones con "
-            "negaciones o excepciones ambiguas."
+            "La orden incluye una negación "
+            "o excepción ambigua."
         )
 
-    grupo = luces_colectivas(texto)
+    # Todas las luces
+    luces = _luces_juntas(texto)
 
-    if grupo is not None:
-        return grupo, "luces"
+    if luces is not None:
+        return luces, "luces"
 
     # Ejemplo:
     # "Enciende el aire acondicionado
-    #  y ponlo a 28 grados"
-    referencia = re.fullmatch(
-        r"(?:ponlo|dejalo|ajustalo|configuralo|ponla)"
+    #  y ponlo a 28 grados".
+    pronombre = re.fullmatch(
+        r"(?:ponlo|ponla|dejalo|dejala|"
+        r"ajustalo|ajustala|configuralo)"
         r"\s+(?:a|en)\s+"
         r"(\d+(?:[.,]\d+)?)"
         r"\s*(?:grados?|°c|°)?",
         texto
     )
 
-    if referencia:
+    if pronombre:
 
         if anterior != "aire_acondicionado":
+
             raise ValueError(
                 "No está claro a qué dispositivo "
                 "se refiere 'ponlo'."
@@ -265,146 +339,146 @@ def interpretar_parte(parte, estados, anterior):
         return [{
             "clave": anterior,
             "accion": "establecer",
-            "valor": obtener_numero(
-                referencia.group(1)
+            "valor": _numero(
+                pronombre.group(1)
             )
         }], anterior
 
-    # Reutilizar las reglas de temperatura existentes.
-    temperatura = (
-        objetivo_temperatura(texto)
-        or cambio_temperatura(texto)
-    )
-
-    if temperatura is not None:
-
-        return [{
-            "clave": temperatura.dispositivo,
-            "accion": temperatura.accion,
-            "valor": temperatura.valor
-        }], temperatura.dispositivo
-
-    if re.search(r"\by\b", texto):
-        raise ValueError(
-            "No pude separar todas las instrucciones. "
-            "Indica claramente cada acción."
-        )
-
-    # Identificar dispositivos explícitos.
-    dispositivos = []
-
-    menciona_luz = bool(
-        re.search(r"\b(?:luz|luces)\b", texto)
-    )
-
-    if (
-        "luz_sala" in texto
-        or (
-            menciona_luz
-            and re.search(r"\bsala\b", texto)
-        )
-    ):
-        dispositivos.append("luz_sala")
-
-    if (
-        "luz_habitacion" in texto
-        or (
-            menciona_luz
-            and re.search(
-                r"\b(?:habitacion|dormitorio|cuarto)\b",
-                texto
-            )
-        )
-    ):
-        dispositivos.append("luz_habitacion")
-
-    if re.search(
-        r"\b(?:aire\s+(?:a?condicionado)|"
-        r"climatizador)\b",
+    # Identificar dispositivo y verbo
+    encontrados = _dispositivos_explicitos(
         texto
+    )
+
+    verbo = _verbo(texto)
+
+    accion = _accion(verbo)
+
+    if (
+        len(encontrados) == 1
+        and accion
     ):
-        dispositivos.append(
-            "aire_acondicionado"
-        )
 
-    if re.search(r"\bventilador\b", texto):
-        dispositivos.append("ventilador")
+        clave = encontrados[0]
 
-    if re.search(r"\bpuerta\b", texto):
-        dispositivos.append("puerta_principal")
+        cantidad = _numero(texto)
 
-    accion = obtener_accion(texto)
-
-    # Órdenes explícitas sin Ollama.
-    if len(dispositivos) == 1 and accion:
-
-        clave = dispositivos[0]
-
+        # Luces
         if (
             clave.startswith("luz_")
-            and accion in {"encender", "apagar"}
+            and accion in {
+                "encender", "apagar"
+            }
+            and cantidad is None
         ):
+
             return [{
                 "clave": clave,
                 "accion": accion,
                 "valor": None
             }], clave
 
+        # Puerta
         if (
             clave == "puerta_principal"
-            and accion in {"abrir", "cerrar"}
+            and accion in {
+                "abrir", "cerrar"
+            }
+            and cantidad is None
         ):
+
             return [{
                 "clave": clave,
                 "accion": accion,
                 "valor": None
             }], clave
 
+        # Aire acondicionado y ventilador
         if clave in {
             "aire_acondicionado",
             "ventilador"
         }:
 
             if (
-                accion in {"encender", "apagar"}
-                and obtener_numero(texto) is None
+                accion in {
+                    "encender", "apagar"
+                }
+                and cantidad is None
             ):
+
                 return [{
                     "clave": clave,
                     "accion": accion,
                     "valor": None
                 }], clave
 
-            if accion in {"aumentar", "disminuir"}:
+            if accion in {
+                "aumentar", "disminuir"
+            }:
+
+                # "Sube a 28" significa
+                # establecer una temperatura final.
+                if (
+                    clave == "aire_acondicionado"
+                    and re.search(
+                        r"\b(?:a|hasta)\s+\d",
+                        texto
+                    )
+                ):
+                    accion = "establecer"
+
                 return [{
                     "clave": clave,
                     "accion": accion,
-                    "valor": obtener_numero(texto)
+                    "valor": cantidad
                 }], clave
 
-    # Frases que necesitan interpretación con Ollama.
+            if (
+                clave == "aire_acondicionado"
+                and accion == "establecer"
+                and cantidad is not None
+            ):
+
+                return [{
+                    "clave": clave,
+                    "accion": "establecer",
+                    "valor": cantidad
+                }], clave
+
+    # Evitar instrucciones no separadas.
+    if " y " in texto:
+
+        raise ValueError(
+            "Separa las instrucciones indicando "
+            "una acción para cada dispositivo."
+        )
+
+    # Para frases más flexibles usamos
+    # el intérprete de Ollama existente.
     decision = interpretar_mensaje(
         parte,
         estados
     )
 
     if (
-        decision.dispositivo is None
-        or decision.accion is None
+        not decision.dispositivo
+        or not decision.accion
     ):
+
         raise ValueError(
-            "No pude identificar esta instrucción: "
+            "No pude interpretar esta instrucción: "
             + parte
         )
 
+    # Rechazar números inventados por la IA.
     if (
         decision.valor is not None
         and float(decision.valor)
         not in cantidades_mencionadas(parte)
     ):
+
         raise ValueError(
-            "La IA propuso un número no indicado "
-            "en tu instrucción."
+            "El modelo devolvió un número "
+            "que no se mencionó."
         )
 
     return [{
@@ -415,54 +489,113 @@ def interpretar_parte(parte, estados, anterior):
 
 
 # ==========================================
-# INTERPRETAR LISTA COMPLETA
+# INTERPRETAR EL MENSAJE COMPLETO
 # ==========================================
 
-def interpretar_lote(mensaje, estados):
+def interpretar_lote(
+    mensaje: str,
+    estados: dict
+) -> list[dict] | None:
 
-    texto = normalizar(mensaje)
+    texto = normalizar(
+        mensaje
+    ).strip(" .!?¡¿")
 
-    partes = separar_instrucciones(texto)
+    if not texto:
+        raise ValueError("Mensaje vacío.")
 
-    # Una orden normal utiliza el flujo antiguo.
+    # Proteger las conjunciones dentro
+    # de los paréntesis.
+    protegido = re.sub(
+        r"\([^)]*\)",
+        lambda m: m.group().replace(
+            " y ",
+            " __CONJ__ "
+        ),
+        texto
+    )
+
+    partes = [
+        parte.replace(
+            " __CONJ__ ",
+            " y "
+        ).strip(" .!?¡¿")
+
+        for parte in SEPARADOR.split(
+            protegido
+        )
+
+        if parte.strip(" .!?¡¿")
+    ]
+
+    colectiva = (
+        _luces_juntas(texto)
+        if len(partes) == 1
+        else None
+    )
+
+    # Si es una orden individual normal,
+    # la procesará ia.py.
     if (
         len(partes) == 1
-        and luces_colectivas(partes[0]) is None
-        and not re.search(r"\by\b", texto)
+        and colectiva is None
     ):
+
+        if (
+            " y " in texto
+            or re.search(
+                r"\b(?:luego|despues)\b",
+                texto
+            )
+        ):
+
+            raise ValueError(
+                "Hay varias instrucciones ambiguas. "
+                "Sepáralas con 'y' y un verbo."
+            )
+
         return None
 
-    if (
-        len(partes) == 1
-        and luces_colectivas(partes[0]) is None
-    ):
+    # Evitar acciones con excepciones.
+    if NEGACIONES.search(texto):
+
         raise ValueError(
-            "Hay varias instrucciones que "
-            "no pude separar con seguridad."
+            "La orden incluye una negación "
+            "o excepción ambigua."
         )
 
     ordenes = []
+
     anterior = None
 
-    for parte in partes:
+    if colectiva is not None:
 
-        nuevas, anterior = interpretar_parte(
-            parte,
-            estados,
-            anterior
-        )
+        ordenes = colectiva
 
-        ordenes.extend(nuevas)
+    else:
+
+        for parte in partes:
+
+            nuevas, anterior = _interpretar_parte(
+                parte,
+                estados,
+                anterior
+            )
+
+            ordenes.extend(nuevas)
 
     if not 2 <= len(ordenes) <= 8:
+
         raise ValueError(
-            "Se permiten entre 2 y 8 acciones "
-            "por mensaje."
+            "Se admiten entre 2 y 8 "
+            "acciones por mensaje."
         )
 
+    # Todos deben existir en el apartamento.
     for orden in ordenes:
 
         if orden["clave"] not in estados:
+
             raise ValueError(
                 "Dispositivo no disponible: "
                 + orden["clave"]
@@ -472,25 +605,30 @@ def interpretar_lote(mensaje, estados):
 
 
 # ==========================================
-# EJECUCIÓN ATÓMICA EN SQLITE
+# EJECUTAR TODAS LAS ACCIONES EN SQLITE
 # ==========================================
 
-def ejecutar_lote(id_apartamento, ordenes):
+def ejecutar_lote(
+    id_apartamento: int,
+    ordenes: list[dict]
+) -> list[dict]:
 
     if (
         type(id_apartamento) is not int
         or id_apartamento < 1
     ):
+
         raise ValueError(
-            "Apartamento no válido."
+            "Apartamento inválido."
         )
 
     if (
         not isinstance(ordenes, list)
         or not 2 <= len(ordenes) <= 8
     ):
+
         raise ValueError(
-            "Lote de acciones inválido."
+            "Lote inválido."
         )
 
     resultados = []
@@ -499,7 +637,8 @@ def ejecutar_lote(id_apartamento, ordenes):
 
         with conexion:
 
-            # Todas las acciones comparten la transacción.
+            # Todas las acciones forman
+            # una sola transacción.
             conexion.execute(
                 "BEGIN IMMEDIATE"
             )
@@ -510,11 +649,16 @@ def ejecutar_lote(id_apartamento, ordenes):
             ):
 
                 clave = orden["clave"]
+
                 accion = orden["accion"]
+
                 valor = orden.get("valor")
 
+                # Obtener el estado REAL desde SQLite.
                 fila = conexion.execute("""
-                    SELECT tipo, estado_json
+                    SELECT
+                        tipo,
+                        estado_json
                     FROM dispositivos
                     WHERE id_apartamento = ?
                       AND clave = ?
@@ -524,21 +668,24 @@ def ejecutar_lote(id_apartamento, ordenes):
                 )).fetchone()
 
                 if fila is None:
+
                     raise ValueError(
                         f"Acción {numero}: dispositivo "
-                        "no disponible en este apartamento."
+                        f"ajeno o inexistente: {clave}."
                     )
 
-                estado_anterior = json.loads(
+                anterior = json.loads(
                     fila["estado_json"]
                 )
 
+                # Calcular usando el motor domótico.
                 try:
-                    estado_nuevo = calcular_nuevo_estado(
+
+                    nuevo = calcular_nuevo_estado(
                         fila["tipo"],
                         accion,
                         valor,
-                        estado_anterior
+                        anterior
                     )
 
                 except (
@@ -548,15 +695,17 @@ def ejecutar_lote(id_apartamento, ordenes):
                 ) as error:
 
                     raise ValueError(
-                        f"Acción {numero} ({clave}): {error}"
+                        f"Acción {numero} "
+                        f"({clave}): {error}"
                     ) from error
 
                 resultado = (
                     "sin_cambios"
-                    if estado_anterior == estado_nuevo
+                    if nuevo == anterior
                     else "ejecutado"
                 )
 
+                # Guardar el nuevo estado.
                 conexion.execute("""
                     UPDATE dispositivos
                     SET estado_json = ?
@@ -564,13 +713,14 @@ def ejecutar_lote(id_apartamento, ordenes):
                       AND clave = ?
                 """, (
                     json.dumps(
-                        estado_nuevo,
+                        nuevo,
                         ensure_ascii=False
                     ),
                     id_apartamento,
                     clave
                 ))
 
+                # Registrar también el historial.
                 conexion.execute("""
                     INSERT INTO historial_acciones (
                         id_apartamento,
@@ -588,11 +738,11 @@ def ejecutar_lote(id_apartamento, ordenes):
                     accion,
                     valor,
                     json.dumps(
-                        estado_anterior,
+                        anterior,
                         ensure_ascii=False
                     ),
                     json.dumps(
-                        estado_nuevo,
+                        nuevo,
                         ensure_ascii=False
                     ),
                     resultado
@@ -603,8 +753,9 @@ def ejecutar_lote(id_apartamento, ordenes):
                     "accion": accion,
                     "valor": valor,
                     "resultado": resultado,
-                    "estado_nuevo": estado_nuevo
+                    "estado_nuevo": nuevo
                 })
 
-    # Esta línea se alcanza tras confirmar el commit.
+    # Si alguna acción falla, SQLite
+    # revierte todo y no llega aquí.
     return resultados

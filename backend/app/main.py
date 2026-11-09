@@ -1,18 +1,75 @@
-"""API principal de Nido 2.0 — autenticación y órdenes domóticas."""
+
+"""Nido 2.0: backend principal."""
 
 import os
-from contextlib import asynccontextmanager
+
+from contextlib import asynccontextmanager, closing
 from pathlib import Path
+from typing import Literal
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Request
-from pydantic import BaseModel, Field
-from starlette.middleware.sessions import SessionMiddleware
 
-from backend.app.auth import autenticar_cuenta, obtener_cuenta_activa
-from backend.app.db import inicializar_bd, obtener_dispositivos
+from fastapi import (
+    Depends,
+    FastAPI,
+    HTTPException,
+    Request
+)
+
+from fastapi.responses import (
+    FileResponse,
+    RedirectResponse
+)
+
+from fastapi.staticfiles import StaticFiles
+
+from pydantic import (
+    BaseModel,
+    Field,
+    SecretStr
+)
+
+from starlette.middleware.sessions import (
+    SessionMiddleware
+)
+
+from backend.app.auth import (
+    autenticar_cuenta,
+    obtener_cuenta_activa
+)
+
+from backend.app.db import (
+    inicializar_bd,
+    obtener_dispositivos,
+    conectar
+)
+
+from backend.app.admin_db import (
+    inicializar_bd_administracion
+)
+
+from backend.app.admin_auth import (
+    autenticar_admin,
+    obtener_admin_activo
+)
+
+from backend.app.admin_provision import (
+    crear_cliente_apartamento
+)
+
 from backend.app.domotica import ejecutar_accion
-from backend.app.ia import interpretar_mensaje
+
+from backend.app.ia import (
+    interpretar_mensaje,
+    es_mensaje_general,
+    responder_general
+)
+
+from backend.app.ordenes_multiples import (
+    interpretar_lote,
+    ejecutar_lote
+)
+
 from backend.app.conversacion import (
     inicializar_memoria,
     guardar_pendiente,
@@ -22,80 +79,144 @@ from backend.app.conversacion import (
     accion_luz_sin_ubicacion,
     ubicacion_luz,
     es_cancelacion,
-    parece_nueva_orden,
+    parece_nueva_orden
 )
 
-from backend.app.ordenes_multiples import (
-    interpretar_lote,
-    ejecutar_lote
+from backend.app.memoria_contextual import (
+    inicializar_memoria_contextual,
+    consultar_memoria_contextual,
+    registrar_interaccion,
+    interpretar_seguimiento,
+    respuesta_estado_actual
 )
 
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, RedirectResponse
 
-from typing import Literal
-
+# ==========================================
+# CONFIGURACIÓN
+# ==========================================
 
 RAIZ = Path(__file__).resolve().parents[2]
-load_dotenv(RAIZ / ".env")
-CLAVE_SESION = os.getenv("NIDO_SESSION_SECRET", "").strip()
+
+RUTA_FRONTEND = RAIZ / "frontend"
+
+load_dotenv(
+    RAIZ / ".env"
+)
+
+CLAVE_SESION = os.getenv(
+    "NIDO_SESSION_SECRET",
+    ""
+).strip()
+
 if len(CLAVE_SESION) < 32:
-    raise RuntimeError("Configura NIDO_SESSION_SECRET (mínimo 32 caracteres) en .env.")
+
+    raise RuntimeError(
+        "Configura NIDO_SESSION_SECRET "
+        "(32 caracteres o más) en .env."
+    )
+
+
+# ==========================================
+# INICIALIZAR SQLITE
+# ==========================================
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+
+    # Tablas principales del hogar.
     inicializar_bd()
+
+    # Tablas de administración del negocio.
+    inicializar_bd_administracion()
+
+    # Aclaraciones temporales del asistente.
     inicializar_memoria()
+
+    # Memoria de conversaciones.
+    inicializar_memoria_contextual()
+
     yield
 
 
+
+# ==========================================
+# CREAR FASTAPI
+# ==========================================
+
 app = FastAPI(
-    title="Nido - Agente Inteligente de Domótica",
-    description="API de apartamentos inteligentes.",
-    version="0.3.0",
-    lifespan=lifespan,
+    title="Nido - Domótica Inteligente",
+    version="0.5.4",
+    lifespan=lifespan
 )
 
-# ==========================================
-# ARCHIVOS DEL FRONTEND
-# ==========================================
 
-RUTA_FRONTEND = RAIZ / "frontend"
-
-app.mount(
-    "/static",
-    StaticFiles(directory=str(RUTA_FRONTEND)),
-    name="static"
-)
+# ==========================================
+# SESIONES
+# ==========================================
 
 app.add_middleware(
     SessionMiddleware,
+
     secret_key=CLAVE_SESION,
+
     session_cookie="nido_session",
+
     max_age=3600,
+
     same_site="strict",
-    https_only=False,  # SOLO desarrollo local sin HTTPS
+
+    # Solo desarrollo local sin HTTPS.
+    https_only=False
 )
 
 
+# ==========================================
+# ARCHIVOS ESTÁTICOS
+# ==========================================
+
+app.mount(
+    "/static",
+    StaticFiles(
+        directory=str(RUTA_FRONTEND)
+    ),
+    name="static"
+)
+
+
+# ==========================================
+# MODELOS DE DATOS
+# ==========================================
+
 class Credenciales(BaseModel):
-    usuario: str = Field(min_length=3, max_length=30)
-    contrasena: str = Field(min_length=1, max_length=128)
+
+    usuario: str = Field(
+        min_length=3,
+        max_length=30
+    )
+
+    contrasena: str = Field(
+        min_length=1,
+        max_length=128
+    )
 
 
 class MensajeUsuario(BaseModel):
-    mensaje: str = Field(min_length=1, max_length=500)
+
+    mensaje: str = Field(
+        min_length=1,
+        max_length=500
+    )
 
 
-class MensajeConversacion(BaseModel):
-    sesion_id: str = Field(min_length=8, max_length=64, pattern=r"^[a-zA-Z0-9_-]+$")
-    mensaje: str = Field(min_length=1, max_length=500)
+class MensajeConversacion(MensajeUsuario):
 
+    sesion_id: str = Field(
+        min_length=8,
+        max_length=64,
+        pattern=r"^[a-zA-Z0-9_-]+$"
+    )
 
-# ==========================================
-# MODELO PARA CONTROL MANUAL
-# ==========================================
 
 class OrdenManual(BaseModel):
 
@@ -120,423 +241,754 @@ class OrdenManual(BaseModel):
     valor: float | None = None
 
 
-def verificar_origen(request: Request) -> None:
-    origen = request.headers.get("origin")
-    if origen and origen != str(request.base_url).rstrip("/"):
-        raise HTTPException(status_code=403, detail="Origen no autorizado.")
+# ==========================================
+# MODELOS DE ADMINISTRACIÓN
+# ==========================================
+
+class CredencialesAdmin(BaseModel):
+
+    usuario: str = Field(
+        min_length=3,
+        max_length=30
+    )
+
+    contrasena: SecretStr
 
 
-def verificar_peticion_de_control(request: Request) -> None:
+class RegistroClienteAdmin(BaseModel):
+
+    nombre_cliente: str = Field(
+        min_length=2,
+        max_length=100
+    )
+
+    correo: str | None = Field(
+        default=None,
+        max_length=120
+    )
+
+    telefono: str | None = Field(
+        default=None,
+        max_length=30
+    )
+
+    codigo_apartamento: str = Field(
+        min_length=3,
+        max_length=24,
+        pattern=r"^[A-Za-z0-9-]+$"
+    )
+
+    nombre_apartamento: str = Field(
+        min_length=2,
+        max_length=100
+    )
+
+    usuario: str = Field(
+        min_length=3,
+        max_length=30,
+        pattern=r"^[A-Za-z0-9_.-]+$"
+    )
+
+    contrasena_inicial: SecretStr = Field(
+        min_length=12,
+        max_length=128
+    )
+
+
+# ==========================================
+# SEGURIDAD DE PETICIONES
+# ==========================================
+
+def verificar_origen(request: Request):
+
+    origen = request.headers.get(
+        "origin"
+    )
+
+    esperado = str(
+        request.base_url
+    ).rstrip("/")
+
+    if origen and origen != esperado:
+
+        raise HTTPException(
+            status_code=403,
+            detail="Origen no autorizado."
+        )
+
+
+def verificar_peticion_de_control(
+    request: Request
+):
+
     verificar_origen(request)
-    if request.headers.get("X-Nido-Request") != "frontend":
-        raise HTTPException(status_code=403, detail="Solicitud de control no autorizada.")
+
+    if request.headers.get(
+        "X-Nido-Request"
+    ) != "frontend":
+
+        raise HTTPException(
+            status_code=403,
+            detail="Solicitud de control no autorizada."
+        )
 
 
-def requerir_cuenta(request: Request) -> dict:
+# ==========================================
+# VERIFICAR CUENTA
+# ==========================================
+
+def requerir_cuenta(
+    request: Request
+) -> dict:
+
     cuenta = obtener_cuenta_activa(
         request.session.get("id_cuenta"),
-        request.session.get("id_apartamento"),
+        request.session.get("id_apartamento")
     )
+
     if cuenta is None:
+
         request.session.clear()
-        raise HTTPException(status_code=401, detail="Debes iniciar sesión.")
+
+        raise HTTPException(
+            status_code=401,
+            detail="Debes iniciar sesión."
+        )
+
     return cuenta
 
 
+# ==========================================
+# VERIFICAR ADMINISTRADOR
+# ==========================================
+
+def requerir_admin(
+    request: Request
+) -> dict:
+
+    administrador = obtener_admin_activo(
+        request.session.get("id_admin_negocio")
+    )
+
+    if administrador is None:
+
+        raise HTTPException(
+            status_code=401,
+            detail="Acceso administrativo requerido."
+        )
+
+    return administrador
+
+# ==========================================
+# PÁGINAS PRIVADAS
+# ==========================================
+
+def pagina_privada(
+    request: Request,
+    nombre: str
+):
+
+    cuenta = obtener_cuenta_activa(
+        request.session.get("id_cuenta"),
+        request.session.get("id_apartamento")
+    )
+
+    if cuenta is None:
+
+        return RedirectResponse(
+            "/login",
+            status_code=303
+        )
+
+    return FileResponse(
+        str(RUTA_FRONTEND / nombre),
+        headers={
+            "Cache-Control": "no-store"
+        }
+    )
+
+
+# ==========================================
+# ESTADOS DEL APARTAMENTO
+# ==========================================
+
+def estados_por_clave(
+    id_apartamento: int
+) -> dict:
+
+    return {
+        dispositivo["clave"]: dispositivo["estado"]
+
+        for dispositivo in obtener_dispositivos(
+            id_apartamento
+        )
+    }
+
+
+# ==========================================
+# GUARDAR RESPUESTA EN LA MEMORIA
+# ==========================================
+
+def devolver_y_recordar(
+    id_apartamento: int,
+    sesion_id: str,
+    mensaje: str,
+    resultado: dict
+) -> dict:
+
+    registrar_interaccion(
+        id_apartamento,
+        sesion_id,
+        mensaje,
+        resultado
+    )
+
+    return resultado
+
+
+# ==========================================
+# RESPUESTA DE UNA ACCIÓN
+# ==========================================
+
+def respuesta_ejecucion(
+    ejecucion: dict
+) -> str:
+
+    clave = ejecucion["dispositivo"]
+
+    accion = ejecucion["accion"]
+
+    nuevo = ejecucion["estado_nuevo"]
+
+    if (
+        clave == "aire_acondicionado"
+        and accion in {
+            "establecer",
+            "aumentar",
+            "disminuir"
+        }
+    ):
+
+        return (
+            "Aire acondicionado: "
+            f"{nuevo['temperatura']} °C."
+        )
+
+    if (
+        clave == "ventilador"
+        and accion in {
+            "aumentar",
+            "disminuir"
+        }
+    ):
+
+        return (
+            "Ventilador: "
+            f"velocidad {nuevo['velocidad']}."
+        )
+
+    nombres = {
+        "luz_sala": "Luz de la sala",
+        "luz_habitacion": "Luz de la habitación",
+        "aire_acondicionado": "Aire acondicionado",
+        "ventilador": "Ventilador",
+        "puerta_principal": "Puerta principal"
+    }
+
+    if accion in {
+        "encender",
+        "apagar"
+    }:
+
+        if clave.startswith("luz_"):
+
+            estado = (
+                "encendida"
+                if nuevo["encendido"]
+                else "apagada"
+            )
+
+        else:
+
+            estado = (
+                "encendido"
+                if nuevo["encendido"]
+                else "apagado"
+            )
+
+    elif accion in {
+        "abrir",
+        "cerrar"
+    }:
+
+        estado = (
+            "abierta"
+            if nuevo["abierta"]
+            else "cerrada"
+        )
+
+    else:
+
+        estado = accion
+
+    return (
+        f"{nombres.get(clave, clave)}: "
+        f"{estado}."
+    )
+
+
+# ==========================================
+# INICIO Y SALUD DEL SERVIDOR
+# ==========================================
+
 @app.get("/")
 def inicio():
-    return {"aplicacion": "Nido", "version": "0.3.0", "mensaje": "Bienvenido a Nido"}
+
+    return RedirectResponse(
+        "/panel",
+        status_code=303
+    )
 
 
 @app.get("/health")
-def verificar_servidor():
-    return {"estado": "ok", "servicio": "backend", "mensaje": "FastAPI funciona correctamente"}
-
-
-@app.post("/auth/local")
-def iniciar_sesion(datos: Credenciales, request: Request):
-    verificar_origen(request)
-    cuenta = autenticar_cuenta(datos.usuario, datos.contrasena)
-    if cuenta is None:
-        raise HTTPException(status_code=401, detail="Usuario o contraseña incorrectos.")
-    request.session.clear()
-    request.session["id_cuenta"] = cuenta["id_cuenta"]
-    request.session["id_apartamento"] = cuenta["id_apartamento"]
-    return {
-        "estado": "autenticado",
-        "metodo": "local",
-        "id_apartamento": cuenta["id_apartamento"],
-        "usuario": cuenta["usuario"],
-    }
-
-
-@app.get("/auth/estado")
-def estado_sesion(cuenta: dict = Depends(requerir_cuenta)):
-    return {
-        "autenticado": True,
-        "metodo": "local",
-        "id_apartamento": cuenta["id_apartamento"],
-        "usuario": cuenta["usuario"],
-    }
-
-
-@app.post("/auth/salir")
-def cerrar_sesion(request: Request):
-    verificar_origen(request)
-    request.session.clear()
-    return {"estado": "sesion_cerrada"}
-
-
-@app.get("/dispositivos")
-def listar_dispositivos(cuenta: dict = Depends(requerir_cuenta)):
-    return {
-        "id_apartamento": cuenta["id_apartamento"],
-        "dispositivos": obtener_dispositivos(cuenta["id_apartamento"]),
-    }
-
-
-def estados_por_clave(id_apartamento: int) -> dict:
-    return {
-        d["clave"]: d["estado"]
-        for d in obtener_dispositivos(id_apartamento)
-    }
-
-
-@app.post("/asistente/interpretar")
-def interpretar_orden(datos: MensajeUsuario, cuenta: dict = Depends(requerir_cuenta)):
-    """Solo interpreta: no modifica el estado ni registra acciones."""
-    try:
-        decision = interpretar_mensaje(
-            datos.mensaje, estados_por_clave(cuenta["id_apartamento"])
-        )
-    except RuntimeError as error:
-        raise HTTPException(status_code=503, detail=str(error)) from error
-    return {"interpretacion": decision.model_dump(), "ejecutado": False}
-
-
-@app.post("/asistente/orden")
-def ejecutar_orden(
-    datos: MensajeUsuario,
-    request: Request,
-    cuenta: dict = Depends(requerir_cuenta),
-):
-    """Interpreta, valida y ejecuta dentro del apartamento autenticado."""
-    verificar_peticion_de_control(request)
-    id_apartamento = cuenta["id_apartamento"]
-
-    
-    # ======================================
-    # DETECTAR VARIAS INSTRUCCIONES
-    # ======================================
-
-    try:
-
-        lote = interpretar_lote(
-            datos.mensaje,
-            estados_por_clave(id_apartamento)
-        )
-
-        if lote is not None:
-
-            ejecuciones = ejecutar_lote(
-                id_apartamento,
-                lote
-            )
-
-            detalles = []
-
-            for item in ejecuciones:
-
-                dispositivo = item["dispositivo"]
-                accion = item["accion"]
-                estado = item["estado_nuevo"]
-
-                if (
-                    dispositivo == "aire_acondicionado"
-                    and accion in {
-                        "establecer",
-                        "aumentar",
-                        "disminuir"
-                    }
-                ):
-                    detalle = (
-                        f"{dispositivo}: "
-                        f"{estado['temperatura']} °C"
-                    )
-
-                elif (
-                    dispositivo == "ventilador"
-                    and accion in {
-                        "aumentar",
-                        "disminuir"
-                    }
-                ):
-                    detalle = (
-                        f"{dispositivo}: "
-                        f"velocidad {estado['velocidad']}"
-                    )
-
-                else:
-                    detalle = (
-                        f"{dispositivo}: {accion}"
-                    )
-
-                detalles.append(detalle)
-
-            hubo_cambios = any(
-                item["resultado"] == "ejecutado"
-                for item in ejecuciones
-            )
-
-            return {
-                "estado": (
-                    "ejecutado"
-                    if hubo_cambios
-                    else "sin_cambios"
-                ),
-                "respuesta": (
-                    f"Procesé {len(ejecuciones)} acciones: "
-                    + "; ".join(detalles) + "."
-                ),
-                "ejecuciones": ejecuciones
-            }
-
-    except ValueError as error:
-
-        return {
-            "estado": "no_ejecutado",
-            "respuesta": (
-                str(error)
-                + " No se aplicó ninguna acción "
-                "del conjunto."
-            )
-        }
-
-    except RuntimeError as error:
-
-        raise HTTPException(
-            status_code=503,
-            detail=str(error)
-        ) from error
-
-
-    try:
-        decision = interpretar_mensaje(
-            datos.mensaje, estados_por_clave(id_apartamento)
-        )
-    except RuntimeError as error:
-        raise HTTPException(status_code=503, detail=str(error)) from error
-
-    if decision.dispositivo is None or decision.accion is None:
-        es_luz = "luz" in decision.intencion.lower()
-        return {
-            "estado": "requiere_aclaracion",
-            "respuesta": (
-                "¿Quieres controlar la luz de la sala o la de la habitación?"
-                if es_luz else
-                "Necesito que indiques el dispositivo y la acción con más claridad."
-            ),
-            "interpretacion": decision.model_dump(),
-        }
-
-    try:
-        ejecucion = ejecutar_accion(
-            id_apartamento,
-            decision.dispositivo,
-            decision.accion,
-            decision.valor,
-        )
-    except ValueError as error:
-        return {
-            "estado": "no_ejecutado",
-            "respuesta": str(error),
-            "interpretacion": decision.model_dump(),
-        }
-
-    nuevo = ejecucion["estado_nuevo"]
-    if decision.dispositivo == "aire_acondicionado" and decision.accion in {
-        "establecer", "aumentar", "disminuir"
-    }:
-        respuesta = f"Temperatura ajustada a {nuevo['temperatura']} °C."
-    else:
-        respuesta = "Acción aplicada correctamente al dispositivo virtual."
+def health():
 
     return {
-        "estado": ejecucion["resultado"],
-        "respuesta": respuesta,
-        "interpretacion": decision.model_dump(),
-        "ejecucion": ejecucion,
+        "estado": "ok",
+        "servicio": "backend"
     }
-
-
-@app.post("/asistente/conversar")
-def conversar(
-    datos: MensajeConversacion,
-    request: Request,
-    cuenta: dict = Depends(requerir_cuenta),
-):
-    """Recuerda una petición de luz incompleta por apartamento y sesion_id.
-
-    No almacena el historial completo del chat. Solo una aclaración pendiente
-    que caduca en 5 minutos. El apartamento siempre se toma de la sesión.
-    """
-    verificar_peticion_de_control(request)
-    id_apartamento = cuenta["id_apartamento"]
-    sesion_id = datos.sesion_id
-    mensaje = datos.mensaje.strip()
-
-    if not mensaje:
-        raise HTTPException(status_code=422, detail="El mensaje está vacío.")
-
-    pendiente = obtener_pendiente(id_apartamento, sesion_id)
-
-    if es_cancelacion(mensaje):
-        if pendiente is not None:
-            eliminar_pendiente(id_apartamento, sesion_id)
-        return {
-            "estado": "cancelado" if pendiente else "sin_pendiente",
-            "respuesta": "Solicitud cancelada." if pendiente else "No hay ninguna solicitud pendiente.",
-        }
-
-    if pendiente is not None:
-        luz = ubicacion_luz(mensaje)
-        if luz is not None:
-            # Consumir de forma atómica para evitar ejecutar dos veces
-            # la misma petición ante solicitudes simultáneas.
-            solicitud = consumir_pendiente(id_apartamento, sesion_id)
-            if solicitud is None:
-                return {
-                    "estado": "sin_pendiente",
-                    "respuesta": "La solicitud caducó. Indica de nuevo la orden completa.",
-                }
-
-            try:
-                ejecucion = ejecutar_accion(
-                    id_apartamento, luz, solicitud["accion"]
-                )
-            except ValueError as error:
-                return {
-                    "estado": "no_ejecutado",
-                    "respuesta": str(error),
-                }
-
-            nombre_luz = "sala" if luz == "luz_sala" else "habitación"
-            verbo = "encendida" if solicitud["accion"] == "encender" else "apagada"
-            return {
-                "estado": ejecucion["resultado"],
-                "respuesta": f"Luz de la {nombre_luz} {verbo}.",
-                "interpretacion": {
-                    "intencion": "Orden de luz completada con aclaración",
-                    "dispositivo": luz,
-                    "accion": solicitud["accion"],
-                    "valor": None,
-                },
-                "ejecucion": ejecucion,
-            }
-
-        # El usuario puede cambiar de orden sin ejecutar la anterior.
-        if not parece_nueva_orden(mensaje):
-            return {
-                "estado": "requiere_aclaracion",
-                "respuesta": "Necesito que elijas una luz: sala o habitación.",
-            }
-
-        eliminar_pendiente(id_apartamento, sesion_id)
-
-    accion = accion_luz_sin_ubicacion(mensaje)
-    if accion is not None:
-        guardar_pendiente(id_apartamento, sesion_id, accion, mensaje)
-        return {
-            "estado": "requiere_aclaracion",
-            "respuesta": "¿Quieres controlar la luz de la sala o la de la habitación?",
-            "interpretacion": {
-                "intencion": "Falta indicar la ubicación de la luz",
-                "dispositivo": None,
-                "accion": None,
-                "valor": None,
-            },
-        }
-
-    # Una respuesta aislada de ubicación no es una orden por sí sola.
-    if ubicacion_luz(mensaje) is not None:
-        return {
-            "estado": "sin_pendiente",
-            "respuesta": "No hay una orden pendiente. Indica qué deseas hacer con esa luz.",
-        }
-
-    # Reutilizar la ruta existente: una orden clara se interpreta y ejecuta
-    # sin duplicar Ollama ni la lógica del motor domótico.
-    return ejecutar_orden(MensajeUsuario(mensaje=mensaje), request, cuenta)
 
 
 # ==========================================
-# INICIO DE SESIÓN WEB
+# PÁGINAS WEB
 # ==========================================
 
 @app.get("/login", include_in_schema=False)
-def mostrar_login(request: Request):
+def login_web(request: Request):
 
     cuenta = obtener_cuenta_activa(
         request.session.get("id_cuenta"),
         request.session.get("id_apartamento")
     )
 
-    if cuenta is not None:
+    if cuenta:
+
         return RedirectResponse(
-            url="/panel",
+            "/panel",
             status_code=303
         )
 
     return FileResponse(
-        str(RUTA_FRONTEND / "login.html")
+        str(RUTA_FRONTEND / "login.html"),
+        headers={
+            "Cache-Control": "no-store"
+        }
     )
 
-
-# ==========================================
-# PANEL PRIVADO DE NIDO
-# ==========================================
 
 @app.get("/panel", include_in_schema=False)
-def mostrar_panel(request: Request):
+def panel_web(request: Request):
 
-    cuenta = obtener_cuenta_activa(
-        request.session.get("id_cuenta"),
-        request.session.get("id_apartamento")
+    return pagina_privada(
+        request,
+        "panel.html"
     )
 
-    if cuenta is None:
-        return RedirectResponse(
-            url="/login",
-            status_code=303
-        )
 
-    return FileResponse(
-        str(RUTA_FRONTEND / "panel.html")
+@app.get("/ambiente", include_in_schema=False)
+def ambiente_web(request: Request):
+
+    return pagina_privada(
+        request,
+        "ambiente.html"
     )
 
 
 # ==========================================
-# CONTROL MANUAL DE DISPOSITIVOS
+# PÁGINA DE LOGIN ADMINISTRATIVO
+# ==========================================
+
+@app.get(
+    "/admin/login",
+    include_in_schema=False
+)
+def admin_login_web(request: Request):
+
+    administrador = obtener_admin_activo(
+        request.session.get("id_admin_negocio")
+    )
+
+    if administrador is not None:
+
+        return RedirectResponse(
+            "/admin",
+            status_code=303
+        )
+
+    return FileResponse(
+        str(RUTA_FRONTEND / "admin_login.html"),
+        headers={
+            "Cache-Control": "no-store"
+        }
+    )
+
+
+# ==========================================
+# PANEL PRIVADO DEL ADMINISTRADOR
+# ==========================================
+
+@app.get(
+    "/admin",
+    include_in_schema=False
+)
+def admin_web(request: Request):
+
+    administrador = obtener_admin_activo(
+        request.session.get("id_admin_negocio")
+    )
+
+    if administrador is None:
+
+        return RedirectResponse(
+            "/admin/login",
+            status_code=303
+        )
+
+    return FileResponse(
+        str(RUTA_FRONTEND / "admin.html"),
+        headers={
+            "Cache-Control": "no-store"
+        }
+    )
+
+
+# ==========================================
+# INICIAR SESIÓN ADMINISTRATIVA
+# ==========================================
+
+@app.post("/admin/auth/login")
+def iniciar_sesion_admin(
+    datos: CredencialesAdmin,
+    request: Request
+):
+
+    verificar_peticion_de_control(request)
+
+    administrador = autenticar_admin(
+        datos.usuario,
+        datos.contrasena.get_secret_value()
+    )
+
+    if administrador is None:
+
+        raise HTTPException(
+            status_code=401,
+            detail=(
+                "Usuario o contraseña "
+                "administrativa incorrectos."
+            )
+        )
+
+    # Una sesión no puede ser simultáneamente
+    # doméstica y administrativa.
+    request.session.clear()
+
+    request.session["id_admin_negocio"] = (
+        administrador["id_admin"]
+    )
+
+    return {
+        "estado": "autenticado",
+        "usuario": administrador["usuario"]
+    }
+
+
+# ==========================================
+# ESTADO DE SESIÓN ADMINISTRATIVA
+# ==========================================
+
+@app.get("/admin/estado")
+def estado_admin(
+    administrador: dict = Depends(requerir_admin)
+):
+
+    return {
+        "autenticado": True,
+        "usuario": administrador["usuario"],
+        "id_admin": administrador["id_admin"]
+    }
+
+
+# ==========================================
+# CERRAR SESIÓN ADMINISTRATIVA
+# ==========================================
+
+@app.post("/admin/auth/salir")
+def salir_admin(
+    request: Request,
+    administrador: dict = Depends(requerir_admin)
+):
+
+    verificar_peticion_de_control(request)
+
+    request.session.clear()
+
+    return {
+        "estado": "sesion_cerrada"
+    }
+
+
+# ==========================================
+# REGISTRAR CLIENTE Y APARTAMENTO
+# ==========================================
+
+@app.post(
+    "/admin/clientes/registrar",
+    status_code=201
+)
+def registrar_cliente_admin(
+    datos: RegistroClienteAdmin,
+    request: Request,
+    administrador: dict = Depends(requerir_admin)
+):
+
+    verificar_peticion_de_control(request)
+
+    try:
+
+        cliente = crear_cliente_apartamento(
+            id_admin=administrador["id_admin"],
+            nombre_cliente=datos.nombre_cliente,
+            codigo_apartamento=datos.codigo_apartamento,
+            nombre_apartamento=datos.nombre_apartamento,
+            usuario=datos.usuario,
+            contrasena_inicial=(
+                datos.contrasena_inicial.get_secret_value()
+            ),
+            correo=datos.correo,
+            telefono=datos.telefono
+        )
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=409,
+            detail=str(error)
+        ) from error
+
+    return {
+        "estado": "cliente_registrado",
+        "cliente": cliente
+    }
+
+# ==========================================
+# INICIAR SESIÓN
+# ==========================================
+
+@app.post("/auth/local")
+def login_local(
+    datos: Credenciales,
+    request: Request
+):
+
+    verificar_origen(request)
+
+    cuenta = autenticar_cuenta(
+        datos.usuario,
+        datos.contrasena
+    )
+
+    if not cuenta:
+
+        raise HTTPException(
+            status_code=401,
+            detail="Usuario o contraseña incorrectos."
+        )
+
+    request.session.clear()
+
+    request.session["id_cuenta"] = (
+        cuenta["id_cuenta"]
+    )
+
+    request.session["id_apartamento"] = (
+        cuenta["id_apartamento"]
+    )
+
+    return {
+        "estado": "autenticado",
+        "metodo": "local",
+        "usuario": cuenta["usuario"],
+        "id_apartamento": cuenta["id_apartamento"]
+    }
+
+
+# ==========================================
+# ESTADO DE SESIÓN
+# ==========================================
+
+@app.get("/auth/estado")
+def auth_estado(
+    cuenta: dict = Depends(requerir_cuenta)
+):
+
+    return {
+        "autenticado": True,
+        "metodo": "local",
+        "usuario": cuenta["usuario"],
+        "id_apartamento": cuenta["id_apartamento"]
+    }
+
+
+# ==========================================
+# CERRAR SESIÓN
+# ==========================================
+
+@app.post("/auth/salir")
+def salir(request: Request):
+
+    verificar_origen(request)
+
+    request.session.clear()
+
+    return {
+        "estado": "sesion_cerrada"
+    }
+
+
+# ==========================================
+# CONSULTAR DISPOSITIVOS
+# ==========================================
+
+@app.get("/dispositivos")
+def dispositivos(
+    cuenta: dict = Depends(requerir_cuenta)
+):
+
+    return {
+        "id_apartamento": cuenta["id_apartamento"],
+        "dispositivos": obtener_dispositivos(
+            cuenta["id_apartamento"]
+        )
+    }
+
+
+# ==========================================
+# CONSULTAR HISTORIAL DE ACCIONES
+# ==========================================
+
+@app.get("/historial")
+def obtener_historial(
+    limite: int = 20,
+    cuenta: dict = Depends(requerir_cuenta)
+):
+
+    # Máximo 50 registros por consulta.
+    limite = max(1, min(limite, 50))
+
+    # El apartamento se obtiene de la sesión.
+    id_apartamento = cuenta["id_apartamento"]
+
+    with closing(conectar()) as conexion:
+
+        # Comprobar si existe una columna de fecha.
+        columnas = {
+            fila["name"]
+            for fila in conexion.execute(
+                "PRAGMA table_info(historial_acciones)"
+            ).fetchall()
+        }
+
+        if not columnas:
+
+            raise HTTPException(
+                status_code=500,
+                detail=(
+                    "La tabla historial_acciones "
+                    "no existe en SQLite."
+                )
+            )
+
+        # Compatibilidad con posibles nombres
+        # de fecha utilizados en el proyecto.
+        fecha = next(
+            (
+                columna
+                for columna in (
+                    "creado_en",
+                    "fecha_hora",
+                    "fecha",
+                    "registrado_en"
+                )
+                if columna in columnas
+            ),
+            None
+        )
+
+        # Los nombres se eligen únicamente de
+        # la lista fija definida arriba.
+        expresion_fecha = (
+            f'"{fecha}"'
+            if fecha
+            else "NULL"
+        )
+
+        filas = conexion.execute(
+            f"""
+            SELECT
+                rowid AS id,
+                clave,
+                accion,
+                valor,
+                resultado,
+                {expresion_fecha} AS fecha
+            FROM historial_acciones
+            WHERE id_apartamento = ?
+            ORDER BY rowid DESC
+            LIMIT ?
+            """,
+            (
+                id_apartamento,
+                limite
+            )
+        ).fetchall()
+
+    historial = []
+
+    for fila in filas:
+
+        historial.append({
+            "id": fila["id"],
+            "clave": fila["clave"],
+            "accion": fila["accion"],
+            "valor": fila["valor"],
+            "resultado": fila["resultado"],
+            "fecha": fila["fecha"]
+        })
+
+    return {
+        "id_apartamento": id_apartamento,
+        "total_mostrado": len(historial),
+        "historial": historial
+    }
+
+# ==========================================
+# CONTROL MANUAL
 # ==========================================
 
 @app.post("/control/manual")
-def controlar_dispositivo_manual(
+def control_manual(
     datos: OrdenManual,
     request: Request,
     cuenta: dict = Depends(requerir_cuenta)
 ):
 
-    # Comprobar que la solicitud sea autorizada.
     verificar_peticion_de_control(request)
-
-    # Nunca aceptar el apartamento desde el navegador.
-    id_apartamento = cuenta["id_apartamento"]
 
     try:
 
-        # Utilizar el motor domótico existente.
-        ejecucion = ejecutar_accion(
-            id_apartamento,
+        resultado = ejecutar_accion(
+            cuenta["id_apartamento"],
             datos.clave,
             datos.accion,
             datos.valor
@@ -549,37 +1001,584 @@ def controlar_dispositivo_manual(
             detail=str(error)
         ) from error
 
-    resultado = ejecucion["resultado"]
-
     return {
-        "estado": resultado,
-        "respuesta": (
-            "Acción ejecutada correctamente."
-            if resultado == "ejecutado"
-            else "El dispositivo ya tenía ese estado."
+        "estado": resultado["resultado"],
+        "respuesta": respuesta_ejecucion(
+            resultado
         ),
-        "ejecucion": ejecucion
+        "ejecucion": resultado
     }
 
 # ==========================================
-# PÁGINA PRIVADA: MI AMBIENTE
+# INTERPRETAR SIN EJECUTAR
 # ==========================================
 
-@app.get("/ambiente", include_in_schema=False)
-def mostrar_ambiente(request: Request):
+@app.post("/asistente/interpretar")
+def interpretar(
+    datos: MensajeUsuario,
+    cuenta: dict = Depends(requerir_cuenta)
+):
 
-    cuenta = obtener_cuenta_activa(
-        request.session.get("id_cuenta"),
-        request.session.get("id_apartamento")
+    estados = estados_por_clave(
+        cuenta["id_apartamento"]
     )
 
-    if cuenta is None:
+    try:
 
-        return RedirectResponse(
-            url="/login",
-            status_code=303
+        lote = interpretar_lote(
+            datos.mensaje,
+            estados
         )
 
-    return FileResponse(
-        str(RUTA_FRONTEND / "ambiente.html")
+        if lote is not None:
+
+            return {
+                "interpretacion": lote,
+                "ejecutado": False,
+                "tipo": "multiple"
+            }
+
+        decision = interpretar_mensaje(
+            datos.mensaje,
+            estados
+        )
+
+    except ValueError as error:
+
+        return {
+            "interpretacion": None,
+            "ejecutado": False,
+            "detalle": str(error)
+        }
+
+    except RuntimeError as error:
+
+        raise HTTPException(
+            status_code=503,
+            detail=str(error)
+        ) from error
+
+    return {
+        "interpretacion": decision.model_dump(),
+        "ejecutado": False,
+        "tipo": "individual"
+    }
+
+
+# ==========================================
+# INTERPRETAR Y EJECUTAR
+# ==========================================
+
+@app.post("/asistente/orden")
+def ejecutar_orden(
+    datos: MensajeUsuario,
+    request: Request,
+    cuenta: dict = Depends(requerir_cuenta)
+):
+
+    verificar_peticion_de_control(request)
+
+    id_apartamento = (
+        cuenta["id_apartamento"]
     )
+
+    estados = estados_por_clave(
+        id_apartamento
+    )
+
+    
+    # ======================================
+    # MODO CONVERSACIONAL
+    # ======================================
+
+    if es_mensaje_general(datos.mensaje):
+
+        try:
+
+            respuesta = responder_general(
+                datos.mensaje
+            )
+
+        except RuntimeError as error:
+
+            raise HTTPException(
+                status_code=503,
+                detail=str(error)
+            ) from error
+
+        return {
+            "estado": "conversacion",
+            "respuesta": respuesta
+        }
+
+    try:
+
+        # 1. Intentar interpretar varias acciones.
+        lote = interpretar_lote(
+            datos.mensaje,
+            estados
+        )
+
+        if lote is not None:
+
+            ejecuciones = ejecutar_lote(
+                id_apartamento,
+                lote
+            )
+
+            hubo_cambios = any(
+                ejecucion["resultado"] == "ejecutado"
+
+                for ejecucion in ejecuciones
+            )
+
+            detalles = "; ".join(
+                respuesta_ejecucion(
+                    ejecucion
+                ).rstrip(".")
+
+                for ejecucion in ejecuciones
+            )
+
+            return {
+                "estado": (
+                    "ejecutado"
+                    if hubo_cambios
+                    else "sin_cambios"
+                ),
+
+                "respuesta": (
+                    f"Procesé {len(ejecuciones)} "
+                    f"acciones: {detalles}."
+                ),
+
+                "ejecuciones": ejecuciones
+            }
+
+        # 2. Instrucción individual.
+        decision = interpretar_mensaje(
+            datos.mensaje,
+            estados
+        )
+
+        if (
+            not decision.dispositivo
+            or not decision.accion
+        ):
+
+            es_luz = (
+                "luz"
+                in decision.intencion.lower()
+            )
+
+            return {
+                "estado": "requiere_aclaracion",
+
+                "respuesta": (
+                    "¿Quieres controlar la luz "
+                    "de la sala o la de la habitación?"
+                    if es_luz
+                    else
+                    "Indica qué dispositivo y qué "
+                    "acción deseas realizar."
+                ),
+
+                "interpretacion": decision.model_dump()
+            }
+
+        ejecucion = ejecutar_accion(
+            id_apartamento,
+            decision.dispositivo,
+            decision.accion,
+            decision.valor
+        )
+
+        return {
+            "estado": ejecucion["resultado"],
+
+            "respuesta": respuesta_ejecucion(
+                ejecucion
+            ),
+
+            "interpretacion": decision.model_dump(),
+
+            "ejecucion": ejecucion
+        }
+
+    except ValueError as error:
+
+        return {
+            "estado": "no_ejecutado",
+
+            "respuesta": (
+                f"{error} "
+                "No se realizó ningún cambio "
+                "de esta instrucción."
+            )
+        }
+
+    except RuntimeError as error:
+
+        raise HTTPException(
+            status_code=503,
+            detail=str(error)
+        ) from error
+
+
+# ==========================================
+# CONVERSACIÓN CON MEMORIA TEMPORAL
+# ==========================================
+
+@app.post("/asistente/conversar")
+def conversar(
+    datos: MensajeConversacion,
+    request: Request,
+    cuenta: dict = Depends(requerir_cuenta)
+):
+
+    verificar_peticion_de_control(request)
+
+    apartamento = (
+        cuenta["id_apartamento"]
+    )
+
+    sesion_id = datos.sesion_id
+
+    mensaje = datos.mensaje.strip()
+
+    # Recuperar el contexto de esta conversación.
+    memoria = consultar_memoria_contextual(
+        apartamento,
+        sesion_id
+    )
+
+    pendiente = obtener_pendiente(
+        apartamento,
+        sesion_id
+    )
+
+    # --------------------------------------
+    # CANCELACIÓN
+    # --------------------------------------
+
+    if es_cancelacion(mensaje):
+
+        # ======================================
+        # CONVERSACIÓN GENERAL
+        # ======================================
+
+        # Las aclaraciones como "la de la sala"
+        # deben seguir siendo procesadas
+        # como respuestas a una orden pendiente.
+
+
+        if (
+            es_mensaje_general(mensaje)
+            and not ubicacion_luz(mensaje)
+        ):
+
+            try:
+
+                texto_respuesta = responder_general(
+                    mensaje,
+                    memoria["historial"]
+                )
+
+            except RuntimeError as error:
+
+                raise HTTPException(
+                    status_code=503,
+                    detail=str(error)
+                ) from error
+
+            return devolver_y_recordar(
+                apartamento,
+                sesion_id,
+                mensaje,
+                {
+                    "estado": "conversacion",
+                    "respuesta": texto_respuesta
+                }
+            )
+
+
+        if pendiente:
+
+            eliminar_pendiente(
+                apartamento,
+                sesion_id
+            )
+
+        return {
+            "estado": (
+                "cancelado"
+                if pendiente
+                else "sin_pendiente"
+            ),
+
+            "respuesta": (
+                "Solicitud cancelada."
+                if pendiente
+                else "No hay ninguna solicitud pendiente."
+            )
+        }
+
+    # --------------------------------------
+    # RESPUESTA A UNA ACLARACIÓN
+    # --------------------------------------
+
+    if pendiente:
+
+        luz = ubicacion_luz(mensaje)
+
+        if luz:
+
+            solicitud = consumir_pendiente(
+                apartamento,
+                sesion_id
+            )
+
+            if not solicitud:
+
+                return {
+                    "estado": "sin_pendiente",
+                    "respuesta": "La solicitud caducó."
+                }
+
+            try:
+
+                resultado = ejecutar_accion(
+                    apartamento,
+                    luz,
+                    solicitud["accion"]
+                )
+
+            except ValueError as error:
+
+                return {
+                    "estado": "no_ejecutado",
+                    "respuesta": str(error)
+                }
+
+            return devolver_y_recordar(
+                apartamento,
+                sesion_id,
+                mensaje,
+                {
+                    "estado": resultado["resultado"],
+                    "respuesta": respuesta_ejecucion(
+                        resultado
+                    ),
+                    "ejecucion": resultado
+                }
+            )
+
+        # Si no es una orden nueva,
+        # continuamos pidiendo aclaración.
+        if not parece_nueva_orden(mensaje):
+
+            return {
+                "estado": "requiere_aclaracion",
+
+                "respuesta": (
+                    "Indica si deseas controlar "
+                    "la luz de la sala o de la habitación."
+                )
+            }
+
+        # Sustituir la solicitud anterior.
+        eliminar_pendiente(
+            apartamento,
+            sesion_id
+        )
+
+
+    # ======================================
+    # MEMORIA: SEGUIMIENTO DE INSTRUCCIONES
+    # ======================================
+
+    seguimiento = interpretar_seguimiento(
+        mensaje,
+        memoria["ultimo_dispositivo"]
+    )
+
+    if seguimiento is not None:
+
+        tipo = seguimiento["tipo"]
+
+        # ----------------------------------
+        # CONTEXTO AMBIGUO
+        # ----------------------------------
+
+        if tipo == "aclaracion":
+
+            return {
+                "estado": "requiere_aclaracion",
+                "respuesta": seguimiento["respuesta"]
+            }
+
+        # ----------------------------------
+        # PREGUNTA SOBRE EL ÚLTIMO DISPOSITIVO
+        # ----------------------------------
+
+        if tipo == "consulta":
+
+            clave = seguimiento["clave"]
+
+            estados = estados_por_clave(
+                apartamento
+            )
+
+            if clave not in estados:
+
+                return {
+                    "estado": "no_ejecutado",
+                    "respuesta": (
+                        "Ese dispositivo ya no está "
+                        "disponible en tu apartamento."
+                    )
+                }
+
+            respuesta = respuesta_estado_actual(
+                clave,
+                estados[clave]
+            )
+
+            return devolver_y_recordar(
+                apartamento,
+                sesion_id,
+                mensaje,
+                {
+                    "estado": "consulta_estado",
+                    "dispositivo": clave,
+                    "respuesta": respuesta
+                }
+            )
+
+        # ----------------------------------
+        # NUEVA ORDEN CON CONTEXTO
+        # ----------------------------------
+
+        if tipo == "orden":
+
+            try:
+
+                ejecucion = ejecutar_accion(
+                    apartamento,
+                    seguimiento["clave"],
+                    seguimiento["accion"],
+                    seguimiento["valor"]
+                )
+
+            except ValueError as error:
+
+                return {
+                    "estado": "no_ejecutado",
+                    "respuesta": (
+                        f"{error} "
+                        "No se modificó el dispositivo."
+                    )
+                }
+
+            return devolver_y_recordar(
+                apartamento,
+                sesion_id,
+                mensaje,
+                {
+                    "estado": ejecucion["resultado"],
+                    "respuesta": respuesta_ejecucion(
+                        ejecucion
+                    ),
+                    "ejecucion": ejecucion
+                }
+            )
+
+
+    # --------------------------------------
+    # DETECTAR LUZ SIN UBICACIÓN
+    # --------------------------------------
+
+    accion_pendiente = accion_luz_sin_ubicacion(
+        mensaje
+    )
+
+    if accion_pendiente:
+
+        guardar_pendiente(
+            apartamento,
+            sesion_id,
+            accion_pendiente,
+            mensaje
+        )
+
+        return {
+            "estado": "requiere_aclaracion",
+
+            "respuesta": (
+                "¿Quieres controlar la luz "
+                "de la sala o la de la habitación?"
+            )
+        }
+
+    # --------------------------------------
+    # UBICACIÓN SIN ORDEN PREVIA
+    # --------------------------------------
+
+    if ubicacion_luz(mensaje):
+
+        return {
+            "estado": "sin_pendiente",
+
+            "respuesta": (
+                "No hay una orden pendiente. "
+                "Indica qué deseas hacer con esa luz."
+            )
+        }
+
+
+    # --------------------------------------
+    # CONVERSACIÓN U ORDEN COMPLETA
+    # --------------------------------------
+
+    if es_mensaje_general(mensaje):
+
+        try:
+
+            texto_respuesta = responder_general(
+                mensaje,
+                memoria["historial"]
+            )
+
+        except RuntimeError as error:
+
+            raise HTTPException(
+                status_code=503,
+                detail=str(error)
+            ) from error
+
+        resultado = {
+            "estado": "conversacion",
+            "respuesta": texto_respuesta
+        }
+
+    else:
+
+        # Mantener el motor domótico,
+        # incluidas las órdenes múltiples.
+        resultado = ejecutar_orden(
+            MensajeUsuario(
+                mensaje=mensaje
+            ),
+            request,
+            cuenta
+        )
+
+    # Registrar el intercambio y actualizar
+    # el último dispositivo cuando corresponda.
+    return devolver_y_recordar(
+        apartamento,
+        sesion_id,
+        mensaje,
+        resultado
+    )
+
