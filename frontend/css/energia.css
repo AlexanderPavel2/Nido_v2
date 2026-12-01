@@ -1,0 +1,91 @@
+/* Nido · Consumo energético. Usa los tokens y la cabecera compartidos. */
+.energia-page .app-header .seg-nav { min-width:0; }
+.energia-page .seg-nav .seg__item > svg { display:block; flex:none; }
+.energia-page .energia-content { padding-bottom:40px; }
+.energia-page .en-toolbar,.energia-page .en-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.energia-page .en-period { box-shadow:none; }
+.energia-page .en-period .seg__item { padding:0 19px; }
+.energia-page .en-label { font-size:12px; color:var(--text-soft); white-space:nowrap; }
+.energia-page .en-status { font-size:12px; color:var(--text-soft); margin:14px 0; min-height:18px; }
+.energia-page .en-muted { font-size:12px; color:var(--text-soft); line-height:1.5; }
+.energia-page .en-footnote { color:var(--text-soft); font-size:11px; line-height:1.5; margin-top:12px; }
+.energia-page .en-card { min-width:0; border:1px solid var(--border); background:var(--surface); border-radius:var(--r-lg); padding:22px; }
+.energia-page .en-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-bottom:20px; }
+.energia-page .en-metric { display:flex; flex-direction:column; gap:12px; padding:19px; }
+.energia-page .en-metric-top { display:flex; align-items:center; gap:10px; font-weight:500; font-size:13px; color:var(--text-soft); }
+.energia-page .en-icon { display:grid; place-items:center; width:40px; height:40px; flex:0 0 40px; border-radius:var(--r-sm); background:var(--tint); color:var(--brown); }
+.energia-page .en-icon .icon { display:block; width:21px; height:21px; margin:0; }
+.energia-page .en-icon.gold { background:var(--warn-bg); color:var(--warn); }
+.energia-page .en-icon.sage { background:var(--green-bg); color:var(--green); }
+.energia-page .en-metric > strong { font-size:clamp(22px,2.2vw,32px); letter-spacing:-.045em; line-height:1.2; font-weight:600; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.energia-page .en-metric > p { margin-top:auto; }
+.energia-page .en-good { color:var(--green); font-weight:600; }
+.energia-page .en-bad,.energia-page .en-error { color:var(--danger); }
+.energia-page .en-grid { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); gap:20px; margin-bottom:20px; align-items:stretch; }
+.energia-page .en-lower { align-items:start; }
+.energia-page .en-card-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:18px; }
+.energia-page .en-card h2 { font-size:17px; font-weight:600; line-height:1.3; margin:0 0 5px; letter-spacing:-.02em; }
+.energia-page .en-chart-total { color:var(--brown); font-size:20px; font-weight:600; white-space:nowrap; }
+.energia-page .en-chart-scroll,.energia-page .en-table-wrap { overflow-x:auto; }
+.energia-page .en-chart { min-height:236px; }
+.energia-page .en-chart svg { display:block; width:100%; height:236px; }
+.energia-page .en-chart-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:10px; font-size:11px; color:var(--text-soft); }
+.energia-page .en-chart-footer > span { display:flex; align-items:center; gap:6px; }
+.energia-page .en-dot { display:inline-block; width:8px; height:8px; flex:none; border-radius:50%; background:var(--green); }
+.energia-page .en-distribution { display:flex; align-items:center; flex-direction:column; gap:17px; }
+.energia-page .en-donut { width:166px; height:166px; flex:none; border-radius:50%; background:var(--tint-2); display:grid; place-items:center; }
+.energia-page .en-donut > div { width:126px; height:126px; border-radius:50%; display:grid; align-content:center; text-align:center; background:var(--surface); }
+.energia-page .en-donut strong { font-size:23px; letter-spacing:-.04em; font-weight:600; }
+.energia-page .en-donut span { color:var(--text-soft); font-size:11px; }
+.energia-page .en-legend { width:100%; min-width:0; display:grid; gap:11px; }
+.energia-page .en-legend-row { display:grid; grid-template-columns:8px minmax(0,1fr) auto; align-items:center; gap:8px; font-size:12px; }
+.energia-page .en-legend-row strong { font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.energia-page .en-table { width:100%; min-width:510px; border-collapse:collapse; font-size:12px; }
+.energia-page .en-table th { text-align:left; color:var(--text-soft); font-weight:500; padding:0 10px 12px 0; border-bottom:1px solid var(--border); }
+.energia-page .en-table td { padding:13px 10px 13px 0; border-bottom:1px solid var(--border); vertical-align:middle; font-variant-numeric:tabular-nums; }
+.energia-page .en-table tr:last-child td { border-bottom:0; }
+.energia-page .en-table td:last-child,.energia-page .en-table th:last-child { text-align:right; padding-right:0; white-space:nowrap; }
+.energia-page .en-device-name { display:flex; align-items:center; gap:10px; }
+.energia-page .en-device-name .en-icon { width:34px; height:34px; flex-basis:34px; }
+.energia-page .en-device-name strong { display:block; font-size:12px; font-weight:600; }
+.energia-page .en-device-name small { display:block; font-size:10px; color:var(--text-soft); margin-top:3px; }
+.energia-page .en-device-state { display:inline-flex; align-items:center; gap:5px; color:var(--green); font-size:11px; white-space:nowrap; }
+.energia-page .en-device-state.off { color:var(--text-soft); }
+.energia-page .en-device-state.off .en-dot { background:var(--switch-off); }
+.energia-page .en-sidecards { display:grid; gap:20px; min-width:0; }
+.energia-page .en-link { padding:0; border:0; background:none; color:var(--brown); font-size:13px; font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+.energia-page .en-budget-row { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:16px 0 10px; }
+.energia-page .en-budget-row strong,.energia-page .en-projection { font-size:27px; font-weight:600; letter-spacing:-.035em; }
+.energia-page .en-progress { height:9px; border-radius:999px; background:var(--tint-2); overflow:hidden; }
+.energia-page .en-progress > div { height:100%; width:0; border-radius:inherit; background:var(--green); transition:width .25s ease; }
+.energia-page .en-budget-bottom { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; font-size:11px; color:var(--text-soft); margin-top:10px; }
+.energia-page .en-recommend { background:var(--green-bg); border-color:#d6dfce; }
+.energia-page .en-recommend-head { display:flex; align-items:center; gap:9px; color:var(--green); margin-bottom:10px; }
+.energia-page .en-recommend-head h2 { margin:0; }
+.energia-page .en-recommend > p { font-size:13px; line-height:1.65; }
+.energia-page .en-savings { display:flex; align-items:center; gap:12px; padding-top:13px; margin-top:13px; border-top:1px solid #d6dfce; }
+.energia-page .en-savings strong { color:var(--green); font-size:20px; font-weight:600; white-space:nowrap; }
+.energia-page .en-savings span { color:var(--text-soft); font-size:11px; line-height:1.5; }
+.energia-page .en-rooms { display:grid; gap:15px; }
+.energia-page .en-room-head { display:flex; justify-content:space-between; gap:8px; font-size:13px; margin-bottom:7px; }
+.energia-page .en-config { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+.energia-page #form-presupuesto { margin-top:14px; }
+.energia-page :is(#form-presupuesto,#form-tarifa) > label { display:block; font-size:12px; color:var(--text-soft); margin-bottom:7px; }
+.energia-page .en-form-row { display:flex; align-items:center; gap:8px; }
+.energia-page .en-form-row input { min-width:0; flex:1; width:100%; border:1px solid var(--border); border-radius:var(--r-sm); background:var(--surface); padding:10px 12px; }
+.energia-page .en-primary { border:1px solid transparent; background:var(--brown); color:white; border-radius:var(--r-sm); padding:10px 14px; font-size:13px; font-weight:500; white-space:nowrap; }
+.energia-page .en-primary:hover:not(:disabled) { background:var(--brown-600); }
+.energia-page #form-tarifa .en-check { display:flex; align-items:flex-start; gap:8px; margin-top:12px; }
+.energia-page .en-check input { accent-color:var(--brown); margin-top:3px; flex:none; }
+.energia-page .en-form-status { color:var(--green); font-size:12px; margin-top:8px; }
+.energia-page .en-form-status:empty { display:none; }
+.energia-page .en-footer { display:flex; align-items:flex-start; gap:8px; margin-top:22px; color:var(--text-soft); font-size:11px; line-height:1.6; }
+.energia-page .en-footer .icon { width:17px; height:17px; margin-top:2px; }
+@media(min-width:1450px) { .energia-page .en-distribution { flex-direction:row; min-height:236px; } }
+@media(max-width:1100px) { .energia-page .en-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .energia-page .en-lower { grid-template-columns:1fr; } .energia-page .en-sidecards { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:800px) { .energia-page .en-grid { grid-template-columns:1fr; } .energia-page .en-config { grid-template-columns:1fr; } .energia-page .en-distribution { flex-direction:row; } }
+@media(max-width:540px) { .energia-page .en-metrics { gap:10px; } .energia-page .en-metric { padding:13px; gap:9px; } .energia-page .en-metric-top { font-size:11px; gap:7px; } .energia-page .en-metric > strong { font-size:21px; } .energia-page .en-icon { width:32px; height:32px; flex-basis:32px; } .energia-page .en-icon .icon { width:18px; height:18px; } .energia-page .en-card:not(.en-metric) { padding:17px; } .energia-page .en-sidecards { grid-template-columns:1fr; } .energia-page .en-distribution { flex-direction:column; } .energia-page .en-period { width:100%; } .energia-page .en-period .seg__item { flex:1; padding:0 8px; font-size:12px; } .energia-page .en-actions { width:100%; } .energia-page .en-chart-total { font-size:16px; } }
+@media(max-width:380px) { .energia-page .app-header .seg-nav .seg__item { padding:0 4px; gap:4px; font-size:11px; } .energia-page .app-header .seg-nav .seg__item > svg { width:15px; height:15px; } .energia-page .en-metric > strong { font-size:19px; } .energia-page .en-metric-top { flex-wrap:wrap; } }
+@media(prefers-reduced-motion:reduce) { .energia-page .en-progress > div { transition:none; } }
+
+.energia-page :is(.en-form-status,.en-status).en-error { color:var(--danger); }

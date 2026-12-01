@@ -44,6 +44,10 @@ from backend.app.db import (
     conectar
 )
 
+from backend.app.energia.rutas import (
+    crear_router_energia
+)
+
 from backend.app.admin_db import (
     inicializar_bd_administracion
 )
@@ -417,6 +421,16 @@ def requerir_cuenta(
 
     return cuenta
 
+# ==========================================
+# REGISTRAR API ENERGÉTICA
+# ==========================================
+
+app.include_router(
+    crear_router_energia(
+        requerir_cuenta,
+        verificar_peticion_de_control
+    )
+)
 
 # ==========================================
 # VERIFICAR ADMINISTRADOR
@@ -663,6 +677,17 @@ def ambiente_web(request: Request):
         "ambiente.html"
     )
 
+# ==========================================
+# DASHBOARD ENERGÉTICO
+# ==========================================
+
+@app.get("/energia", include_in_schema=False)
+def energia_web(request: Request):
+
+    return pagina_privada(
+        request,
+        "energia.html"
+    )
 
 # ==========================================
 # PÁGINA DE LOGIN ADMINISTRATIVO

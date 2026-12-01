@@ -1,34 +1,22 @@
-
 <!doctype html>
 <html lang="es">
 
 <head>
   <meta charset="utf-8">
 
-  <meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  >
+  <meta name="viewport" content="width=device-width,initial-scale=1">
 
-  <meta
-    name="theme-color"
-    content="#f8f6f1"
-  >
+  <meta name="theme-color" content="#f8f6f1">
 
   <title>Nido | Asistente IA</title>
 
-  <link
-    rel="stylesheet"
-    href="/static/css/estilos.css?v=58"
-  >
+  <link rel="stylesheet" href="/static/css/estilos.css?v=58">
 
-  <script
-    src="/static/js/panel.js?v=5"
-    defer
-  ></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="/static/js/panel.js?v=5" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700&amp;display=swap"
+    rel="stylesheet">
 </head>
 
 <body class="pagina-app">
@@ -38,39 +26,55 @@
   <header class="barra app-header">
     <div class="app-header__inner">
 
-    <a class="logo" href="/panel" aria-label="Nido"><span class="logo__mark"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-home"/></svg></span><span class="logo__word">nido</span></a>
+      <a class="logo" href="/panel" aria-label="Nido"><span class="logo__mark"><svg class="icon icon--lg"
+            aria-hidden="true" focusable="false">
+            <use href="/static/assets/nido-icons.svg#i-home" />
+          </svg></span><span class="logo__word">nido</span></a>
 
-    <nav
-      class="navegacion seg seg-nav"
-      aria-label="Secciones de Nido"
-    >
-      <a class="activo seg__item"
-        href="/panel"
-        aria-current="page"
-      >
-        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sparkles"/></svg>Asistente
-      </a>
+      <nav class="navegacion seg seg-nav" aria-label="Secciones de Nido">
+        <a class="activo seg__item" href="/panel" aria-current="page">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/static/assets/nido-icons.svg#i-sparkles" />
+          </svg>Asistente
+        </a>
 
-      <a class="seg__item" href="/ambiente">
-        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sliders"/></svg>Mi ambiente
-      </a>
-    </nav>
+        <a class="seg__item" href="/ambiente">
+          <svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/static/assets/nido-icons.svg#i-sliders" />
+          </svg>Mi ambiente
+        </a>
 
-    <div class="barra-derecha header-actions">
 
-      <span id="usuario-actual">
-        Mi hogar
-      </span>
+        <a href="/energia" class="nav-item">
 
-      <button
-        id="btn-salir"
-        class="btn-borde"
-        type="button"
-      ><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-logout"/></svg><span>Salir</span></button>
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 
-    </div>
+            <path d="M13 2 4 14h7l-1 8 10-12h-7l1-8z" />
+
+          </svg>
+
+          Energía
+
+        </a>
+
+
+      </nav>
+
+      <div class="barra-derecha header-actions">
+
+        <span id="usuario-actual">
+          Mi hogar
+        </span>
+
+        <button id="btn-salir" class="btn-borde" type="button"><svg class="icon icon--sm" aria-hidden="true"
+            focusable="false">
+            <use href="/static/assets/nido-icons.svg#i-logout" />
+          </svg><span>Salir</span></button>
 
       </div>
+
+    </div>
   </header>
 
 
@@ -95,10 +99,7 @@
 
       </div>
 
-      <span
-        id="apartamento-actual"
-        class="etiqueta-hogar"
-      >
+      <span id="apartamento-actual" class="etiqueta-hogar">
         Verificando apartamento...
       </span>
 
@@ -109,16 +110,15 @@
 
       <!-- CHAT -->
 
-      <section
-        class="chat-tarjeta"
-        aria-label="Chat con Nido IA"
-      >
+      <section class="chat-tarjeta" aria-label="Chat con Nido IA">
 
         <div class="chat-cabecera">
 
           <div class="chat-identidad">
 
-            <span class="chat-icono"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sparkles"/></svg></span>
+            <span class="chat-icono"><svg class="icon icon--lg" aria-hidden="true" focusable="false">
+                <use href="/static/assets/nido-icons.svg#i-sparkles" />
+              </svg></span>
 
             <div>
 
@@ -133,12 +133,10 @@
 
           </div>
 
-          <button
-            id="btn-nueva" aria-label="Nueva conversación"
-            class="btn-texto"
-            type="button"
-          >
-            <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-square-pen"/></svg><span>Nueva conversación</span>
+          <button id="btn-nueva" aria-label="Nueva conversación" class="btn-texto" type="button">
+            <svg class="icon icon--sm" aria-hidden="true" focusable="false">
+              <use href="/static/assets/nido-icons.svg#i-square-pen" />
+            </svg><span>Nueva conversación</span>
           </button>
 
         </div>
@@ -146,28 +144,19 @@
 
         <!-- MENSAJES -->
 
-        <div
-          id="chat-scroll"
-          class="chat-scroll"
-        >
+        <div id="chat-scroll" class="chat-scroll">
 
-          <div
-            id="chat-mensajes"
-            class="chat-mensajes"
-            role="log"
-            aria-label="Mensajes de Nido"
-            aria-live="polite"
-          ></div>
+          <div id="chat-mensajes" class="chat-mensajes" role="log" aria-label="Mensajes de Nido" aria-live="polite">
+          </div>
 
 
           <!-- BIENVENIDA -->
 
-          <div
-            id="chat-bienvenida"
-            class="chat-bienvenida"
-          >
+          <div id="chat-bienvenida" class="chat-bienvenida">
 
-            <span class="chat-icono grande"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sparkles"/></svg></span>
+            <span class="chat-icono grande"><svg class="icon icon--lg" aria-hidden="true" focusable="false">
+                <use href="/static/assets/nido-icons.svg#i-sparkles" />
+              </svg></span>
 
             <h3>
               ¿Qué hacemos en tu hogar?
@@ -182,24 +171,15 @@
 
             <div class="chat-ejemplos">
 
-              <button
-                type="button"
-                data-ejemplo="Enciende las luces de la casa"
-              >
+              <button type="button" data-ejemplo="Enciende las luces de la casa">
                 Encender todas las luces
               </button>
 
-              <button
-                type="button"
-                data-ejemplo="Enciende el aire acondicionado y ponlo a 28 grados"
-              >
+              <button type="button" data-ejemplo="Enciende el aire acondicionado y ponlo a 28 grados">
                 Encender aire y ajustar a 28 °C
               </button>
 
-              <button
-                type="button"
-                data-ejemplo="Enciende la luz"
-              >
+              <button type="button" data-ejemplo="Enciende la luz">
                 Pedir una aclaración
               </button>
 
@@ -214,40 +194,21 @@
 
         <div class="chat-pie">
 
-          <p
-            id="chat-estado"
-            class="mensaje-estado"
-            role="status"
-            aria-live="polite"
-          ></p>
+          <p id="chat-estado" class="mensaje-estado" role="status" aria-live="polite"></p>
 
-          <form
-            id="form-chat"
-            class="chat-form"
-          >
+          <form id="form-chat" class="chat-form">
 
-            <label
-              class="solo-lectores"
-              for="chat-entrada"
-            >
+            <label class="solo-lectores" for="chat-entrada">
               Escribe un mensaje
             </label>
 
-            <textarea
-              id="chat-entrada"
-              rows="2"
-              maxlength="500"
-              placeholder="Dile a Nido qué necesitas..."
-              disabled
-            ></textarea>
+            <textarea id="chat-entrada" rows="2" maxlength="500" placeholder="Dile a Nido qué necesitas..."
+              disabled></textarea>
 
-            <button
-              id="chat-enviar"
-              class="btn-enviar"
-              type="submit"
-              aria-label="Enviar mensaje"
-              disabled
-            ><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-arrow-up"/></svg></button>
+            <button id="chat-enviar" class="btn-enviar" type="submit" aria-label="Enviar mensaje" disabled><svg
+                class="icon" aria-hidden="true" focusable="false">
+                <use href="/static/assets/nido-icons.svg#i-arrow-up" />
+              </svg></button>
 
           </form>
 
@@ -264,15 +225,14 @@
 
       <!-- RESUMEN DEL HOGAR -->
 
-      <aside
-        class="columna-hogar"
-        aria-label="Resumen del hogar"
-      >
+      <aside class="columna-hogar" aria-label="Resumen del hogar">
 
         <section class="foto-hogar">
 
           <span class="foto-chip">
-            <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sofa"/></svg> Salón
+            <svg class="icon icon--sm" aria-hidden="true" focusable="false">
+              <use href="/static/assets/nido-icons.svg#i-sofa" />
+            </svg> Salón
           </span>
 
           <div class="foto-texto">
@@ -302,23 +262,21 @@
 
           </div>
 
-          <div
-            id="resumen-dispositivos"
-            class="resumen-lista"
-          >
+          <div id="resumen-dispositivos" class="resumen-lista">
             Consultando los dispositivos...
           </div>
 
-          <a
-            class="btn-borde link-control"
-            href="/ambiente"
-          >
-            <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sliders"/></svg> Ver y ajustar mi ambiente
+          <a class="btn-borde link-control" href="/ambiente">
+            <svg class="icon icon--sm" aria-hidden="true" focusable="false">
+              <use href="/static/assets/nido-icons.svg#i-sliders" />
+            </svg> Ver y ajustar mi ambiente
           </a>
 
         </section>
 
-      <p class="privacy-note"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-shield"/></svg>Tu hogar es privado. Tus datos también.</p>
+        <p class="privacy-note"><svg class="icon icon--sm" aria-hidden="true" focusable="false">
+            <use href="/static/assets/nido-icons.svg#i-shield" />
+          </svg>Tu hogar es privado. Tus datos también.</p>
       </aside>
 
     </div>
@@ -326,4 +284,5 @@
   </main>
 
 </body>
+
 </html>
