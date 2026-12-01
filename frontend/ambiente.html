@@ -10,48 +10,46 @@
 
   <title>Nido | Mi ambiente</title>
 
-  <link rel="stylesheet" href="/static/css/ambiente.css?v=5">
+  <link rel="stylesheet" href="/static/css/ambiente.css?v=58">
 
   <script src="/static/js/ambiente.js?v=6" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
 </head>
 
 <body>
 
   <!-- BARRA SUPERIOR -->
 
-  <header class="barra">
+  <header class="barra app-header">
+    <div class="app-header__inner">
 
-    <a class="logo" href="/panel">
-      <span class="logo-simbolo">
-        ⌂
-      </span>
-      nido
-    </a>
+    <a class="logo" href="/panel" aria-label="Nido"><span class="logo__mark"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-home"/></svg></span><span class="logo__word">nido</span></a>
 
-    <nav class="navegacion" aria-label="Secciones de Nido">
+    <nav class="navegacion seg seg-nav" aria-label="Secciones de Nido">
 
-      <a href="/panel">
-        ✦ Asistente
+      <a class="seg__item" href="/panel">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sparkles"/></svg>Asistente
       </a>
 
-      <a href="/ambiente" class="activo" aria-current="page">
-        ☷ Mi ambiente
+      <a href="/ambiente" class="activo seg__item" aria-current="page">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sliders"/></svg>Mi ambiente
       </a>
 
     </nav>
 
-    <div class="barra-derecha">
+    <div class="barra-derecha header-actions">
 
       <span id="usuario-ambiente">
         Mi hogar
       </span>
 
-      <button id="btn-salir-ambiente" class="btn-borde" type="button">
-        Salir
-      </button>
+      <button id="btn-salir-ambiente" class="btn-borde" type="button"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-logout"/></svg><span>Salir</span></button>
 
     </div>
 
+      </div>
   </header>
 
 
@@ -79,7 +77,7 @@
       </div>
 
       <a class="btn-borde" href="/panel">
-        ✦ Volver al asistente
+        <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sparkles"/></svg> Volver al asistente
       </a>
 
     </div>
@@ -90,15 +88,15 @@
     <div class="amb-pestanas" role="group" aria-label="Seleccionar habitación">
 
       <button type="button" data-zona="salon" aria-pressed="true">
-        ⌂ Salón
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sofa"/></svg><span class="room-card__name">Salón</span><span class="room-card__check"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-check"/></svg></span>
       </button>
 
       <button type="button" data-zona="dormitorio" aria-pressed="false">
-        ▱ Dormitorio
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-bed"/></svg><span class="room-card__name">Dormitorio</span><span class="room-card__check"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-check"/></svg></span>
       </button>
 
       <button type="button" data-zona="entrada" aria-pressed="false">
-        ▣ Entrada
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#door"/></svg><span class="room-card__name">Entrada</span><span class="room-card__check"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-check"/></svg></span>
       </button>
 
     </div>
@@ -127,7 +125,7 @@
           </div>
 
           <button id="btn-actualizar" class="btn-borde" type="button">
-            ↻ Actualizar
+            <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-refresh"/></svg> Actualizar
           </button>
 
         </div>

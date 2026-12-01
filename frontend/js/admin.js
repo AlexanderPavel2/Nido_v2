@@ -364,6 +364,29 @@ let gestionOcupada = false;
 const clientesPorCuenta = new Map();
 
 // ==========================================
+// FASE 5.8.6.3.3 - ESTADO DE PAGINACIÓN
+// ==========================================
+
+let paginaClientes = 1;
+
+let limiteClientes = Number(
+    $("admin-limite-clientes").value
+);
+
+let totalPaginasClientes = 0;
+
+let filtrosClientes = {
+
+    buscar: $("admin-busqueda").value.trim(),
+
+    estado: $("admin-filtro-estado").value
+
+};
+
+// Identificar la consulta más reciente.
+let consultaClientesActual = 0;
+
+// ==========================================
 // MENSAJES DEL MÓDULO DE GESTIÓN
 // ==========================================
 
@@ -443,7 +466,7 @@ function crearBotonGestion(
 
 
 // ==========================================
-// DIBUJAR LISTADO DE CLIENTES
+// DIBUJAR FICHAS DESPLEGABLES DE CLIENTES
 // ==========================================
 
 function pintarClientes(clientes) {
@@ -454,183 +477,808 @@ function pintarClientes(clientes) {
 
     contenedor.replaceChildren();
 
-        clientesPorCuenta.clear();
+    clientesPorCuenta.clear();
 
-    $("admin-total-clientes").textContent = (
-        clientes.length + " resultados"
-    );
+
+    // ======================================
+    // LISTADO VACÍO
+    // ======================================
 
     if (clientes.length === 0) {
 
         contenedor.append(
+
             crearElementoAdmin(
+
                 "p",
+
                 "admin-lista-vacia",
+
                 "No se encontraron clientes "
                 + "con esos filtros."
+
             )
+
         );
 
         return;
+
     }
+
+
+    // ======================================
+    // CREAR FICHAS DE CLIENTES
+    // ======================================
 
     for (const cliente of clientes) {
 
-        const tarjeta = crearElementoAdmin(
-            "article",
-            "admin-cliente-tarjeta"
-        );
-
-        const encabezado = crearElementoAdmin(
-            "div",
-            "admin-cliente-encabezado"
-        );
-
-        const informacion = crearElementoAdmin(
-            "div",
-            "admin-cliente-informacion"
-        );
-
-        informacion.append(
-            crearElementoAdmin(
-                "h3",
-                "",
-                cliente.nombre_cliente
-            )
-        );
-
-        informacion.append(
-            crearElementoAdmin(
-                "p",
-                "",
-                "Cliente #" + cliente.id_cliente
-            )
+        const tieneCuenta = (
+            cliente.id_cuenta != null
         );
 
         const activa = (
             cliente.cuenta_activa === true
         );
 
-        const indicador = crearElementoAdmin(
-            "span",
-            activa
-                ? "admin-cuenta-estado activa"
-                : "admin-cuenta-estado inactiva",
-            cliente.id_cuenta === null
-                ? "Sin cuenta"
-                : activa
-                    ? "Cuenta activa"
-                    : "Cuenta inactiva"
+
+        // ==================================
+        // CONTENEDOR DESPLEGABLE
+        // ==================================
+
+        const tarjeta = crearElementoAdmin(
+
+            "details",
+
+            "admin-cliente-tarjeta admin-cliente-ficha"
+
         );
+
+
+        // ==================================
+        // CABECERA COMPACTA
+        // ==================================
+
+        const encabezado = crearElementoAdmin(
+
+            "summary",
+
+            "admin-cliente-encabezado"
+
+        );
+
+
+        // Icono del cliente.
+
+        const avatar = crearElementoAdmin(
+
+            "span",
+
+            "admin-cliente-avatar"
+
+        );
+
+        const svg = document.createElementNS(
+
+            "http://www.w3.org/2000/svg",
+
+            "svg"
+
+        );
+
+        svg.setAttribute("class", "icon");
+
+        svg.setAttribute("aria-hidden", "true");
+
+        const use = document.createElementNS(
+
+            "http://www.w3.org/2000/svg",
+
+            "use"
+
+        );
+
+        use.setAttribute(
+
+            "href",
+
+            "/static/assets/nido-icons.svg#i-user"
+
+        );
+
+        svg.append(use);
+
+        avatar.append(svg);
+
+
+        // Información principal.
+
+        const informacion = crearElementoAdmin(
+
+            "span",
+
+            "admin-cliente-informacion"
+
+        );
+
+        informacion.append(
+
+            crearElementoAdmin(
+
+                "strong",
+
+                "admin-cliente-nombre",
+
+                cliente.nombre_cliente
+
+            ),
+
+            crearElementoAdmin(
+
+                "span",
+
+                "admin-cliente-subtitulo",
+
+                (cliente.codigo_apartamento || "Sin apartamento")
+
+                + " · "
+
+                + (cliente.usuario || "Sin usuario")
+
+            )
+
+        );
+
+
+        // Estado de la cuenta.
+
+        const claseEstado = !tieneCuenta
+
+            ? "sin-cuenta"
+
+            : activa
+
+                ? "activa"
+
+                : "inactiva";
+
+
+        const textoEstado = !tieneCuenta
+
+            ? "Sin cuenta"
+
+            : activa
+
+                ? "Activa"
+
+                : "Inactiva";
+
+
+        const indicador = crearElementoAdmin(
+
+            "span",
+
+            "admin-cuenta-estado " + claseEstado,
+
+            textoEstado
+
+        );
+
+
+        // Flecha de despliegue.
+
+        const flecha = crearElementoAdmin(
+
+            "span",
+
+            "admin-cliente-flecha"
+
+        );
+
+        flecha.setAttribute(
+
+            "aria-hidden",
+
+            "true"
+
+        );
+
 
         encabezado.append(
+
+            avatar,
+
             informacion,
-            indicador
+
+            indicador,
+
+            flecha
+
         );
+
+
+        // ==================================
+        // CONTENIDO DESPLEGABLE
+        // ==================================
+
+        const contenido = crearElementoAdmin(
+
+            "div",
+
+            "admin-cliente-contenido"
+
+        );
+
+        const cabeceraDetalles = crearElementoAdmin(
+
+            "div",
+
+            "admin-cliente-contenido-cabecera"
+
+        );
+
+        cabeceraDetalles.append(
+
+            crearElementoAdmin(
+
+                "h3",
+
+                "admin-cliente-contenido-titulo",
+
+                "Información del cliente"
+
+            )
+
+        );
+
+
+        // ==================================
+        // MENÚ DE TRES PUNTOS
+        // ==================================
+
+        if (tieneCuenta) {
+
+            clientesPorCuenta.set(
+
+                Number(cliente.id_cuenta),
+
+                cliente
+
+            );
+
+
+            const menu = crearElementoAdmin(
+
+                "details",
+
+                "admin-cliente-menu"
+
+            );
+
+
+            const botonMenu = crearElementoAdmin(
+
+                "summary",
+
+                "admin-cliente-menu-boton",
+
+                "⋯"
+
+            );
+
+            botonMenu.setAttribute(
+
+                "aria-label",
+
+                "Acciones de " + cliente.nombre_cliente
+
+            );
+
+            botonMenu.title = "Acciones de la cuenta";
+
+
+            const opciones = crearElementoAdmin(
+
+                "div",
+
+                "admin-cliente-menu-opciones"
+
+            );
+
+
+            // Editar datos.
+
+            opciones.append(
+
+                crearBotonGestion(
+
+                    "Editar datos",
+
+                    cliente.id_cuenta,
+
+                    "editar"
+
+                )
+
+            );
+
+
+            // Restablecer contraseña.
+
+            opciones.append(
+
+                crearBotonGestion(
+
+                    "Restablecer contraseña",
+
+                    cliente.id_cuenta,
+
+                    "restablecer"
+
+                )
+
+            );
+
+
+            // Activar o desactivar cuenta.
+
+            opciones.append(
+
+                crearBotonGestion(
+
+                    activa
+
+                        ? "Desactivar cuenta"
+
+                        : "Activar cuenta",
+
+                    cliente.id_cuenta,
+
+                    activa
+
+                        ? "desactivar"
+
+                        : "activar",
+
+                    activa
+
+                        ? "admin-boton-peligro"
+
+                        : "admin-boton-activar"
+
+                )
+
+            );
+
+
+            menu.append(
+
+                botonMenu,
+
+                opciones
+
+            );
+
+
+            // Cerrar otros menús al abrir uno.
+
+            menu.addEventListener(
+
+                "toggle",
+
+                () => {
+
+                    if (menu.open) {
+
+                        cerrarMenusClientes(menu);
+
+                    }
+
+                }
+
+            );
+
+
+            // Cerrar el menú al contraer la ficha.
+
+            tarjeta.addEventListener(
+
+                "toggle",
+
+                () => {
+
+                    if (!tarjeta.open) {
+
+                        menu.open = false;
+
+                    }
+
+                }
+
+            );
+
+
+            cabeceraDetalles.append(menu);
+
+        }
+
+
+        // ==================================
+        // INFORMACIÓN COMPLETA DEL CLIENTE
+        // ==================================
 
         const detalles = crearElementoAdmin(
+
             "div",
+
             "admin-cliente-detalles"
+
         );
 
+
         const datos = [
+
+            [
+                "ID del cliente",
+                cliente.id_cliente
+            ],
+
             [
                 "Apartamento",
                 cliente.nombre_apartamento || "Sin asignar"
             ],
+
             [
-                "Código",
+                "Código del apartamento",
                 cliente.codigo_apartamento || "—"
             ],
+
             [
-                "Usuario",
+                "Usuario de Nido",
                 cliente.usuario || "—"
             ],
+
             [
-                "Correo",
+                "Correo electrónico",
                 cliente.correo || "No registrado"
             ],
+
             [
                 "Teléfono",
                 cliente.telefono || "No registrado"
             ]
+
         ];
+
 
         for (const [nombre, valor] of datos) {
 
             const fila = crearElementoAdmin(
+
                 "div",
+
                 "admin-cliente-dato"
+
             );
 
+
             fila.append(
+
                 crearElementoAdmin(
+
                     "span",
+
                     "",
+
                     nombre
+
                 ),
+
                 crearElementoAdmin(
+
                     "strong",
+
                     "",
+
                     valor
+
                 )
+
             );
+
 
             detalles.append(fila);
 
         }
 
-        tarjeta.append(
-            encabezado,
+
+        // ==================================
+        // CONSTRUIR FICHA COMPLETA
+        // ==================================
+
+        contenido.append(
+
+            cabeceraDetalles,
+
             detalles
+
         );
 
-        if (cliente.id_cuenta !== null) {
+        tarjeta.append(
 
-            clientesPorCuenta.set(
-                Number(cliente.id_cuenta),
-                cliente
+            encabezado,
+
+            contenido
+
+        );
+
+        contenedor.append(tarjeta);
+
+    }
+
+}
+
+
+// ==========================================
+// GENERAR NÚMEROS DE PÁGINA
+// ==========================================
+
+function obtenerNumerosPaginas(actual, total) {
+
+    const numeros = new Set();
+
+
+    // Primera y última página.
+
+    if (total > 0) {
+
+        numeros.add(1);
+
+        numeros.add(total);
+
+    }
+
+
+    // Páginas cercanas a la página actual.
+
+    for (
+
+        let numero = Math.max(1, actual - 2);
+
+        numero <= Math.min(total, actual + 2);
+
+        numero++
+
+    ) {
+
+        numeros.add(numero);
+
+    }
+
+
+    return Array.from(numeros).sort(
+
+        (a, b) => a - b
+
+    );
+
+}
+
+
+// ==========================================
+// DIBUJAR CONTROLES DE PAGINACIÓN
+// ==========================================
+
+function pintarPaginacionClientes(datos) {
+
+    const total = datos.total_resultados;
+
+    const mostrados = datos.clientes.length;
+
+    paginaClientes = datos.pagina;
+
+    limiteClientes = datos.limite;
+
+    totalPaginasClientes = datos.total_paginas;
+
+
+    // ======================================
+    // ACTUALIZAR RANGO DE RESULTADOS
+    // ======================================
+
+    const inicio = mostrados === 0
+
+        ? 0
+
+        : (paginaClientes - 1) * limiteClientes + 1;
+
+
+    const fin = mostrados === 0
+
+        ? 0
+
+        : inicio + mostrados - 1;
+
+
+    $("admin-rango-clientes").textContent = (
+
+        `Mostrando ${inicio}–${fin} de ${total} registros`
+
+    );
+
+
+    $("admin-total-clientes").textContent = (
+
+        `${total} resultados`
+
+    );
+
+
+    // ======================================
+    // INFORMACIÓN DE PÁGINA
+    // ======================================
+
+    $("admin-pagina-info").textContent = (
+
+        totalPaginasClientes === 0
+
+            ? "Sin resultados"
+
+            : `Página ${paginaClientes} de ${totalPaginasClientes}`
+
+    );
+
+
+    // ======================================
+    // VISIBILIDAD DE LA PAGINACIÓN
+    // ======================================
+
+    $("admin-paginacion").hidden = (
+
+        totalPaginasClientes <= 1
+
+    );
+
+
+    $("admin-pagina-anterior").disabled = (
+
+        paginaClientes <= 1
+
+    );
+
+
+    $("admin-pagina-siguiente").disabled = (
+
+        paginaClientes >= totalPaginasClientes
+
+    );
+
+
+    // ======================================
+    // GENERAR BOTONES NUMERADOS
+    // ======================================
+
+    const contenedor = $("admin-paginas");
+
+    contenedor.replaceChildren();
+
+
+    const numeros = obtenerNumerosPaginas(
+
+        paginaClientes,
+
+        totalPaginasClientes
+
+    );
+
+
+    let anterior = 0;
+
+
+    for (const numero of numeros) {
+
+
+        // Agregar puntos suspensivos
+        // cuando existan páginas omitidas.
+
+        if (
+
+            anterior !== 0
+
+            && numero - anterior > 1
+
+        ) {
+
+            const puntos = crearElementoAdmin(
+
+                "span",
+
+                "admin-pagina-puntos",
+
+                "…"
+
             );
 
-            const acciones = crearElementoAdmin(
-                "div",
-                "admin-cliente-acciones"
+            puntos.setAttribute(
+
+                "aria-hidden",
+
+                "true"
+
             );
 
-            acciones.append(
-                crearBotonGestion(
-                    activa
-                        ? "Desactivar cuenta"
-                        : "Activar cuenta",
-                    cliente.id_cuenta,
-                    activa
-                        ? "desactivar"
-                        : "activar",
-                    activa ? "admin-boton-peligro" : ""
-                )
-            );
-
-            acciones.append(
-                crearBotonGestion(
-                    "Restablecer contraseña",
-                    cliente.id_cuenta,
-                    "restablecer"
-                )
-            );
-
-            acciones.append(
-                crearBotonGestion(
-                    "Editar datos",
-                    cliente.id_cuenta,
-                    "editar"
-                )
-            );
-
-            tarjeta.append(acciones);
+            contenedor.append(puntos);
 
         }
 
-        contenedor.append(tarjeta);
+
+        const boton = crearElementoAdmin(
+
+            "button",
+
+            "admin-pagina-boton",
+
+            numero
+
+        );
+
+
+        boton.type = "button";
+
+
+        boton.setAttribute(
+
+            "aria-label",
+
+            "Ir a página " + numero
+
+        );
+
+
+        // Identificar página seleccionada.
+
+        if (numero === paginaClientes) {
+
+            boton.classList.add("activa");
+
+            boton.setAttribute(
+
+                "aria-current",
+
+                "page"
+
+            );
+
+        }
+
+
+        boton.addEventListener(
+
+            "click",
+
+            () => {
+
+                if (
+
+                    numero !== paginaClientes
+
+                    && !ocupado
+
+                    && !gestionOcupada
+
+                ) {
+
+                    cargarClientes(numero);
+
+                }
+
+            }
+
+        );
+
+
+        contenedor.append(boton);
+
+        anterior = numero;
 
     }
 
@@ -641,49 +1289,161 @@ function pintarClientes(clientes) {
 // CARGAR CLIENTES DESDE FASTAPI
 // ==========================================
 
-async function cargarClientes() {
+async function cargarClientes(
+
+    paginaSolicitada = paginaClientes
+
+) {
+
+    const idConsulta = ++consultaClientesActual;
+
+
+    // ======================================
+    // CONSTRUIR PARÁMETROS
+    // ======================================
 
     const parametros = new URLSearchParams({
 
-        buscar: $("admin-busqueda").value.trim(),
+        buscar: filtrosClientes.buscar,
 
-        estado: $("admin-filtro-estado").value,
+        estado: filtrosClientes.estado,
 
-        limite: "100"
+        limite: String(limiteClientes),
+
+        pagina: String(paginaSolicitada)
 
     });
 
+
+    // ======================================
+    // ESTADO DE CARGA
+    // ======================================
+
     informarGestion(
+
         "Consultando clientes..."
+
     );
+
+    $("admin-rango-clientes").textContent = (
+
+        "Cargando resultados..."
+
+    );
+
+    $("admin-paginacion").hidden = true;
+
+
+    $("admin-clientes-listado").replaceChildren();
+
+    clientesPorCuenta.clear();
+
 
     try {
 
+        // Consultar la página solicitada.
+
         const datos = await solicitar(
+
             "/admin/clientes?" + parametros.toString()
+
         );
 
-        if (!Array.isArray(datos.clientes)) {
+
+        // Ignorar respuestas de consultas antiguas.
+
+        if (idConsulta !== consultaClientesActual) {
+
+            return;
+
+        }
+
+
+        // ==================================
+        // VALIDAR RESPUESTA
+        // ==================================
+
+        if (
+
+            !Array.isArray(datos.clientes)
+
+            || !Number.isInteger(datos.total_resultados)
+
+            || datos.total_resultados < 0
+
+            || !Number.isInteger(datos.total_paginas)
+
+            || datos.total_paginas < 0
+
+            || !Number.isInteger(datos.pagina)
+
+            || datos.pagina < 1
+
+            || ![5, 10].includes(datos.limite)
+
+        ) {
 
             throw new Error(
-                "El servidor devolvió un listado inválido."
+
+                "El servidor devolvió "
+
+                + "una paginación inválida."
+
             );
 
         }
 
+
+        // ==================================
+        // ACTUALIZAR INTERFAZ
+        // ==================================
+
         pintarClientes(
+
             datos.clientes
+
         );
 
+        pintarPaginacionClientes(datos);
+
+
         informarGestion(
+
             "Listado actualizado."
+
         );
+
 
     } catch (error) {
 
+        if (idConsulta !== consultaClientesActual) {
+
+            return;
+
+        }
+
+
+        $("admin-clientes-listado").replaceChildren();
+
+        clientesPorCuenta.clear();
+
+        $("admin-paginacion").hidden = true;
+
+        $("admin-total-clientes").textContent = "—";
+
+        $("admin-rango-clientes").textContent = (
+
+            "No se pudieron cargar los resultados."
+
+        );
+
+
         informarGestion(
+
             error.message,
+
             true
+
         );
 
     }
@@ -798,76 +1558,239 @@ function abrirDialogoClave(
 
 
 // ==========================================
+// CERRAR MENÚS DE CLIENTES
+// ==========================================
+
+function cerrarMenusClientes(excepto = null) {
+
+    const menus = document.querySelectorAll(
+
+        ".admin-cliente-menu[open]"
+
+    );
+
+
+    for (const menu of menus) {
+
+        if (menu !== excepto) {
+
+            menu.open = false;
+
+        }
+
+    }
+
+}
+
+
+// ==========================================
+// CERRAR MENÚ AL PULSAR FUERA
+// ==========================================
+
+document.addEventListener(
+
+    "click",
+
+    (evento) => {
+
+        const menu = evento.target.closest(
+
+            ".admin-cliente-menu"
+
+        );
+
+        cerrarMenusClientes(menu);
+
+    }
+
+);
+
+
+// ==========================================
+// CERRAR MENÚ CON ESCAPE
+// ==========================================
+
+document.addEventListener(
+
+    "keydown",
+
+    (evento) => {
+
+        if (evento.key !== "Escape") {
+
+            return;
+
+        }
+
+        const menu = evento.target.closest(
+
+            ".admin-cliente-menu[open]"
+
+        );
+
+        if (menu) {
+
+            evento.preventDefault();
+
+            menu.open = false;
+
+            menu.querySelector("summary").focus();
+
+        }
+
+    }
+
+);
+
+
+// ==========================================
 // EVENTOS DEL LISTADO
 // ==========================================
 
 $("admin-clientes-listado").addEventListener(
+
     "click",
+
     async (evento) => {
 
         const boton = evento.target.closest(
+
             "button[data-accion]"
+
         );
+
 
         if (!boton) {
+
             return;
+
         }
+
+
+        if (gestionOcupada || ocupado) {
+
+            return;
+
+        }
+
 
         const idCuenta = Number(
+
             boton.dataset.idCuenta
+
         );
 
+
         if (
+
             !Number.isInteger(idCuenta)
+
             || idCuenta <= 0
+
         ) {
+
             return;
+
         }
 
+
+        const cliente = clientesPorCuenta.get(
+
+            idCuenta
+
+        );
+
+
+        if (!cliente) {
+
+            return;
+
+        }
+
+
         const accion = boton.dataset.accion;
+
+
+        // Cerrar menú de acciones.
+
+        const menu = boton.closest(
+
+            ".admin-cliente-menu"
+
+        );
+
+        cerrarMenusClientes();
+
+        if (menu) {
+
+            menu.querySelector("summary").focus();
+
+        }
+
+
+        // ==================================
+        // ACTIVAR CUENTA
+        // ==================================
 
         if (accion === "activar") {
 
             await cambiarEstadoCuenta(
+
                 idCuenta,
+
                 true
+
             );
 
-        } else if (accion === "desactivar") {
+        }
+
+
+        // ==================================
+        // DESACTIVAR CUENTA
+        // ==================================
+
+        else if (accion === "desactivar") {
 
             await cambiarEstadoCuenta(
+
                 idCuenta,
+
                 false
+
             );
 
-        } else if (accion === "editar") {
+        }
 
-            const cliente = clientesPorCuenta.get(
-                idCuenta
-            );
 
-            if (cliente) {
-                abrirDialogoEditar(cliente);
-            }
+        // ==================================
+        // EDITAR DATOS
+        // ==================================
 
-        } else if (accion === "restablecer") {
+        else if (accion === "editar") {
 
-            const tarjeta = boton.closest(
-                ".admin-cliente-tarjeta"
-            );
+            abrirDialogoEditar(cliente);
 
-            const usuario = tarjeta.querySelectorAll(
-                ".admin-cliente-dato strong"
-            )[2].textContent;
+        }
+
+
+        // ==================================
+        // RESTABLECER CONTRASEÑA
+        // ==================================
+
+        else if (accion === "restablecer") {
 
             abrirDialogoClave(
+
                 idCuenta,
-                usuario
+
+                cliente.usuario
+
             );
 
         }
 
     }
+
 );
 
 
@@ -876,14 +1799,149 @@ $("admin-clientes-listado").addEventListener(
 // ==========================================
 
 $("admin-form-buscar").addEventListener(
+
     "submit",
+
     (evento) => {
 
         evento.preventDefault();
 
-        cargarClientes();
+
+        if (ocupado || gestionOcupada) {
+
+            return;
+
+        }
+
+
+        filtrosClientes = {
+
+            buscar: $("admin-busqueda").value.trim(),
+
+            estado: $("admin-filtro-estado").value
+
+        };
+
+
+        // Una nueva búsqueda empieza
+        // siempre en la primera página.
+
+        paginaClientes = 1;
+
+        cargarClientes(1);
 
     }
+
+);
+
+
+// ==========================================
+// CAMBIAR CANTIDAD DE REGISTROS
+// ==========================================
+
+$("admin-limite-clientes").addEventListener(
+
+    "change",
+
+    (evento) => {
+
+        if (ocupado || gestionOcupada) {
+
+            evento.target.value = String(limiteClientes);
+
+            return;
+
+        }
+
+
+        const nuevoLimite = Number(
+
+            evento.target.value
+
+        );
+
+
+        if (![5, 10].includes(nuevoLimite)) {
+
+            return;
+
+        }
+
+
+        limiteClientes = nuevoLimite;
+
+        paginaClientes = 1;
+
+        cargarClientes(1);
+
+    }
+
+);
+
+
+// ==========================================
+// RETROCEDER UNA PÁGINA
+// ==========================================
+
+$("admin-pagina-anterior").addEventListener(
+
+    "click",
+
+    () => {
+
+        if (
+
+            paginaClientes > 1
+
+            && !ocupado
+
+            && !gestionOcupada
+
+        ) {
+
+            cargarClientes(
+
+                paginaClientes - 1
+
+            );
+
+        }
+
+    }
+
+);
+
+
+// ==========================================
+// AVANZAR UNA PÁGINA
+// ==========================================
+
+$("admin-pagina-siguiente").addEventListener(
+
+    "click",
+
+    () => {
+
+        if (
+
+            paginaClientes < totalPaginasClientes
+
+            && !ocupado
+
+            && !gestionOcupada
+
+        ) {
+
+            cargarClientes(
+
+                paginaClientes + 1
+
+            );
+
+        }
+
+    }
+
 );
 
 
@@ -1270,7 +2328,7 @@ $("admin-dialogo-editar").addEventListener(
 
 
 // ==========================================
-// FASE 5.7.4.2 - NAVEGACIÓN ADMINISTRATIVA
+// FASE 5.8.6.2 - NAVEGACIÓN POR VISTAS
 // ==========================================
 
 function inicializarNavegacionAdmin() {
@@ -1285,25 +2343,127 @@ function inicializarNavegacionAdmin() {
         return;
     }
 
-    // Resaltar la sección seleccionada.
-    function actualizarSeccionActiva() {
 
-        const hashActual = window.location.hash;
+    // ======================================
+    // CONFIGURACIÓN DE LAS VISTAS
+    // ======================================
 
-        const enlaceExiste = enlaces.some(
-            (enlace) => (
-                enlace.getAttribute("href") === hashActual
-            )
+    const vistas = {
+
+        resumen: {
+
+            id: "admin-resumen",
+
+            titulo: "Resumen del negocio",
+
+            descripcion:
+                "Consulta el estado general de Nido."
+
+        },
+
+        registro: {
+
+            id: "admin-registro",
+
+            titulo: "Registrar cliente",
+
+            descripcion:
+                "Crea un cliente, su apartamento "
+                + "y su cuenta doméstica."
+
+        },
+
+        clientes: {
+
+            id: "admin-clientes",
+
+            titulo: "Clientes y cuentas",
+
+            descripcion:
+                "Administra los datos y accesos "
+                + "de tus clientes."
+
+        }
+
+    };
+
+
+    // ======================================
+    // ELEMENTOS DE LA CABECERA
+    // ======================================
+
+    const titulo = document.getElementById(
+        "admin-vista-titulo"
+    );
+
+    const descripcion = document.getElementById(
+        "admin-vista-descripcion"
+    );
+
+    const mensajeResumen = document.getElementById(
+        "admin-dashboard-mensaje"
+    );
+
+
+    // ======================================
+    // MOSTRAR UNA VISTA
+    // ======================================
+
+    function mostrarVista(nombreVista) {
+
+        const vistaActiva = vistas[nombreVista];
+
+        if (!vistaActiva) {
+            return;
+        }
+
+
+        // Mostrar únicamente la sección elegida.
+
+        for (const [nombre, vista] of Object.entries(vistas)) {
+
+            const elemento = document.getElementById(
+                vista.id
+            );
+
+            if (elemento) {
+
+                elemento.hidden = (
+                    nombre !== nombreVista
+                );
+
+            }
+
+        }
+
+
+        // Actualizar título.
+
+        titulo.textContent = vistaActiva.titulo;
+
+
+        // Actualizar descripción.
+
+        descripcion.textContent = (
+            vistaActiva.descripcion
         );
 
-        const destino = enlaceExiste
-            ? hashActual
-            : "#admin-resumen";
+
+        // Mostrar los mensajes del resumen
+        // únicamente en su vista correspondiente.
+
+        mensajeResumen.hidden = (
+            nombreVista !== "resumen"
+        );
+
+
+        // Actualizar opción seleccionada.
 
         for (const enlace of enlaces) {
 
             const seleccionado = (
-                enlace.getAttribute("href") === destino
+                enlace.dataset.adminSeccion
+                === nombreVista
             );
 
             if (seleccionado) {
@@ -1325,13 +2485,121 @@ function inicializarNavegacionAdmin() {
 
     }
 
-    // Detectar cambios en el enlace de la página.
+
+    // ======================================
+    // OBTENER VISTA DESDE LA URL
+    // ======================================
+
+    function actualizarDesdeURL() {
+
+        const hashActual = window.location.hash;
+
+        const enlaceActual = enlaces.find(
+            (enlace) => (
+                enlace.getAttribute("href")
+                === hashActual
+            )
+        );
+
+        const nombreVista = enlaceActual
+            ? enlaceActual.dataset.adminSeccion
+            : "resumen";
+
+        mostrarVista(nombreVista);
+
+    }
+
+
+    // ======================================
+    // EVENTOS DE NAVEGACIÓN
+    // ======================================
+
+    for (const enlace of enlaces) {
+
+        const nombreVista = enlace.dataset.adminSeccion;
+
+        enlace.setAttribute(
+            "aria-controls",
+            vistas[nombreVista].id
+        );
+
+        enlace.addEventListener(
+            "click",
+            (evento) => {
+
+                // Conservar los atajos habituales
+                // para abrir enlaces en otra pestaña.
+
+                if (
+                    evento.ctrlKey ||
+                    evento.metaKey ||
+                    evento.shiftKey ||
+                    evento.altKey
+                ) {
+                    return;
+                }
+
+                // Evitar desplazamiento hacia anclas.
+
+                evento.preventDefault();
+
+                const destino = enlace.getAttribute(
+                    "href"
+                );
+
+
+                // Actualizar URL sin recargar la página.
+
+                if (window.location.hash !== destino) {
+
+                    window.history.pushState(
+                        null,
+                        "",
+                        destino
+                    );
+
+                }
+
+
+                // Cambiar el contenido visible.
+
+                mostrarVista(nombreVista);
+
+
+                // Regresar al inicio del contenido
+                // sin desplazarse hacia la sección.
+
+                window.scrollTo({
+                    top: 0,
+                    behavior: "instant"
+                });
+
+            }
+        );
+
+    }
+
+
+    // ======================================
+    // NAVEGACIÓN DEL NAVEGADOR
+    // ======================================
+
     window.addEventListener(
-        "hashchange",
-        actualizarSeccionActiva
+        "popstate",
+        actualizarDesdeURL
     );
 
-    actualizarSeccionActiva();
+    window.addEventListener(
+        "hashchange",
+        actualizarDesdeURL
+    );
+
+
+    // ======================================
+    // MOSTRAR VISTA INICIAL
+    // ======================================
+
+    actualizarDesdeURL();
 
 }
 

@@ -113,19 +113,26 @@ def _registrar_auditoria(
 
 # ==========================================
 # LISTAR CLIENTES Y APARTAMENTOS
+# FASE 5.8.6.3.1 - PAGINACIÓN
 # ==========================================
 
 def listar_clientes_admin(
     buscar="",
     estado="todos",
-    limite=100
+    limite=100,
+    pagina=1
 ):
+
+    # ======================================
+    # VALIDAR FILTROS
+    # ======================================
 
     if estado not in {
         "todos",
         "activos",
         "inactivos"
     }:
+
         raise ValueError(
             "Filtro de estado no válido."
         )
@@ -133,14 +140,34 @@ def listar_clientes_admin(
     buscar = buscar.strip()
 
     if len(buscar) > 100:
+
         raise ValueError(
             "La búsqueda no puede exceder "
             "los 100 caracteres."
         )
 
-    limite = max(1, min(int(limite), 100))
+
+    # ======================================
+    # VALIDAR PAGINACIÓN
+    # ======================================
+
+    limite = max(
+        1,
+        min(int(limite), 100)
+    )
+
+    pagina = max(
+        1,
+        int(pagina)
+    )
+
+
+    # ======================================
+    # PREPARAR FILTROS
+    # ======================================
 
     condiciones = ["1 = 1"]
+
     parametros = []
 
     if buscar:
@@ -177,7 +204,35 @@ def listar_clientes_admin(
         condiciones
     )
 
+
+    # ======================================
+    # ORIGEN DE LOS DATOS
+    # ======================================
+
+    origen_sql = f"""
+
+        FROM clientes AS cl
+
+        LEFT JOIN clientes_apartamentos AS ca
+            ON ca.id_cliente = cl.id_cliente
+
+        LEFT JOIN apartamentos AS ap
+            ON ap.id_apartamento = ca.id_apartamento
+
+        LEFT JOIN cuentas AS cu
+            ON cu.id_apartamento = ap.id_apartamento
+
+        WHERE {where_sql}
+
+    """
+
+
+    # ======================================
+    # CONSULTA PAGINADA
+    # ======================================
+
     consulta = f"""
+
         SELECT
             cl.id_cliente,
             cl.nombre AS nombre_cliente,
@@ -193,68 +248,139 @@ def listar_clientes_admin(
             cu.usuario,
             cu.activa AS cuenta_activa
 
-        FROM clientes AS cl
-
-        LEFT JOIN clientes_apartamentos AS ca
-            ON ca.id_cliente = cl.id_cliente
-
-        LEFT JOIN apartamentos AS ap
-            ON ap.id_apartamento = ca.id_apartamento
-
-        LEFT JOIN cuentas AS cu
-            ON cu.id_apartamento = ap.id_apartamento
-
-        WHERE {where_sql}
+        {origen_sql}
 
         ORDER BY
             cl.id_cliente DESC,
-            ap.id_apartamento DESC
+            ap.id_apartamento DESC,
+            cu.id_cuenta DESC
 
-        LIMIT ?
+        LIMIT ? OFFSET ?
+
     """
 
-    parametros.append(limite)
+
+    # ======================================
+    # EJECUTAR CONSULTAS
+    # ======================================
 
     with closing(conectar()) as conexion:
 
-        filas = conexion.execute(
-            consulta,
-            parametros
-        ).fetchall()
+        with conexion:
+
+            conexion.execute("BEGIN")
+
+            # Contar todos los resultados
+            # que coinciden con los filtros.
+
+            total = conexion.execute(
+                f"SELECT COUNT(*) {origen_sql}",
+                parametros
+            ).fetchone()[0]
+
+
+            # Calcular cantidad de páginas.
+
+            total_paginas = (
+                total + limite - 1
+            ) // limite
+
+
+            # Evitar solicitar páginas inexistentes.
+
+            pagina = min(
+                pagina,
+                max(1, total_paginas)
+            )
+
+
+            # Calcular registros que se omiten.
+
+            desplazamiento = (
+                pagina - 1
+            ) * limite
+
+
+            # Obtener únicamente la página solicitada.
+
+            filas = conexion.execute(
+                consulta,
+                [
+                    *parametros,
+                    limite,
+                    desplazamiento
+                ]
+            ).fetchall()
+
+
+    # ======================================
+    # PREPARAR RESULTADOS
+    # ======================================
 
     clientes = []
 
     for fila in filas:
 
         clientes.append({
+
             "id_cliente": fila["id_cliente"],
+
             "nombre_cliente": fila["nombre_cliente"],
+
             "correo": fila["correo"],
+
             "telefono": fila["telefono"],
+
             "cliente_activo": bool(
                 fila["cliente_activo"]
             ),
 
             "id_apartamento": fila["id_apartamento"],
+
             "codigo_apartamento": fila[
                 "codigo_apartamento"
             ],
+
             "nombre_apartamento": fila[
                 "nombre_apartamento"
             ],
 
             "id_cuenta": fila["id_cuenta"],
+
             "usuario": fila["usuario"],
 
             "cuenta_activa": (
+
                 None
+
                 if fila["cuenta_activa"] is None
+
                 else bool(fila["cuenta_activa"])
+
             )
+
         })
 
-    return clientes
 
+    # ======================================
+    # RESPUESTA CON PAGINACIÓN
+    # ======================================
+
+    return {
+
+        "total_resultados": total,
+
+        "total_mostrado": len(clientes),
+
+        "pagina": pagina,
+
+        "limite": limite,
+
+        "total_paginas": total_paginas,
+
+        "clientes": clientes
+
+    }
 
 # ==========================================
 # ACTIVAR O DESACTIVAR UNA CUENTA

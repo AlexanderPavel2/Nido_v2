@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 
@@ -14,90 +13,251 @@
 
     <link
         rel="stylesheet"
-        href="/static/css/admin.css?v=1"
+        href="/static/css/admin.css?v=60"
     >
 
     <script
         src="/static/js/admin_login.js?v=1"
         defer
     ></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
 </head>
 
-<body class="admin-login-pagina">
+<body class="admin-login-pagina admin-minimal">
 
-    <main class="admin-login-tarjeta">
+    <a class="skip-link" href="#main">
+        Saltar al formulario
+    </a>
 
-        <div class="admin-logo">
-            <span>⌂</span>
-            nido
-        </div>
+    <!-- =====================================
+         CABECERA INSTITUCIONAL
+    ====================================== -->
 
-        <p class="admin-etiqueta">
-            ADMINISTRACIÓN DEL NEGOCIO
-        </p>
-
-        <h1>Bienvenido a Nido</h1>
-
-        <p class="admin-descripcion">
-            Ingresa con tu cuenta administrativa
-            para gestionar clientes y apartamentos.
-        </p>
-
-        <form id="form-admin-login">
-
-            <label for="admin-usuario">
-                Usuario administrador
-            </label>
-
-            <input
-                id="admin-usuario"
-                type="text"
-                autocomplete="username"
-                minlength="3"
-                maxlength="30"
-                required
-            >
-
-            <label for="admin-contrasena">
-                Contraseña
-            </label>
-
-            <input
-                id="admin-contrasena"
-                type="password"
-                autocomplete="current-password"
-                required
-            >
-
-            <button
-                id="admin-btn-ingresar"
-                class="admin-boton"
-                type="submit"
-            >
-                Ingresar
-            </button>
-
-        </form>
-
-        <p
-            id="admin-login-mensaje"
-            class="admin-mensaje"
-            role="status"
-            aria-live="polite"
-        ></p>
-
-        <p class="admin-pie">
-            Acceso exclusivo del administrador.
-        </p>
+    <header class="admin-minimal__header">
 
         <a
-            href="/login"
-            class="admin-enlace"
+            class="logo"
+            href="/admin/login"
+            aria-label="Nido Administración"
         >
-            Ir al acceso de clientes
+
+            <span class="logo__mark">
+                <svg class="icon icon--lg" aria-hidden="true">
+                    <use href="/static/assets/nido-icons.svg#i-home"/>
+                </svg>
+            </span>
+
+            <span class="logo__word">nido</span>
+
+            <span class="logo__tag">
+                Administración
+            </span>
+
         </a>
+
+        <span class="admin-minimal__restricted">
+
+            <svg class="icon icon--sm" aria-hidden="true">
+                <use href="/static/assets/nido-icons.svg#i-shield"/>
+            </svg>
+
+            Acceso restringido
+
+        </span>
+
+    </header>
+
+
+    <!-- =====================================
+         CONTENIDO PRINCIPAL
+    ====================================== -->
+
+    <main class="admin-minimal__main" id="main">
+
+        <div class="admin-minimal__wrapper">
+
+            <section
+                class="admin-minimal__card"
+                aria-labelledby="admin-login-title"
+            >
+
+                <!-- Icono administrativo -->
+
+                <div class="admin-minimal__mark">
+
+                    <svg class="icon" aria-hidden="true">
+                        <use href="/static/assets/nido-icons.svg#i-shield"/>
+                    </svg>
+
+                </div>
+
+
+                <!-- Presentación -->
+
+                <div class="admin-minimal__heading">
+
+                    <p class="eyebrow">
+                        Acceso administrativo
+                    </p>
+
+                    <h1 id="admin-login-title">
+                        Inicia sesión
+                    </h1>
+
+                    <p class="admin-minimal__description">
+                        Ingresa con tu cuenta de administrador
+                        para gestionar Nido.
+                    </p>
+
+                </div>
+
+
+                <!-- Formulario de autenticación -->
+
+                <form
+                    class="admin-minimal__form"
+                    id="form-admin-login"
+                >
+
+                    <!-- Usuario -->
+
+                    <div class="field">
+
+                        <label
+                            class="field__label"
+                            for="admin-usuario"
+                        >
+                            Usuario administrador
+                        </label>
+
+                        <div class="input">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="/static/assets/nido-icons.svg#i-user"/>
+                            </svg>
+
+                            <input
+                                id="admin-usuario"
+                                type="text"
+                                autocomplete="username"
+                                minlength="3"
+                                maxlength="30"
+                                placeholder="Ingresa tu usuario"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Contraseña -->
+
+                    <div class="field">
+
+                        <label
+                            class="field__label"
+                            for="admin-contrasena"
+                        >
+                            Contraseña
+                        </label>
+
+                        <div class="input">
+
+                            <svg class="icon" aria-hidden="true">
+                                <use href="/static/assets/nido-icons.svg#i-lock"/>
+                            </svg>
+
+                            <input
+                                id="admin-contrasena"
+                                type="password"
+                                autocomplete="current-password"
+                                placeholder="Ingresa tu contraseña"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Botón de ingreso -->
+
+                    <button
+                        class="btn btn--primary btn--lg admin-minimal__submit"
+                        id="admin-btn-ingresar"
+                        type="submit"
+                    >
+                        Ingresar
+                    </button>
+
+
+                    <!-- Mensajes de autenticación -->
+
+                    <p
+                        class="admin-mensaje"
+                        id="admin-login-mensaje"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+                </form>
+
+
+                <!-- Regresar al login de clientes -->
+
+                <div class="admin-minimal__card-footer">
+
+                    <a href="/login">
+
+                        <svg class="icon icon--sm" aria-hidden="true">
+                            <use href="/static/assets/nido-icons.svg#i-arrow-left"/>
+                        </svg>
+
+                        Acceso de usuarios
+
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <!-- Descripción inferior -->
+
+            <p class="admin-minimal__note">
+                Gestión de clientes, apartamentos y cuentas.
+            </p>
+
+        </div>
 
     </main>
 
+
+    <!-- =====================================
+         PIE DE PÁGINA
+    ====================================== -->
+
+    <footer class="admin-minimal__footer">
+
+        <p>
+            © Nido · Agente inteligente de domótica
+        </p>
+
+    </footer>
+
 </body>
+
 </html>

@@ -1,3 +1,5 @@
+@import url("/static/css/sistema-visual.css?v=58");
+
 
 /* ==========================================
    NIDO 2.0 - MI AMBIENTE
@@ -57,10 +59,8 @@ a {
   min-height: 78px;
 
   padding:
-    12px max(
-      24px,
-      calc((100vw - 1320px) / 2)
-    );
+    12px max(24px,
+      calc((100vw - 1320px) / 2));
 
   background: var(--papel);
   border-bottom: 1px solid var(--borde);
@@ -216,8 +216,7 @@ a {
   display: grid;
 
   grid-template-columns:
-    minmax(0, 2fr)
-    minmax(255px, 0.85fr);
+    minmax(0, 2fr) minmax(255px, 0.85fr);
 
   gap: 22px;
   align-items: start;
@@ -255,10 +254,8 @@ a {
   display: grid;
 
   grid-template-columns:
-    repeat(
-      2,
-      minmax(0, 1fr)
-    );
+    repeat(2,
+      minmax(0, 1fr));
 
   gap: 17px;
 }
@@ -345,8 +342,7 @@ a {
   transition: transform 0.2s;
 }
 
-.amb-interruptor.encendido
-.amb-interruptor-punto {
+.amb-interruptor.encendido .amb-interruptor-punto {
   transform: translateX(20px);
 }
 
@@ -457,13 +453,10 @@ a {
   color: white;
 
   background:
-    linear-gradient(
-      180deg,
+    linear-gradient(180deg,
       #1d160f08,
-      #211912b8
-    ),
-    url("/static/assets/sala_nido.jpg")
-      center / cover;
+      #211912b8),
+    url("/static/assets/sala_nido.jpg") center / cover;
 
   background-color: #b8a48b;
 }
@@ -750,4 +743,369 @@ a {
     white-space: normal;
   }
 
+}
+
+/* Fase 5.8: controles existentes con el sistema visual definitivo. */
+.amb-principal {
+  max-width: var(--container);
+  padding: 24px var(--pad-x) 56px;
+}
+
+.amb-cabecera {
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.amb-cabecera h1 {
+  margin: 8px 0 0;
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+  line-height: 1.15;
+}
+
+.amb-cabecera p:last-child {
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.amb-pestanas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.amb-pestanas button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 80px;
+  padding: 18px 22px;
+  border-radius: var(--r-lg);
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--ink);
+  transition: background-color .18s, border-color .18s, color .18s, box-shadow .18s;
+}
+
+.amb-pestanas button>.icon {
+  width: 24px;
+  height: 24px;
+  color: var(--text-soft);
+}
+
+.amb-pestanas button:hover:not(.activo) {
+  background: var(--surface);
+  border-color: #CFC7B9;
+  box-shadow: 0 4px 14px -8px rgba(52, 46, 39, .25);
+}
+
+.amb-pestanas button:is(.activo, [aria-pressed="true"]) {
+  background: var(--brown);
+  color: #fff;
+  border-color: var(--brown);
+}
+
+.amb-pestanas button:is(.activo, [aria-pressed="true"])>.icon {
+  color: rgba(255, 255, 255, .85);
+}
+
+.amb-pestanas button:is(.activo, [aria-pressed="true"]) .room-card__check {
+  display: block;
+}
+
+.amb-layout {
+  grid-template-columns: minmax(0, 1fr) 432px;
+  gap: var(--gap);
+}
+
+.amb-estancia {
+  min-width: 0;
+}
+
+.amb-estancia-encabezado h2 {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -.015em;
+  margin: 4px 0 0;
+}
+
+.amb-mensaje {
+  font-size: 12.5px;
+}
+
+.amb-tarjetas {
+  gap: 18px;
+}
+
+.amb-tarjeta {
+  gap: 14px;
+  padding: 24px;
+  border-radius: var(--r-lg);
+}
+
+.amb-tarjeta-superior {
+  align-items: center;
+  gap: 14px;
+}
+
+.amb-tarjeta h3 {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.25;
+  margin: 0;
+}
+
+.amb-tarjeta p {
+  font-size: 12px;
+}
+
+.amb-lectura {
+  margin-top: 24px;
+  font-size: 40px;
+  font-weight: 400;
+  letter-spacing: -.02em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.amb-interruptor {
+  width: 42px;
+  height: 24px;
+  background: var(--switch-off);
+}
+
+.amb-interruptor-punto {
+  width: 18px;
+  height: 18px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .22);
+  transition: transform .2s var(--ease);
+}
+
+.amb-interruptor.encendido .amb-interruptor-punto {
+  transform: translateX(18px);
+}
+
+.amb-temperatura {
+  gap: 12px;
+  margin-top: 20px;
+}
+
+body .amb-temperatura .amb-boton {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  flex: none;
+  font-size: 22px;
+}
+
+.amb-numero {
+  font-size: clamp(28px, 3vw, 52px);
+  font-weight: 400;
+  letter-spacing: -.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.amb-ajuste input {
+  min-height: 44px;
+  background: var(--surface);
+  border-radius: var(--r-sm);
+  transition: border-color .18s, box-shadow .18s;
+}
+
+.amb-ajuste input:focus {
+  border-color: var(--brown);
+  box-shadow: var(--ring);
+  outline: 0;
+}
+
+.amb-lateral {
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.amb-lateral-imagen {
+  border-radius: 22px;
+  min-height: 220px;
+  background: linear-gradient(180deg, rgba(52, 46, 39, .1), rgba(52, 46, 39, .72)), url('/static/assets/hero-salon.jpg') 50% 62%/cover;
+}
+
+.amb-lateral-imagen h3 {
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -.02em;
+}
+
+.amb-info {
+  border: 0;
+  border-radius: var(--r-xl);
+  padding: 24px;
+  background: var(--tint);
+}
+
+.amb-info h3 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+
+.amb-info p {
+  font-size: 13.5px;
+  color: var(--text-soft);
+}
+
+.amb-info-fila {
+  font-size: 14px;
+}
+
+.amb-historial {
+  border-radius: var(--r-lg);
+  padding: 24px;
+  margin-top: 28px;
+}
+
+.amb-historial-encabezado h2 {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+
+.amb-historial-registro {
+  border-color: var(--border);
+}
+
+.amb-historial-icono {
+  background: var(--tint);
+  color: var(--brown);
+  border-radius: var(--r-sm);
+}
+
+.amb-historial-resultado.exito {
+  background: var(--green-bg);
+  color: #4F5A45;
+}
+
+.amb-historial-resultado.error {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+@media(max-width:1180px) {
+  .amb-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media(max-width:860px) {
+  .amb-cabecera h1 {
+    font-size: 30px;
+  }
+
+  .amb-tarjetas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .amb-pestanas {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 6px;
+    margin-inline: calc(var(--pad-x)*-1);
+    padding-inline: var(--pad-x);
+    scrollbar-width: none;
+  }
+
+  .amb-pestanas button {
+    flex: 0 0 min(280px, 78%);
+    scroll-snap-align: start;
+  }
+}
+
+@media(max-width:640px) {
+  .amb-principal {
+    padding-top: 18px;
+  }
+
+  .amb-cabecera {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .amb-cabecera h1 {
+    font-size: 27px;
+  }
+
+  .amb-tarjeta {
+    padding: 20px;
+  }
+
+  .amb-lectura {
+    font-size: 34px;
+  }
+
+  .amb-historial {
+    padding: 16px;
+  }
+
+  .amb-controles {
+    flex-wrap: wrap;
+  }
+
+  .amb-estancia-encabezado {
+    flex-wrap: wrap;
+  }
+}
+
+/* Iconos decorativos en tarjetas generadas por ambiente.js. */
+.amb-tarjeta:has([data-clave="luz_sala"]) .amb-tarjeta-superior {
+  --device-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M15%2014c.2-1%20.7-1.7%201.5-2.5%201-.9%201.5-2.2%201.5-3.5A6%206%200%200%200%206%208c0%201%20.2%202.2%201.5%203.5.7.7%201.3%201.5%201.5%202.5M9%2018h6M10%2022h4%22%2F%3E%3C%2Fsvg%3E");
+}
+
+.amb-tarjeta:has([data-clave="luz_habitacion"]) .amb-tarjeta-superior {
+  --device-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M15%2014c.2-1%20.7-1.7%201.5-2.5%201-.9%201.5-2.2%201.5-3.5A6%206%200%200%200%206%208c0%201%20.2%202.2%201.5%203.5.7.7%201.3%201.5%201.5%202.5M9%2018h6M10%2022h4%22%2F%3E%3C%2Fsvg%3E");
+}
+
+.amb-tarjeta:has([data-clave="aire_acondicionado"]) .amb-tarjeta-superior {
+  --device-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%204v10.54a4%204%200%201%201-4%200V4a2%202%200%200%201%204%200Z%22%2F%3E%3C%2Fsvg%3E");
+}
+
+.amb-tarjeta:has([data-clave="ventilador"]) .amb-tarjeta-superior {
+  --device-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%222%22%2F%3E%3Cpath%20d%3D%22M12%2010c-3-3-2-8%201-8%204%200%206%206%202%209M14%2012c4-1%208%202%206%205-2%204-8%204-8-1M11%2014c-1%204-6%206-8%203-2-3%201-8%206-6%22%2F%3E%3C%2Fsvg%3E");
+}
+
+.amb-tarjeta-superior:has([data-clave])::before {
+  content: "";
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: var(--r-sm);
+  background: var(--tint);
+}
+
+.amb-tarjeta-superior:has([data-clave]) {
+  position: relative;
+}
+
+.amb-tarjeta-superior:has([data-clave])::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 11px;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  background: var(--brown);
+  mask: var(--device-icon) center/contain no-repeat;
+  pointer-events: none;
+}
+
+.amb-tarjeta-superior>div {
+  flex: 1;
+  min-width: 0;
 }

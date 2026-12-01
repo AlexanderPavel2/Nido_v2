@@ -14,188 +14,55 @@
 
     <link
         rel="stylesheet"
-        href="/static/css/estilos.css"
+        href="/static/css/estilos.css?v=58"
     >
 
     <script
         src="/static/js/login.js"
         defer
     ></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
 </head>
 
-<body class="pagina-login">
-
-    <main class="login-contenedor">
-
-        <!-- PANEL IZQUIERDO -->
-
-        <section class="login-hero">
-
-            <div class="hero-contenido">
-
-                <div class="marca marca-clara">
-                    <span class="marca-icono">⌂</span>
-                    <span>nido</span>
-                </div>
-
-                <div class="hero-mensaje">
-
-                    <p class="etiqueta">
-                        TU HOGAR INTELIGENTE
-                    </p>
-
-                    <h1>
-                        Tu hogar,<br>
-                        en sintonía contigo.
-                    </h1>
-
-                    <p>
-                        Controla tus espacios y dispositivos
-                        con ayuda de un agente inteligente.
-                    </p>
-
-                </div>
-
-                <div class="hero-tarjeta">
-
-                    <div class="tarjeta-superior">
-                        <strong>Nido IA</strong>
-                        <span>● Sistema virtual</span>
-                    </div>
-
-                    <p class="tarjeta-frase">
-                        "Nido, prepara mi habitación".
-                    </p>
-
-                    <p class="tarjeta-descripcion">
-                        Tu espacio se adapta a tus instrucciones.
-                    </p>
-
-                    <div class="tarjeta-elementos">
-                        <span>☀ Iluminación</span>
-                        <span>◉ Temperatura</span>
-                        <span>⌂ Ambiente</span>
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
-
-        <!-- PANEL DERECHO -->
-
-        <section class="login-acceso">
-
-            <div class="acceso-superior">
-                <span>Español</span>
-                <span>Acceso privado</span>
-            </div>
-
-            <div class="acceso-centro">
-
-                <div class="login-formulario">
-
-                    <p class="etiqueta">
-                        BIENVENIDO A CASA
-                    </p>
-
-                    <h2>Inicia sesión</h2>
-
-                    <p class="descripcion">
-                        Accede a tu apartamento y controla
-                        sus dispositivos desde Nido.
-                    </p>
-
-                    <div class="informacion-cuenta">
-
-                        <span class="informacion-icono">⌂</span>
-
-                        <div>
-                            <strong>
-                                Tu apartamento, tu espacio
-                            </strong>
-
-                            <p>
-                                Utiliza las credenciales
-                                de tu cuenta autorizada.
-                            </p>
-                        </div>
-
-                    </div>
-
-                    <form id="form-login">
-
-                        <div class="campo">
-
-                            <label for="usuario">
-                                Usuario
-                            </label>
-
-                            <input
-                                id="usuario"
-                                name="username"
-                                type="text"
-                                placeholder="Ingresa tu usuario"
-                                autocomplete="username"
-                                minlength="3"
-                                maxlength="30"
-                                required
-                            >
-
-                        </div>
-
-                        <div class="campo">
-
-                            <label for="contrasena">
-                                Contraseña
-                            </label>
-
-                            <input
-                                id="contrasena"
-                                name="password"
-                                type="password"
-                                placeholder="Ingresa tu contraseña"
-                                autocomplete="current-password"
-                                maxlength="128"
-                                required
-                            >
-
-                        </div>
-
-                        <button
-                            id="btn-login"
-                            class="boton-principal"
-                            type="submit"
-                        >
+<body class="nido-auth pagina-login">
+  <a class="skip-link" href="#main">Saltar al formulario</a>
+  <div class="auth">
+    <section class="auth__hero" aria-labelledby="hero-title">
+      <img class="auth__hero-img" src="/static/assets/hero-salon.jpg" alt="Salón luminoso con sofá claro y cortinas de lino">
+      <a class="logo" href="/login" aria-label="Nido"><span class="logo__mark"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-home"/></svg></span><span class="logo__word">nido</span></a>
+      <h1 class="auth__hero-title" id="hero-title">Tu hogar,<br>en sintonía contigo.</h1>
+      <p class="auth__hero-lead">Controla tus espacios y dispositivos con ayuda de un agente inteligente.</p>
+      <aside class="glass" aria-label="Presentación de Nido">
+        <div class="glass__head"><span class="glass__brand"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sparkles"/></svg>Nido IA</span><span class="glass__status"><span class="dot"></span>Sistema virtual</span></div>
+        <p class="glass__quote">“Nido, prepara mi habitación”.</p>
+        <p class="glass__sub">Tu espacio se adapta a tus instrucciones.</p>
+        <ul class="glass__stats"><li class="glass__stat"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-bulb"/></svg><div><strong>Iluminación</strong><span>Luces</span></div></li><li class="glass__stat"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-thermo"/></svg><div><strong>Temperatura</strong><span>Climatización</span></div></li><li class="glass__stat"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-home"/></svg><div><strong>Ambiente</strong><span>Dispositivos</span></div></li></ul>
+      </aside>
+      <p class="auth__tagline">Menos rutina. Más hogar.</p>
+    </section>
+    <div class="auth__side">
+      <div class="auth__top"><span class="btn btn--ghost"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-globe"/></svg>Español</span><span class="btn btn--ghost"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-shield"/></svg>Acceso privado</span></div>
+      <main class="auth__main" id="main">
+        <form class="auth__form" id="form-login">
+          <p class="eyebrow">Bienvenido a casa</p>
+          <h2 class="auth__title">Inicia sesión</h2>
+          <p class="auth__lead">Accede a tu apartamento y controla
+                        sus dispositivos desde Nido.</p>
+          <div class="auth__fields">
+            <div class="field"><label class="field__label" for="usuario">Usuario</label><div class="input"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-user"/></svg><input autocomplete="username" id="usuario" maxlength="30" minlength="3" name="username" placeholder="Ingresa tu usuario" required="" type="text"/></div></div>
+<div class="field"><label class="field__label" for="contrasena">Contraseña</label><div class="input"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-lock"/></svg><input autocomplete="current-password" id="contrasena" maxlength="128" name="password" placeholder="Ingresa tu contraseña" required="" type="password"/></div></div>
+          </div>
+          <button class="btn btn--primary btn--lg auth__submit" id="btn-login" type="submit">
                             Iniciar sesión
                         </button>
-
-                    </form>
-
-                    <p
-                        id="mensaje-login"
-                        class="mensaje-formulario"
-                        role="status"
-                        aria-live="polite"
-                    ></p>
-
-                    <p class="nota-seguridad">
-                        Una cuenta autorizada por apartamento.
-                    </p>
-
-                </div>
-
-            </div>
-
-            <footer class="acceso-pie">
-                <p>Tu hogar es privado. Tus datos también.</p>
-                <p>© Nido · Agente inteligente de domótica</p>
-            </footer>
-
-        </section>
-
-    </main>
-
+          <p aria-live="polite" class="mensaje-formulario" id="mensaje-login" role="status"></p>
+          <p class="auth__alt">Una cuenta autorizada por apartamento.</p>
+        </form>
+      </main>
+      <footer class="auth__footer"><p class="privacy-note"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-shield"/></svg>Tu hogar es privado. Tus datos también.</p><p>© Nido · Agente inteligente de domótica</p></footer>
+    </div>
+  </div>
 </body>
 </html>

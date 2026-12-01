@@ -1,53 +1,71 @@
-
 <!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Nido | Panel administrativo</title>
 
-    <link
-        rel="stylesheet"
-        href="/static/css/admin.css?v=4"
-    >
+    <link rel="stylesheet" href="/static/css/admin.css?v=62">
 
-    <script
-        src="/static/js/admin.js?v=5"
-        defer
-    ></script>
+    <script src="/static/js/admin.js?v=8" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700&amp;display=swap"
+        rel="stylesheet">
 </head>
 
 <body>
 
-    <header class="admin-barra">
+    <header class="admin-barra app-header">
+        <div class="app-header__inner">
 
-        <div class="admin-logo">
-            <span>⌂</span>
-            nido
+            <a class="logo" href="/admin" aria-label="Nido"><span class="logo__mark"><svg class="icon icon--lg"
+                        aria-hidden="true" focusable="false">
+                        <use href="/static/assets/nido-icons.svg#i-home" />
+                    </svg></span><span class="logo__word">nido</span><span class="logo__tag">Administración</span></a>
+
+            <nav class="admin-navegacion" aria-label="Navegación del panel">
+
+                <div class="admin-navegacion-contenido">
+
+
+
+                    <div class="admin-navegacion-enlaces">
+
+                        <a href="#admin-resumen" data-admin-seccion="resumen" aria-current="location">
+                            Resumen
+                        </a>
+
+                        <a href="#admin-registro" data-admin-seccion="registro">
+                            Registrar cliente
+                        </a>
+
+                        <a href="#admin-clientes" data-admin-seccion="clientes">
+                            Clientes y cuentas
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </nav>
+            <div class="admin-barra-derecha header-actions">
+
+                <span id="admin-nombre">
+                    Verificando sesión...
+                </span>
+
+                <button id="admin-btn-salir" class="admin-boton-secundario" type="button"><svg class="icon icon--sm"
+                        aria-hidden="true" focusable="false">
+                        <use href="/static/assets/nido-icons.svg#i-logout" />
+                    </svg> Cerrar sesión</button>
+
+            </div>
+
         </div>
-
-        <div class="admin-barra-derecha">
-
-            <span id="admin-nombre">
-                Verificando sesión...
-            </span>
-
-            <button
-                id="admin-btn-salir"
-                class="admin-boton-secundario"
-                type="button"
-            >
-                Cerrar sesión
-            </button>
-
-        </div>
-
     </header>
 
 
@@ -55,46 +73,7 @@
     <!-- FASE 5.7.4.2 - NAVEGACIÓN ADMINISTRATIVA -->
     <!-- ====================================== -->
 
-    <nav
-        class="admin-navegacion"
-        aria-label="Navegación del panel"
-    >
 
-        <div class="admin-navegacion-contenido">
-
-            <span class="admin-navegacion-etiqueta">
-                Panel del negocio
-            </span>
-
-            <div class="admin-navegacion-enlaces">
-
-                <a
-                    href="#admin-resumen"
-                    data-admin-seccion="resumen"
-                    aria-current="location"
-                >
-                    Resumen
-                </a>
-
-                <a
-                    href="#admin-registro"
-                    data-admin-seccion="registro"
-                >
-                    Registrar cliente
-                </a>
-
-                <a
-                    href="#admin-clientes"
-                    data-admin-seccion="clientes"
-                >
-                    Clientes y cuentas
-                </a>
-
-            </div>
-
-        </div>
-
-    </nav>
 
 
     <main class="admin-contenido">
@@ -105,11 +84,12 @@
                 GESTIÓN DEL NEGOCIO
             </p>
 
-            <h1>Administración de clientes</h1>
+            <h1 id="admin-vista-titulo">
+                Resumen del negocio
+            </h1>
 
-            <p>
-                Registra un nuevo cliente y crea
-                su apartamento de Nido.
+            <p id="admin-vista-descripcion">
+                Consulta el estado general de Nido.
             </p>
 
         </section>
@@ -118,46 +98,57 @@
         <!-- RESUMEN DEL NEGOCIO -->
         <!-- ====================================== -->
 
-        <section
-            id="admin-resumen"
-            class="admin-dashboard"
-            aria-label="Resumen del negocio"
-        >
+        <section id="admin-resumen" class="admin-dashboard" aria-label="Resumen del negocio">
 
             <article class="admin-estadistica">
-                <span>Clientes registrados</span>
-                <strong id="estadistica-clientes">—</strong>
-                <small>Total de clientes</small>
+                <div class="admin-stat-icon icon-chip"><svg class="icon" aria-hidden="true" focusable="false">
+                        <use href="/static/assets/nido-icons.svg#i-users" />
+                    </svg></div>
+                <div class="admin-stat-text">
+                    <span>Clientes registrados</span>
+                    <strong id="estadistica-clientes">—</strong>
+                    <small>Total de clientes</small>
+                </div>
             </article>
 
             <article class="admin-estadistica">
-                <span>Apartamentos</span>
-                <strong id="estadistica-apartamentos">—</strong>
-                <small>Vinculados a clientes</small>
+                <div class="admin-stat-icon icon-chip"><svg class="icon" aria-hidden="true" focusable="false">
+                        <use href="/static/assets/nido-icons.svg#i-home" />
+                    </svg></div>
+                <div class="admin-stat-text">
+                    <span>Apartamentos</span>
+                    <strong id="estadistica-apartamentos">—</strong>
+                    <small>Vinculados a clientes</small>
+                </div>
             </article>
 
             <article class="admin-estadistica">
-                <span>Cuentas activas</span>
-                <strong id="estadistica-activas">—</strong>
-                <small>Accesos habilitados</small>
+                <div class="admin-stat-icon icon-chip"><svg class="icon" aria-hidden="true" focusable="false">
+                        <use href="/static/assets/nido-icons.svg#i-shield" />
+                    </svg></div>
+                <div class="admin-stat-text">
+                    <span>Cuentas activas</span>
+                    <strong id="estadistica-activas">—</strong>
+                    <small>Accesos habilitados</small>
+                </div>
             </article>
 
             <article class="admin-estadistica">
-                <span>Cuentas inactivas</span>
-                <strong id="estadistica-inactivas">—</strong>
-                <small>Accesos deshabilitados</small>
+                <div class="admin-stat-icon icon-chip"><svg class="icon" aria-hidden="true" focusable="false">
+                        <use href="/static/assets/nido-icons.svg#i-lock" />
+                    </svg></div>
+                <div class="admin-stat-text">
+                    <span>Cuentas inactivas</span>
+                    <strong id="estadistica-inactivas">—</strong>
+                    <small>Accesos deshabilitados</small>
+                </div>
             </article>
 
         </section>
 
-        <p
-            id="admin-dashboard-mensaje"
-            class="admin-mensaje"
-            role="status"
-            aria-live="polite"
-        ></p>
+        <p id="admin-dashboard-mensaje" class="admin-mensaje" role="status" aria-live="polite"></p>
 
-        <div id="admin-registro" class="admin-columnas">
+        <div id="admin-registro" class="admin-columnas" hidden>
 
             <section class="admin-panel">
 
@@ -168,113 +159,152 @@
                     las habitaciones, los dispositivos
                     y la cuenta del hogar.
                 </p>
-
                 <form id="form-registrar-cliente">
 
-                    <h3>Datos del cliente</h3>
+                    <!-- DATOS DEL CLIENTE -->
 
-                    <label for="cliente-nombre">
-                        Nombre del cliente
-                    </label>
+                    <div class="admin-registro-grupo">
 
-                    <input
-                        id="cliente-nombre"
-                        type="text"
-                        minlength="2"
-                        maxlength="100"
-                        required
-                    >
+                        <h3 class="admin-registro-titulo">
 
-                    <label for="cliente-correo">
-                        Correo (opcional)
-                    </label>
+                            <span class="admin-registro-icono">
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="/static/assets/nido-icons.svg#i-user" />
+                                </svg>
+                            </span>
 
-                    <input
-                        id="cliente-correo"
-                        type="email"
-                        maxlength="120"
-                    >
+                            Datos del cliente
 
-                    <label for="cliente-telefono">
-                        Teléfono (opcional)
-                    </label>
+                        </h3>
 
-                    <input
-                        id="cliente-telefono"
-                        type="tel"
-                        maxlength="30"
-                    >
+                        <div class="admin-registro-campo">
 
-                    <h3>Datos del apartamento</h3>
+                            <label for="cliente-nombre">
+                                Nombre del cliente
+                            </label>
 
-                    <label for="apartamento-codigo">
-                        Código único
-                    </label>
+                            <input id="cliente-nombre" type="text" minlength="2" maxlength="100" required>
 
-                    <input
-                        id="apartamento-codigo"
-                        type="text"
-                        minlength="3"
-                        maxlength="24"
-                        pattern="[A-Za-z0-9-]+"
-                        placeholder="NIDO-002"
-                        required
-                    >
+                        </div>
 
-                    <label for="apartamento-nombre">
-                        Nombre del apartamento
-                    </label>
+                        <div class="admin-registro-campo">
 
-                    <input
-                        id="apartamento-nombre"
-                        type="text"
-                        minlength="2"
-                        maxlength="100"
-                        placeholder="Apartamento del cliente"
-                        required
-                    >
+                            <label for="cliente-correo">
+                                Correo (opcional)
+                            </label>
 
-                    <h3>Cuenta para el hogar</h3>
+                            <input id="cliente-correo" type="email" maxlength="120">
 
-                    <label for="cuenta-usuario">
-                        Usuario de Nido
-                    </label>
+                        </div>
 
-                    <input
-                        id="cuenta-usuario"
-                        type="text"
-                        minlength="3"
-                        maxlength="30"
-                        pattern="[A-Za-z0-9_.-]+"
-                        autocomplete="off"
-                        required
-                    >
+                        <div class="admin-registro-campo">
 
-                    <label for="cuenta-contrasena">
-                        Contraseña inicial
-                    </label>
+                            <label for="cliente-telefono">
+                                Teléfono (opcional)
+                            </label>
 
-                    <input
-                        id="cuenta-contrasena"
-                        type="password"
-                        minlength="12"
-                        maxlength="128"
-                        autocomplete="new-password"
-                        required
-                    >
+                            <input id="cliente-telefono" type="tel" maxlength="30">
 
-                    <label for="cuenta-confirmacion">
-                        Confirmar contraseña
-                    </label>
+                        </div>
 
-                    <input
-                        id="cuenta-confirmacion"
-                        type="password"
-                        minlength="12"
-                        maxlength="128"
-                        autocomplete="new-password"
-                        required
-                    >
+                    </div>
+
+
+                    <!-- DATOS DEL APARTAMENTO -->
+
+                    <div class="admin-registro-grupo">
+
+                        <h3 class="admin-registro-titulo">
+
+                            <span class="admin-registro-icono">
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="/static/assets/nido-icons.svg#i-home" />
+                                </svg>
+                            </span>
+
+                            Datos del apartamento
+
+                        </h3>
+
+                        <div class="admin-registro-campo">
+
+                            <label for="apartamento-codigo">
+                                Código único
+                            </label>
+
+                            <input id="apartamento-codigo" type="text" minlength="3" maxlength="24"
+                                pattern="[A-Za-z0-9\-]+" placeholder="NIDO-002" required>
+
+                        </div>
+
+                        <div class="admin-registro-campo">
+
+                            <label for="apartamento-nombre">
+                                Nombre del apartamento
+                            </label>
+
+                            <input id="apartamento-nombre" type="text" minlength="2" maxlength="100"
+                                placeholder="Apartamento del cliente" required>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- CUENTA PARA EL HOGAR -->
+
+                    <div class="admin-registro-grupo">
+
+                        <h3 class="admin-registro-titulo">
+
+                            <span class="admin-registro-icono">
+                                <svg class="icon" aria-hidden="true">
+                                    <use href="/static/assets/nido-icons.svg#i-lock" />
+                                </svg>
+                            </span>
+
+                            Cuenta para el hogar
+
+                        </h3>
+
+                        <div class="admin-registro-campo
+                    admin-registro-campo-completo">
+
+                            <label for="cuenta-usuario">
+                                Usuario de Nido
+                            </label>
+
+                            <input id="cuenta-usuario" type="text" minlength="3" maxlength="30"
+                                pattern="[A-Za-z0-9_.\-]+" autocomplete="off" required>
+
+                        </div>
+
+                        <div class="admin-registro-campo">
+
+                            <label for="cuenta-contrasena">
+                                Contraseña inicial
+                            </label>
+
+                            <input id="cuenta-contrasena" type="password" minlength="12" maxlength="128"
+                                autocomplete="new-password" required>
+
+                        </div>
+
+                        <div class="admin-registro-campo">
+
+                            <label for="cuenta-confirmacion">
+                                Confirmar contraseña
+                            </label>
+
+                            <input id="cuenta-confirmacion" type="password" minlength="12" maxlength="128"
+                                autocomplete="new-password" required>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- AVISO DE SEGURIDAD -->
 
                     <p class="admin-aviso">
                         Guarda y entrega la contraseña
@@ -283,22 +313,16 @@
                         después del registro.
                     </p>
 
-                    <button
-                        id="admin-btn-registrar"
-                        class="admin-boton"
-                        type="submit"
-                    >
+
+                    <!-- BOTÓN DE REGISTRO -->
+
+                    <button id="admin-btn-registrar" class="admin-boton" type="submit">
                         Registrar cliente y apartamento
                     </button>
 
                 </form>
 
-                <p
-                    id="admin-registro-mensaje"
-                    class="admin-mensaje"
-                    role="status"
-                    aria-live="polite"
-                ></p>
+                <p id="admin-registro-mensaje" class="admin-mensaje" role="status" aria-live="polite"></p>
 
             </section>
 
@@ -339,11 +363,7 @@
 
                 </div>
 
-                <div
-                    id="admin-resultado"
-                    class="admin-panel"
-                    hidden
-                >
+                <div id="admin-resultado" class="admin-panel" hidden>
 
                     <h2>Registro completado</h2>
 
@@ -354,10 +374,7 @@
                         desde la página principal de Nido.
                     </p>
 
-                    <a
-                        href="/login"
-                        class="admin-enlace"
-                    >
+                    <a href="/login" class="admin-enlace">
                         Acceso doméstico
                     </a>
 
@@ -371,11 +388,7 @@
         <!-- GESTIÓN DE CLIENTES EXISTENTES -->
         <!-- ====================================== -->
 
-        <section
-            id="admin-clientes"
-            class="admin-panel admin-gestion"
-            aria-labelledby="titulo-gestion"
-        >
+        <section id="admin-clientes" class="admin-panel admin-gestion" aria-labelledby="titulo-gestion" hidden>
 
             <div class="admin-gestion-cabecera">
 
@@ -389,24 +402,19 @@
                     </h2>
 
                     <p class="admin-descripcion">
-                        Consulta las cuentas, cambia su estado
-                        o restablece sus contraseñas.
+                        Consulta los datos de tus clientes,
+                        sus apartamentos y administra
+                        sus cuentas de Nido.
                     </p>
                 </div>
 
-                <span
-                    id="admin-total-clientes"
-                    class="admin-contador"
-                >
+                <span id="admin-total-clientes" class="admin-contador">
                     0 resultados
                 </span>
 
             </div>
 
-            <form
-                id="admin-form-buscar"
-                class="admin-form-buscar"
-            >
+            <form id="admin-form-buscar" class="admin-form-buscar">
 
                 <div class="admin-campo-buscar">
 
@@ -414,12 +422,8 @@
                         Buscar cliente
                     </label>
 
-                    <input
-                        id="admin-busqueda"
-                        type="search"
-                        maxlength="100"
-                        placeholder="Nombre, usuario o apartamento"
-                    >
+                    <input id="admin-busqueda" type="search" maxlength="100"
+                        placeholder="Nombre, usuario o apartamento">
 
                 </div>
 
@@ -447,28 +451,119 @@
 
                 </div>
 
-                <button
-                    class="admin-boton admin-boton-buscar"
-                    type="submit"
-                >
+                <button class="admin-boton admin-boton-buscar" type="submit">
                     Buscar
                 </button>
 
             </form>
 
-            <p
-                id="admin-gestion-mensaje"
-                class="admin-mensaje"
-                role="status"
-                aria-live="polite"
-            ></p>
+            <!-- ======================================
+                CONTROLES DEL LISTADO DE CLIENTES
+            ======================================= -->
 
-            <div
-                id="admin-clientes-listado"
-                class="admin-clientes-listado"
-            >
+            <div class="admin-listado-controles">
+
+                <!-- Rango de resultados -->
+
+                <p id="admin-rango-clientes" class="admin-rango-clientes" aria-live="polite">
+                    Cargando resultados...
+                </p>
+
+
+                <!-- Cantidad de registros -->
+
+                <div class="admin-listado-limite">
+
+                    <label for="admin-limite-clientes">
+                        Mostrar
+                    </label>
+
+                    <select id="admin-limite-clientes">
+
+                        <option value="5" selected>
+                            5 registros
+                        </option>
+
+                        <option value="10">
+                            10 registros
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <!-- ======================================
+     MENSAJES DEL MÓDULO
+======================================= -->
+
+            <p id="admin-gestion-mensaje" class="admin-mensaje" role="status" aria-live="polite"></p>
+
+
+            <!-- ======================================
+     LISTADO DE CLIENTES
+======================================= -->
+
+            <div id="admin-clientes-listado" class="admin-clientes-listado">
                 Cargando clientes...
             </div>
+
+            <!-- ======================================
+     PAGINACIÓN DE CLIENTES
+======================================= -->
+
+            <footer id="admin-paginacion" class="admin-paginacion" hidden>
+
+                <!-- Información de la página -->
+
+                <p id="admin-pagina-info" class="admin-pagina-info" aria-live="polite">
+                    Página 1 de 1
+                </p>
+
+
+                <!-- Controles de navegación -->
+
+                <nav class="admin-paginacion-controles" aria-label="Paginación de clientes">
+
+                    <!-- Página anterior -->
+
+                    <button id="admin-pagina-anterior" class="admin-pagina-boton" type="button"
+                        aria-label="Página anterior" title="Página anterior" disabled>
+
+                        <svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+
+                            <path d="m15 18-6-6 6-6" />
+
+                        </svg>
+
+                    </button>
+
+
+                    <!-- Páginas generadas por JavaScript -->
+
+                    <div id="admin-paginas" class="admin-paginas"></div>
+
+
+                    <!-- Página siguiente -->
+
+                    <button id="admin-pagina-siguiente" class="admin-pagina-boton" type="button"
+                        aria-label="Página siguiente" title="Página siguiente" disabled>
+
+                        <svg class="icon icon--sm" aria-hidden="true" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+
+                            <path d="m9 18 6-6-6-6" />
+
+                        </svg>
+
+                    </button>
+
+                </nav>
+
+            </footer>
 
         </section>
 
@@ -477,11 +572,7 @@
         <!-- RESTABLECER CONTRASEÑA -->
         <!-- ====================================== -->
 
-        <dialog
-            id="admin-dialogo-clave"
-            class="admin-dialogo"
-            aria-labelledby="admin-dialogo-titulo"
-        >
+        <dialog id="admin-dialogo-clave" class="admin-dialogo" aria-labelledby="admin-dialogo-titulo">
 
             <form id="admin-form-clave">
 
@@ -494,59 +585,31 @@
                     <strong id="admin-cuenta-seleccionada"></strong>
                 </p>
 
-                <input
-                    id="admin-cuenta-id"
-                    type="hidden"
-                >
+                <input id="admin-cuenta-id" type="hidden">
 
                 <label for="admin-clave-nueva">
                     Nueva contraseña
                 </label>
 
-                <input
-                    id="admin-clave-nueva"
-                    type="password"
-                    minlength="12"
-                    maxlength="128"
-                    autocomplete="new-password"
-                    required
-                >
+                <input id="admin-clave-nueva" type="password" minlength="12" maxlength="128" autocomplete="new-password"
+                    required>
 
                 <label for="admin-clave-confirmar">
                     Confirmar contraseña
                 </label>
 
-                <input
-                    id="admin-clave-confirmar"
-                    type="password"
-                    minlength="12"
-                    maxlength="128"
-                    autocomplete="new-password"
-                    required
-                >
+                <input id="admin-clave-confirmar" type="password" minlength="12" maxlength="128"
+                    autocomplete="new-password" required>
 
-                <p
-                    id="admin-dialogo-mensaje"
-                    class="admin-mensaje"
-                    role="status"
-                    aria-live="polite"
-                ></p>
+                <p id="admin-dialogo-mensaje" class="admin-mensaje" role="status" aria-live="polite"></p>
 
                 <div class="admin-dialogo-botones">
 
-                    <button
-                        id="admin-cancelar-clave"
-                        class="admin-boton-secundario"
-                        type="button"
-                    >
+                    <button id="admin-cancelar-clave" class="admin-boton-secundario" type="button">
                         Cancelar
                     </button>
 
-                    <button
-                        id="admin-guardar-clave"
-                        class="admin-boton"
-                        type="submit"
-                    >
+                    <button id="admin-guardar-clave" class="admin-boton" type="submit">
                         Guardar contraseña
                     </button>
 
@@ -561,11 +624,7 @@
         <!-- EDITAR CLIENTE Y APARTAMENTO -->
         <!-- ====================================== -->
 
-        <dialog
-            id="admin-dialogo-editar"
-            class="admin-dialogo"
-            aria-labelledby="admin-editar-titulo"
-        >
+        <dialog id="admin-dialogo-editar" class="admin-dialogo" aria-labelledby="admin-editar-titulo">
 
             <form id="admin-form-editar">
 
@@ -578,15 +637,9 @@
                     y el nombre de su apartamento.
                 </p>
 
-                <input
-                    type="hidden"
-                    id="admin-editar-id-cliente"
-                >
+                <input type="hidden" id="admin-editar-id-cliente">
 
-                <input
-                    type="hidden"
-                    id="admin-editar-id-apartamento"
-                >
+                <input type="hidden" id="admin-editar-id-apartamento">
 
                 <p class="admin-descripcion">
                     Apartamento:
@@ -597,68 +650,35 @@
                     Nombre del cliente
                 </label>
 
-                <input
-                    id="admin-editar-nombre"
-                    type="text"
-                    minlength="2"
-                    maxlength="100"
-                    required
-                >
+                <input id="admin-editar-nombre" type="text" minlength="2" maxlength="100" required>
 
                 <label for="admin-editar-correo">
                     Correo electrónico
                 </label>
 
-                <input
-                    id="admin-editar-correo"
-                    type="email"
-                    maxlength="120"
-                >
+                <input id="admin-editar-correo" type="email" maxlength="120">
 
                 <label for="admin-editar-telefono">
                     Teléfono
                 </label>
 
-                <input
-                    id="admin-editar-telefono"
-                    type="tel"
-                    maxlength="30"
-                >
+                <input id="admin-editar-telefono" type="tel" maxlength="30">
 
                 <label for="admin-editar-apartamento">
                     Nombre del apartamento
                 </label>
 
-                <input
-                    id="admin-editar-apartamento"
-                    type="text"
-                    minlength="2"
-                    maxlength="100"
-                    required
-                >
+                <input id="admin-editar-apartamento" type="text" minlength="2" maxlength="100" required>
 
-                <p
-                    id="admin-editar-mensaje"
-                    class="admin-mensaje"
-                    role="status"
-                    aria-live="polite"
-                ></p>
+                <p id="admin-editar-mensaje" class="admin-mensaje" role="status" aria-live="polite"></p>
 
                 <div class="admin-dialogo-botones">
 
-                    <button
-                        id="admin-editar-cancelar"
-                        class="admin-boton-secundario"
-                        type="button"
-                    >
+                    <button id="admin-editar-cancelar" class="admin-boton-secundario" type="button">
                         Cancelar
                     </button>
 
-                    <button
-                        id="admin-editar-guardar"
-                        class="admin-boton"
-                        type="submit"
-                    >
+                    <button id="admin-editar-guardar" class="admin-boton" type="submit">
                         Guardar cambios
                     </button>
 
@@ -668,8 +688,9 @@
 
         </dialog>
 
-                
+
     </main>
 
 </body>
+
 </html>

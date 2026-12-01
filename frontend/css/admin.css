@@ -1,3 +1,5 @@
+@import url("/static/css/sistema-visual.css?v=58");
+
 
 /* ==========================================
    NIDO 2.0 - ADMINISTRACIÓN
@@ -21,9 +23,9 @@
 
 body {
     margin: 0;
-    font-family: "Segoe UI", Arial, sans-serif;
-    background: var(--fondo);
-    color: var(--texto);
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
 }
 
 button,
@@ -133,63 +135,339 @@ button:disabled {
 ========================================== */
 
 .admin-login-pagina {
+    min-height: 100vh;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(circle at top left, rgba(118, 96, 74, 0.10), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(232, 224, 211, 0.80), transparent 34%),
+        var(--bg);
+}
+
+.admin-auth {
+    width: min(1240px, 100%);
+    min-height: min(860px, calc(100vh - 48px));
     display: grid;
-    min-height: 100dvh;
-    place-items: center;
-    padding: 25px 16px;
+    grid-template-columns: minmax(420px, 500px) minmax(0, 1fr);
+    gap: 24px;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 32px;
+    background: rgba(255, 253, 250, 0.72);
+    box-shadow: 0 18px 48px -22px rgba(52, 46, 39, 0.30);
+    backdrop-filter: blur(10px);
 }
 
-.admin-login-tarjeta {
-    width: min(100%, 460px);
-    padding: 34px;
-    border: 1px solid var(--borde);
-    border-radius: 19px;
-    background: var(--papel);
-}
-
-.admin-login-tarjeta h1 {
-    margin: 28px 0 9px;
-    font-size: 31px;
-}
-
-.admin-login-tarjeta form,
-.admin-panel form {
+.admin-auth__panel {
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    justify-content: space-between;
+    gap: 28px;
+    padding: 28px;
+    border-radius: 24px;
+    background:
+        linear-gradient(180deg, rgba(255, 253, 250, 0.96), rgba(245, 241, 234, 0.96));
+    border: 1px solid rgba(222, 216, 205, 0.95);
 }
 
-.admin-login-tarjeta label,
-.admin-panel label {
-    font-size: 12px;
-    font-weight: 700;
-    margin-top: 11px;
+.admin-auth__brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
 }
 
-.admin-login-tarjeta input,
-.admin-panel input {
+.admin-auth__access-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--brown);
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+}
+
+.admin-auth__copy {
+    display: grid;
+    gap: 14px;
+}
+
+.admin-auth__title {
+    margin: 0;
+    font-size: clamp(34px, 4vw, 46px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+}
+
+.admin-auth__lead {
+    max-width: 42ch;
+    color: var(--text-soft);
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.admin-auth__meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.admin-auth__form {
+    display: grid;
+    gap: 18px;
+}
+
+.admin-auth__submit {
+    margin-top: 4px;
+}
+
+.admin-auth__message {
+    min-height: 22px;
+    margin: 0;
+}
+
+.admin-auth__footer {
+    display: grid;
+    gap: 10px;
+}
+
+.admin-auth__back {
+    justify-content: flex-start;
+    width: fit-content;
+    padding-left: 0;
+}
+
+.admin-auth__note {
+    color: var(--text-soft);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.admin-auth__visual {
+    min-width: 0;
+    display: flex;
+}
+
+.admin-auth__visual-card {
     width: 100%;
-    min-height: 45px;
-    border: 1px solid var(--borde);
-    border-radius: 10px;
-    padding: 10px 12px;
-    background: white;
-    color: var(--texto);
+    display: grid;
+    grid-template-rows: 360px minmax(0, 1fr);
+    border-radius: 28px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #fbf8f3 0%, #f2ece2 100%);
+    border: 1px solid rgba(222, 216, 205, 0.95);
 }
 
-.admin-login-tarjeta input:focus,
-.admin-panel input:focus {
-    outline: 2px solid #c6b5a1;
-    outline-offset: 1px;
+.admin-auth__media {
+    position: relative;
+    overflow: hidden;
+    min-height: 320px;
 }
 
-.admin-login-tarjeta .admin-boton {
-    margin-top: 20px;
+.admin-auth__media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, rgba(42, 35, 28, 0.16) 0%, rgba(42, 35, 28, 0.42) 100%);
 }
 
-.admin-pie {
-    color: var(--gris);
+.admin-auth__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.admin-auth__hero-badge {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 2;
+}
+
+.admin-auth__hero-copy {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 24px;
+    z-index: 2;
+    color: #fff;
+}
+
+.admin-auth__hero-kicker {
+    margin: 0 0 6px;
     font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.92;
+}
+
+.admin-auth__hero-title {
+    margin: 0 0 8px;
+    font-size: clamp(28px, 3vw, 36px);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+}
+
+.admin-auth__hero-text {
+    max-width: 40ch;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.94);
+}
+
+.admin-auth__overview {
+    display: grid;
+    gap: 18px;
+    padding: 24px;
+}
+
+.admin-auth__overview-title {
+    margin: 4px 0 0;
+    font-size: 20px;
+    color: var(--ink);
+}
+
+.admin-auth__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.admin-auth__stat {
+    display: grid;
+    gap: 10px;
+    padding: 16px;
+    border-radius: 18px;
+    background: rgba(255, 253, 250, 0.82);
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 20px -16px rgba(52, 46, 39, 0.28);
+}
+
+.admin-auth__stat-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--tint);
+    color: var(--brown);
+}
+
+.admin-auth__stat strong {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.admin-auth__stat span:last-child {
+    color: var(--text-soft);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.admin-auth__list {
+    display: grid;
+    gap: 10px;
+}
+
+.admin-auth__list-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: rgba(240, 235, 227, 0.58);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.admin-auth__list-item .icon {
+    margin-top: 1px;
+    color: var(--brown);
+    flex: none;
+}
+
+@media (max-width: 1080px) {
+    .admin-auth {
+        grid-template-columns: 1fr;
+        min-height: auto;
+    }
+
+    .admin-auth__visual-card {
+        grid-template-rows: 320px auto;
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-login-pagina {
+        padding: 14px;
+    }
+
+    .admin-auth {
+        padding: 12px;
+        gap: 12px;
+        border-radius: 24px;
+    }
+
+    .admin-auth__panel,
+    .admin-auth__overview {
+        padding: 20px;
+    }
+
+    .admin-auth__visual-card {
+        border-radius: 22px;
+        grid-template-rows: 280px auto;
+    }
+
+    .admin-auth__stats {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-auth__hero-copy {
+        left: 18px;
+        right: 18px;
+        bottom: 18px;
+    }
+
+    .admin-auth__title {
+        font-size: 32px;
+    }
+}
+
+@media (max-width: 540px) {
+    .admin-auth__panel {
+        padding: 18px;
+    }
+
+    .admin-auth__brand-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-auth__hero-title {
+        font-size: 26px;
+    }
+
+    .admin-auth__hero-text {
+        font-size: 13.5px;
+    }
+
+    .admin-auth__overview {
+        padding: 18px;
+    }
 }
 
 /* ==========================================
@@ -201,10 +479,8 @@ button:disabled {
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-    padding: 17px max(
-        22px,
-        calc((100vw - 1180px) / 2)
-    );
+    padding: 17px max(22px,
+            calc((100vw - 1180px) / 2));
     border-bottom: 1px solid var(--borde);
     background: var(--papel);
 }
@@ -227,7 +503,7 @@ button:disabled {
     margin: 9px 0;
 }
 
-.admin-cabecera > p:last-child {
+.admin-cabecera>p:last-child {
     color: var(--gris);
     font-size: 14px;
     line-height: 1.6;
@@ -855,6 +1131,2609 @@ html {
 
     .admin-navegacion-enlaces a {
         transition: none;
+    }
+
+}
+
+/* Fase 5.8: panel de negocio, formularios y diálogos existentes. */
+.admin-barra .app-header__inner {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+
+.admin-navegacion {
+    grid-area: nav;
+    position: static;
+    width: auto;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    min-width: 0;
+}
+
+.admin-navegacion-contenido {
+    width: auto;
+    min-height: 0;
+    padding: 0;
+}
+
+.admin-navegacion-enlaces {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px;
+    border-radius: var(--r-pill);
+    background: var(--tint);
+    box-shadow: 0 0 0 4px rgba(240, 235, 227, .55);
+}
+
+.admin-navegacion-enlaces a {
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: var(--r-pill);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-soft);
+}
+
+.admin-navegacion-enlaces a[aria-current="location"] {
+    background: var(--surface);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(52, 46, 39, .1);
+}
+
+.admin-navegacion-enlaces a:hover {
+    color: var(--ink);
+}
+
+.admin-contenido {
+    width: 100%;
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 24px var(--pad-x) 56px;
+}
+
+.admin-cabecera h1 {
+    margin: 8px 0 0;
+    font-size: 34px;
+    font-weight: 600;
+    letter-spacing: -.025em;
+    line-height: 1.15;
+}
+
+.admin-cabecera>p:last-child {
+    margin-top: 8px;
+    font-size: 15px;
+}
+
+.admin-dashboard {
+    gap: 18px;
+    margin: 28px 0 0;
+}
+
+.admin-estadistica {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 22px;
+    border-radius: var(--r-lg);
+}
+
+.admin-stat-text {
+    min-width: 0;
+}
+
+.admin-stat-text>span {
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-soft);
+}
+
+.admin-estadistica strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+}
+
+.admin-estadistica small {
+    display: block;
+    margin-top: 4px;
+    font-size: 12.5px;
+}
+
+.admin-columnas {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: var(--gap);
+    margin-top: 24px;
+}
+
+.admin-lateral {
+    gap: var(--gap);
+}
+
+.admin-panel {
+    min-width: 0;
+    padding: 22px;
+    border-radius: var(--r-lg);
+}
+
+.admin-panel h2,
+.admin-gestion-cabecera h2 {
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+}
+
+.admin-panel h3 {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.admin-descripcion {
+    font-size: 14px;
+}
+
+.admin-panel label,
+.admin-dialogo label {
+    font-size: 14px;
+    font-weight: 500;
+    margin-top: 4px;
+}
+
+.admin-panel input,
+.admin-panel select,
+.admin-dialogo input:not([type="hidden"]) {
+    min-height: 44px;
+    width: 100%;
+    padding: 10px 16px;
+    font-size: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    color: var(--ink);
+    transition: border-color .18s, box-shadow .18s;
+}
+
+.admin-panel input:hover,
+.admin-panel select:hover,
+.admin-dialogo input:hover {
+    border-color: #CFC7B9;
+}
+
+.admin-panel input:focus,
+.admin-panel select:focus,
+.admin-dialogo input:focus {
+    border-color: var(--brown);
+    box-shadow: var(--ring);
+    outline: 0;
+}
+
+.admin-aviso {
+    background: var(--tint);
+    color: var(--ink);
+    border-radius: var(--r-sm);
+    font-size: 13.5px;
+}
+
+.admin-contador {
+    background: var(--tint);
+    color: var(--text-soft);
+    font-weight: 500;
+}
+
+.admin-gestion {
+    margin-top: var(--gap);
+}
+
+.admin-cliente-tarjeta {
+    background: var(--surface);
+    border-radius: var(--r-md);
+}
+
+.admin-cliente-informacion h3 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.admin-cliente-informacion p,
+.admin-cliente-dato {
+    font-size: 13px;
+}
+
+.admin-cuenta-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 26px;
+    padding: 0 10px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.admin-cuenta-estado::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.admin-cuenta-estado.activa {
+    background: var(--green-bg);
+    color: #4F5A45;
+}
+
+.admin-cuenta-estado.inactiva {
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+body .admin-boton-peligro {
+    color: var(--danger);
+    border-color: var(--border);
+}
+
+body .admin-boton-peligro:hover:not(:disabled) {
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+.admin-dialogo {
+    width: min(480px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    padding: 28px;
+    border: 0;
+    border-radius: var(--r-xl);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-pop);
+}
+
+.admin-dialogo[open] {
+    animation: pop .2s var(--ease);
+}
+
+.admin-dialogo::backdrop {
+    background: rgba(52, 46, 39, .45);
+    backdrop-filter: blur(2px);
+}
+
+.admin-dialogo h2 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+}
+
+.admin-dialogo-botones {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+#admin-resumen,
+#admin-registro,
+#admin-clientes {
+    scroll-margin-top: 112px;
+}
+
+@media(max-width:1180px) {
+    .admin-dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-columnas {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-lateral {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-barra .logo__tag {
+        display: none;
+    }
+}
+
+@media(max-width:860px) {
+    .admin-barra .app-header__inner {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: 'logo actions' 'nav nav';
+    }
+
+    .admin-navegacion {
+        margin-top: 14px;
+        width: 100%;
+    }
+
+    .admin-navegacion-contenido {
+        display: block;
+    }
+
+    .admin-navegacion-enlaces {
+        overflow-x: auto;
+    }
+
+    .admin-navegacion-enlaces a {
+        flex: 1;
+        padding: 0 12px;
+    }
+
+    .admin-cabecera h1 {
+        font-size: 30px;
+    }
+
+    .admin-lateral {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #admin-resumen,
+    #admin-registro,
+    #admin-clientes {
+        scroll-margin-top: 150px;
+    }
+}
+
+@media(max-width:640px) {
+    .admin-contenido {
+        padding-top: 18px;
+    }
+
+    .admin-cabecera h1 {
+        font-size: 27px;
+    }
+
+    .admin-dashboard {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-navegacion-enlaces a {
+        font-size: 12px;
+        padding: 0 9px;
+    }
+
+    .admin-panel,
+    .admin-dialogo {
+        padding: 20px;
+    }
+
+    body .admin-barra-derecha .admin-boton-secundario {
+        padding: 0 9px;
+        font-size: 12px;
+    }
+}
+
+/* ==========================================
+   FASE 5.8.5.2
+   LOGIN ADMINISTRATIVO MINIMALISTA
+========================================== */
+
+
+/* ==========================================
+   1. ESTRUCTURA GENERAL
+========================================== */
+
+.admin-login-pagina.admin-minimal {
+    display: flex;
+    flex-direction: column;
+
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    padding: 30px 36px 0;
+
+    font-family: var(--font);
+    color: var(--ink);
+
+    background:
+        radial-gradient(ellipse at 50% 70%,
+            var(--tint-2),
+            transparent 58%),
+        var(--bg);
+}
+
+
+/* ==========================================
+   2. CABECERA INSTITUCIONAL
+========================================== */
+
+.admin-minimal__header {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+    gap: 16px;
+
+    width: 100%;
+}
+
+
+/* Logotipo */
+
+.admin-minimal__header .logo {
+    display: inline-flex;
+
+    align-items: center;
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    text-decoration: none;
+}
+
+
+/* Contenedor del icono */
+
+.admin-minimal__header .logo__mark {
+    width: 44px;
+    height: 44px;
+
+    border-radius: 14px;
+
+    background: var(--brown);
+    color: white;
+}
+
+
+/* Nombre Nido */
+
+.admin-minimal__header .logo__word {
+    font-size: 29px;
+    font-weight: 600;
+    line-height: 1;
+
+    letter-spacing: -0.06em;
+}
+
+
+/* Etiqueta Administración */
+
+.admin-minimal__header .logo__tag {
+    margin-left: 2px;
+
+    padding: 2px 0 2px 12px;
+
+    border: 0;
+    border-left: 1px solid var(--border);
+    border-radius: 0;
+
+    background: transparent;
+    color: var(--text-soft);
+
+    font-size: 12px;
+    font-weight: 400;
+}
+
+
+/* Indicador de acceso restringido */
+
+.admin-minimal__restricted {
+    display: inline-flex;
+
+    align-items: center;
+    gap: 7px;
+
+    padding: 9px 13px;
+
+    border-radius: var(--r-pill);
+
+    background: var(--tint);
+    color: var(--brown-600);
+
+    font-size: 12px;
+
+    white-space: nowrap;
+}
+
+
+/* ==========================================
+   3. CONTENIDO PRINCIPAL
+========================================== */
+
+.admin-minimal__main {
+    flex: 1;
+
+    display: grid;
+    place-items: center;
+
+    width: 100%;
+
+    padding: 46px 0;
+}
+
+
+.admin-minimal__wrapper {
+    width: min(100%, 460px);
+}
+
+
+/* ==========================================
+   4. TARJETA DE AUTENTICACIÓN
+========================================== */
+
+.admin-minimal__card {
+    width: 100%;
+
+    padding: 34px 38px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+
+    background: var(--surface);
+
+    box-shadow:
+        0 18px 45px -24px rgba(52, 46, 39, 0.25);
+}
+
+
+/* Icono del escudo */
+
+.admin-minimal__mark {
+    display: grid;
+    place-items: center;
+
+    width: 58px;
+    height: 58px;
+
+    margin-bottom: 22px;
+
+    border-radius: 18px;
+
+    background: var(--tint);
+    color: var(--brown);
+}
+
+
+.admin-minimal__mark .icon {
+    width: 29px;
+    height: 29px;
+}
+
+
+/* ==========================================
+   5. TÍTULOS Y DESCRIPCIÓN
+========================================== */
+
+.admin-minimal__heading {
+    display: grid;
+    gap: 10px;
+
+    margin-bottom: 26px;
+}
+
+
+.admin-minimal__heading .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+
+    color: var(--brown);
+}
+
+
+.admin-minimal__heading h1 {
+    margin: 0;
+
+    font-size: 32px;
+    font-weight: 600;
+
+    line-height: 1.13;
+    letter-spacing: -0.035em;
+
+    color: var(--ink);
+}
+
+
+.admin-minimal__description {
+    max-width: 38ch;
+
+    font-size: 14px;
+    line-height: 1.5;
+
+    color: var(--text-soft);
+}
+
+
+/* ==========================================
+   6. FORMULARIO
+========================================== */
+
+.admin-minimal__form {
+    display: grid;
+    gap: 20px;
+}
+
+
+.admin-minimal__form .field {
+    display: grid;
+    gap: 8px;
+}
+
+
+.admin-minimal__form .field__label {
+    margin: 0;
+
+    font-size: 14px;
+    font-weight: 500;
+
+    color: var(--ink);
+}
+
+
+.admin-minimal__form .input {
+    height: 56px;
+
+    padding: 0 16px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+
+    background: var(--surface);
+
+    transition:
+        border-color 0.18s,
+        box-shadow 0.18s;
+}
+
+
+.admin-minimal__form .input input {
+    font-size: 14px;
+}
+
+
+/* Estado hover */
+
+.admin-minimal__form .input:hover {
+    border-color: #CFC7B9;
+}
+
+
+/* Estado focus */
+
+.admin-minimal__form .input:focus-within {
+    border-color: var(--brown);
+    box-shadow: var(--ring);
+
+    color: var(--brown);
+}
+
+
+/* ==========================================
+   7. BOTÓN DE INGRESO
+========================================== */
+
+.admin-minimal__submit {
+    width: 100%;
+    height: 56px;
+
+    border-radius: var(--r-md);
+
+    background: var(--brown);
+
+    color: white;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    transition:
+        background-color 0.18s,
+        transform 0.1s;
+}
+
+
+/* Flecha decorativa */
+
+.admin-minimal__submit:not(:disabled)::after {
+    content: "";
+
+    width: 20px;
+    height: 20px;
+
+    flex: none;
+
+    background: currentColor;
+
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M12 5l7 7-7 7'/%3E%3C/svg%3E"
+        ) center / contain no-repeat;
+}
+
+
+/* Estado hover */
+
+.admin-minimal__submit:hover:not(:disabled) {
+    background: var(--brown-600);
+}
+
+
+/* Estado active */
+
+.admin-minimal__submit:active:not(:disabled) {
+    background: var(--brown-700);
+
+    transform: translateY(1px);
+}
+
+
+/* Estado de carga */
+
+.admin-minimal__submit:disabled {
+    opacity: 0.75;
+
+    cursor: not-allowed;
+}
+
+
+.admin-minimal__submit:disabled::before {
+    content: "";
+
+    width: 16px;
+    height: 16px;
+
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+
+    border-radius: 50%;
+
+    animation: spin 0.7s linear infinite;
+}
+
+
+/* ==========================================
+   8. MENSAJES DE AUTENTICACIÓN
+========================================== */
+
+.admin-minimal__form .admin-mensaje {
+    margin: 0;
+
+    min-height: 0;
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+/* Ocultar mensaje vacío */
+
+.admin-minimal__form .admin-mensaje:empty {
+    display: none;
+}
+
+
+/* Mensaje de error */
+
+.admin-minimal__form .admin-mensaje.error {
+    padding: 12px 14px;
+
+    border-radius: var(--r-sm);
+
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+
+/* Mensaje satisfactorio */
+
+.admin-minimal__form .admin-mensaje.ok {
+    padding: 12px 14px;
+
+    border-radius: var(--r-sm);
+
+    background: var(--green-bg);
+    color: #4F5A45;
+}
+
+
+/* ==========================================
+   9. PIE DE TARJETA
+========================================== */
+
+.admin-minimal__card-footer {
+    margin-top: 24px;
+    padding-top: 18px;
+
+    border-top: 1px solid var(--border);
+}
+
+
+.admin-minimal__card-footer a {
+    display: inline-flex;
+
+    align-items: center;
+    gap: 8px;
+
+    color: var(--brown);
+
+    font-size: 13px;
+    font-weight: 500;
+
+    text-decoration: none;
+}
+
+
+.admin-minimal__card-footer a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+
+/* ==========================================
+   10. TEXTOS INFERIORES
+========================================== */
+
+.admin-minimal__note {
+    margin-top: 22px;
+
+    color: var(--text-soft);
+
+    font-size: 12px;
+    text-align: center;
+}
+
+
+.admin-minimal__footer {
+    width: 100%;
+
+    padding: 18px 0;
+
+    color: var(--text-soft);
+
+    font-size: 12px;
+    text-align: center;
+}
+
+
+/* ==========================================
+   11. DISEÑO RESPONSIVE
+========================================== */
+
+
+/* Tablets */
+
+@media (max-width: 800px) {
+
+    .admin-login-pagina.admin-minimal {
+        padding: 24px 24px 0;
+    }
+
+    .admin-minimal__main {
+        padding: 36px 0;
+    }
+
+}
+
+
+/* Dispositivos móviles */
+
+@media (max-width: 500px) {
+
+    .admin-login-pagina.admin-minimal {
+        padding: 18px 16px 0;
+    }
+
+    .admin-minimal__header {
+        gap: 12px;
+    }
+
+    .admin-minimal__header .logo__mark {
+        width: 38px;
+        height: 38px;
+
+        border-radius: 12px;
+    }
+
+    .admin-minimal__header .logo__word {
+        font-size: 25px;
+    }
+
+    .admin-minimal__header .logo__tag {
+        font-size: 11px;
+    }
+
+    .admin-minimal__restricted {
+        padding: 6px 10px;
+
+        font-size: 11px;
+    }
+
+    .admin-minimal__main {
+        padding: 28px 0;
+    }
+
+    .admin-minimal__card {
+        padding: 24px 20px;
+    }
+
+    .admin-minimal__heading h1 {
+        font-size: 29px;
+    }
+
+}
+
+
+/* ==========================================
+   12. ACCESIBILIDAD Y MOVIMIENTO
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .admin-minimal *,
+    .admin-minimal *::before,
+    .admin-minimal *::after {
+        animation: none;
+        transition: none;
+    }
+
+}
+
+/* ==========================================
+   FASE 5.8.6.2
+   PANEL ADMINISTRATIVO HÍBRIDO
+========================================== */
+
+
+/* ==========================================
+   1. NAVEGACIÓN POR VISTAS
+========================================== */
+
+#admin-resumen[hidden],
+#admin-registro[hidden],
+#admin-clientes[hidden],
+#admin-dashboard-mensaje[hidden] {
+    display: none !important;
+}
+
+
+/* Separación del contenido */
+
+.admin-contenido .admin-cabecera {
+    margin-bottom: 28px;
+}
+
+#admin-resumen,
+#admin-registro,
+#admin-clientes {
+    margin-top: 0;
+}
+
+
+/* Animación al cambiar de vista */
+
+#admin-resumen:not([hidden]),
+#admin-registro:not([hidden]),
+#admin-clientes:not([hidden]) {
+    animation: admin-aparecer 0.2s ease-out;
+}
+
+@keyframes admin-aparecer {
+
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+/* ==========================================
+   2. DISTRIBUCIÓN DEL REGISTRO
+========================================== */
+
+#admin-registro {
+    grid-template-columns:
+        minmax(0, 1fr) minmax(240px, 320px);
+
+    align-items: start;
+
+    gap: var(--gap);
+}
+
+
+#admin-registro>.admin-panel {
+    padding: 26px;
+}
+
+
+/* Formulario principal */
+
+#form-registrar-cliente {
+    display: flex;
+    flex-direction: column;
+
+    gap: 18px;
+
+    margin-top: 24px;
+}
+
+
+/* ==========================================
+   3. GRUPOS MODULARES
+========================================== */
+
+.admin-registro-grupo {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+
+    min-width: 0;
+
+    padding: 20px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+
+    background: var(--sand);
+}
+
+
+/* ==========================================
+   4. TÍTULOS DE LOS GRUPOS
+========================================== */
+
+#form-registrar-cliente .admin-registro-titulo {
+
+    grid-column: 1 / -1;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    margin: 0 0 4px;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    color: var(--ink);
+}
+
+
+/* Iconos de los grupos */
+
+.admin-registro-icono {
+    display: grid;
+    place-items: center;
+
+    width: 38px;
+    height: 38px;
+
+    flex-shrink: 0;
+
+    border-radius: var(--r-sm);
+
+    background: var(--tint-2);
+    color: var(--brown);
+}
+
+
+/* ==========================================
+   5. CAMPOS DEL FORMULARIO
+========================================== */
+
+.admin-registro-campo {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    min-width: 0;
+}
+
+
+/* Campos que ocupan toda la fila */
+
+.admin-registro-campo-completo {
+    grid-column: 1 / -1;
+}
+
+
+#form-registrar-cliente .admin-registro-campo label {
+
+    margin: 0;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    color: var(--ink);
+}
+
+
+#form-registrar-cliente .admin-registro-campo input {
+
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+
+    padding: 10px 14px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+
+    background: var(--surface);
+
+    color: var(--ink);
+
+    font-size: 14px;
+
+    transition:
+        border-color 0.18s,
+        box-shadow 0.18s;
+}
+
+
+/* Estado hover */
+
+#form-registrar-cliente .admin-registro-campo input:hover {
+
+    border-color: #CFC7B9;
+
+}
+
+
+/* Estado focus */
+
+#form-registrar-cliente .admin-registro-campo input:focus {
+
+    outline: none;
+
+    border-color: var(--brown);
+    box-shadow: var(--ring);
+
+}
+
+
+/* ==========================================
+   6. AVISO DE SEGURIDAD
+========================================== */
+
+#form-registrar-cliente .admin-aviso {
+
+    margin: 0;
+
+    padding: 14px 16px;
+
+    border-radius: var(--r-sm);
+
+    background: var(--tint);
+
+    color: var(--text-soft);
+
+    font-size: 13px;
+    line-height: 1.6;
+
+}
+
+
+/* ==========================================
+   7. BOTÓN DE REGISTRO
+========================================== */
+
+#form-registrar-cliente #admin-btn-registrar {
+
+    width: 100%;
+    min-height: 48px;
+
+    margin: 0;
+
+    border-radius: var(--r-sm);
+
+    background: var(--brown);
+
+    color: white;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    transition:
+        background-color 0.18s,
+        transform 0.1s;
+
+}
+
+
+#admin-btn-registrar:hover:not(:disabled) {
+    background: var(--brown-600);
+}
+
+
+#admin-btn-registrar:active:not(:disabled) {
+    background: var(--brown-700);
+
+    transform: translateY(1px);
+}
+
+
+#admin-btn-registrar:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   8. PANEL LATERAL DEL REGISTRO
+========================================== */
+
+#admin-registro .admin-lateral {
+    display: flex;
+    flex-direction: column;
+
+    gap: 20px;
+}
+
+
+#admin-registro .admin-lateral .admin-panel {
+    padding: 22px;
+}
+
+
+/* Ocultar mensajes vacíos */
+
+#admin-dashboard-mensaje:empty,
+#admin-registro-mensaje:empty {
+    display: none;
+}
+
+
+/* ==========================================
+   9. RESPONSIVE - TABLETS
+========================================== */
+
+@media (max-width: 1050px) {
+
+    #admin-registro {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #admin-registro .admin-lateral {
+        display: grid;
+
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+
+/* ==========================================
+   10. RESPONSIVE - CELULARES
+========================================== */
+
+@media (max-width: 650px) {
+
+    #admin-registro>.admin-panel {
+        padding: 18px;
+    }
+
+    .admin-registro-grupo {
+        grid-template-columns: minmax(0, 1fr);
+
+        padding: 16px;
+
+        gap: 14px;
+    }
+
+    #admin-registro .admin-lateral {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-contenido .admin-cabecera {
+        margin-bottom: 22px;
+    }
+
+    #form-registrar-cliente .admin-registro-campo input {
+
+        font-size: 16px;
+
+    }
+
+}
+
+
+/* ==========================================
+   11. ACCESIBILIDAD
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #admin-resumen,
+    #admin-registro,
+    #admin-clientes {
+        animation: none !important;
+    }
+
+}
+
+/* ==========================================
+   FASE 5.8.6.3.4
+   CLIENTES Y CUENTAS - LISTA DESPLEGABLE
+========================================== */
+
+
+/* ==========================================
+   1. CONTROLES SUPERIORES DEL LISTADO
+========================================== */
+
+#admin-clientes .admin-listado-controles {
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 16px;
+
+    margin-top: 22px;
+    padding: 16px 0;
+
+    border-top: 1px solid var(--border);
+
+}
+
+
+#admin-clientes .admin-rango-clientes {
+
+    margin: 0;
+
+    font-size: 13px;
+
+    color: var(--text-soft);
+
+}
+
+
+#admin-clientes .admin-listado-limite {
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+}
+
+
+#admin-clientes .admin-listado-limite label {
+
+    margin: 0;
+
+    font-size: 13px;
+
+    color: var(--text-soft);
+
+}
+
+
+#admin-clientes #admin-limite-clientes {
+
+    width: auto;
+    min-width: 130px;
+    min-height: 38px;
+
+    padding: 8px 12px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+
+    background: var(--surface);
+
+    color: var(--ink);
+
+    font-size: 13px;
+
+    cursor: pointer;
+
+}
+
+
+/* ==========================================
+   2. LISTADO DE CLIENTES
+========================================== */
+
+#admin-clientes .admin-clientes-listado {
+
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 10px;
+
+    margin-top: 8px;
+
+    align-items: start;
+
+}
+
+
+/* ==========================================
+   3. FICHA COMPACTA
+========================================== */
+
+#admin-clientes .admin-cliente-ficha {
+
+    position: relative;
+
+    min-width: 0;
+
+    padding: 0;
+
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+
+    background: var(--surface);
+
+    overflow: visible;
+
+    transition:
+
+        border-color 0.18s,
+
+        box-shadow 0.18s;
+
+}
+
+
+#admin-clientes .admin-cliente-ficha:hover {
+
+    border-color: #CFC7B9;
+
+}
+
+
+#admin-clientes .admin-cliente-ficha[open] {
+
+    border-color: #CFC7B9;
+
+    box-shadow:
+
+        0 5px 18px rgba(52, 46, 39, 0.04);
+
+}
+
+
+/* Mantener el menú abierto sobre otras fichas */
+
+#admin-clientes .admin-cliente-ficha:has(.admin-cliente-menu[open]) {
+
+    z-index: 5;
+
+}
+
+
+/* ==========================================
+   4. CABECERA DE LA FICHA
+========================================== */
+
+#admin-clientes .admin-cliente-encabezado {
+
+    display: grid;
+
+    grid-template-columns:
+
+        44px minmax(0, 1fr) auto 20px;
+
+    grid-template-areas:
+
+        "avatar informacion estado flecha";
+
+    align-items: center;
+
+    gap: 16px;
+
+    min-height: 76px;
+
+    padding: 14px 20px;
+
+    border-radius: var(--r-md);
+
+    cursor: pointer;
+
+    list-style: none;
+
+    user-select: none;
+
+    transition: background-color 0.18s;
+
+}
+
+
+/* Eliminar flecha nativa de summary */
+
+#admin-clientes summary::-webkit-details-marker {
+
+    display: none;
+
+}
+
+
+#admin-clientes summary::marker {
+
+    content: "";
+
+}
+
+
+/* Estado hover */
+
+#admin-clientes .admin-cliente-encabezado:hover {
+
+    background: var(--sand);
+
+}
+
+
+/* Estado abierto */
+
+#admin-clientes .admin-cliente-ficha[open]>.admin-cliente-encabezado {
+
+    border-radius:
+
+        var(--r-md) var(--r-md) 0 0;
+
+    background: var(--sand);
+
+}
+
+
+/* ==========================================
+   5. ICONO DEL CLIENTE
+========================================== */
+
+#admin-clientes .admin-cliente-avatar {
+
+    grid-area: avatar;
+
+    display: grid;
+    place-items: center;
+
+    width: 44px;
+    height: 44px;
+
+    border-radius: var(--r-sm);
+
+    background: var(--tint-2);
+
+    color: var(--brown);
+
+}
+
+
+#admin-clientes .admin-cliente-avatar .icon {
+
+    width: 22px;
+    height: 22px;
+
+}
+
+
+/* ==========================================
+   6. INFORMACIÓN PRINCIPAL
+========================================== */
+
+#admin-clientes .admin-cliente-informacion {
+
+    grid-area: informacion;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 5px;
+
+    min-width: 0;
+
+}
+
+
+#admin-clientes .admin-cliente-nombre {
+
+    font-size: 15px;
+    font-weight: 600;
+
+    color: var(--ink);
+
+    overflow-wrap: anywhere;
+
+}
+
+
+#admin-clientes .admin-cliente-subtitulo {
+
+    font-size: 12px;
+
+    line-height: 1.5;
+
+    color: var(--text-soft);
+
+    overflow-wrap: anywhere;
+
+}
+
+
+/* ==========================================
+   7. ESTADOS DE CUENTA
+   PUNTOS DE COLOR SIN FONDO
+========================================== */
+
+#admin-clientes .admin-cuenta-estado {
+
+    grid-area: estado;
+
+    display: inline-flex;
+    align-items: center;
+
+    gap: 7px;
+
+    min-height: 0;
+
+    padding: 0;
+
+    border: 0;
+
+    background: transparent;
+
+    font-size: 12px;
+    font-weight: 500;
+
+    white-space: nowrap;
+
+}
+
+
+/* Punto indicador */
+
+#admin-clientes .admin-cuenta-estado::before {
+
+    content: "";
+
+    width: 7px;
+    height: 7px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: currentColor;
+
+}
+
+
+/* Cuenta activa */
+
+#admin-clientes .admin-cuenta-estado.activa {
+
+    background: transparent;
+
+    color: var(--green);
+
+}
+
+
+/* Cuenta inactiva */
+
+#admin-clientes .admin-cuenta-estado.inactiva {
+
+    background: transparent;
+
+    color: var(--danger);
+
+}
+
+
+/* Cliente sin cuenta asociada */
+
+#admin-clientes .admin-cuenta-estado.sin-cuenta {
+
+    background: transparent;
+
+    color: var(--muted);
+
+}
+
+
+/* ==========================================
+   8. FLECHA DE DESPLIEGUE
+========================================== */
+
+#admin-clientes .admin-cliente-flecha {
+
+    grid-area: flecha;
+
+    display: grid;
+    place-items: center;
+
+    width: 20px;
+    height: 20px;
+
+    color: var(--brown);
+
+}
+
+
+/* Dibujar flecha con CSS */
+
+#admin-clientes .admin-cliente-flecha::before {
+
+    content: "";
+
+    display: block;
+
+    width: 8px;
+    height: 8px;
+
+    border-right: 1.8px solid currentColor;
+    border-bottom: 1.8px solid currentColor;
+
+    transform:
+
+        translateY(-2px) rotate(45deg);
+
+    transition: transform 0.2s ease;
+
+}
+
+
+/* Girar flecha al abrir la ficha */
+
+#admin-clientes .admin-cliente-ficha[open]>.admin-cliente-encabezado .admin-cliente-flecha::before {
+
+    transform:
+
+        translateY(2px) rotate(225deg);
+
+}
+
+
+/* ==========================================
+   9. CONTENIDO DESPLEGABLE
+========================================== */
+
+#admin-clientes .admin-cliente-contenido {
+
+    padding: 20px;
+
+    border-top: 1px solid var(--border);
+
+}
+
+
+#admin-clientes .admin-cliente-ficha:not([open])>.admin-cliente-contenido {
+
+    display: none;
+
+}
+
+
+#admin-clientes .admin-cliente-ficha[open]>.admin-cliente-contenido {
+
+    animation:
+
+        admin-ficha-aparecer 0.18s ease-out;
+
+}
+
+
+@keyframes admin-ficha-aparecer {
+
+    from {
+
+        opacity: 0;
+
+        transform: translateY(-4px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform: translateY(0);
+
+    }
+
+}
+
+
+/* ==========================================
+   10. CABECERA DE INFORMACIÓN COMPLETA
+========================================== */
+
+#admin-clientes .admin-cliente-contenido-cabecera {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 14px;
+
+    margin-bottom: 16px;
+
+}
+
+
+#admin-clientes .admin-cliente-contenido-titulo {
+
+    margin: 0;
+
+    color: var(--ink);
+
+    font-size: 15px;
+    font-weight: 600;
+
+}
+
+
+/* ==========================================
+   11. DATOS COMPLETOS DEL CLIENTE
+========================================== */
+
+#admin-clientes .admin-cliente-detalles {
+
+    display: grid;
+
+    grid-template-columns:
+
+        repeat(2, minmax(0, 1fr));
+
+    gap: 18px 24px;
+
+    margin: 0;
+
+    padding: 20px;
+
+    border-radius: var(--r-sm);
+
+    background: var(--sand);
+
+}
+
+
+#admin-clientes .admin-cliente-dato {
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    gap: 6px;
+
+    min-width: 0;
+
+    padding: 0;
+
+    border: 0;
+
+}
+
+
+#admin-clientes .admin-cliente-dato span {
+
+    color: var(--text-soft);
+
+    font-size: 12px;
+    font-weight: 400;
+
+}
+
+
+#admin-clientes .admin-cliente-dato strong {
+
+    max-width: 100%;
+
+    font-size: 14px;
+    font-weight: 500;
+
+    text-align: left;
+
+    color: var(--ink);
+
+    overflow-wrap: anywhere;
+
+}
+
+/* ==========================================
+   12. MENÚ DE ACCIONES DEL CLIENTE
+========================================== */
+
+#admin-clientes .admin-cliente-menu {
+
+    position: relative;
+
+    flex-shrink: 0;
+
+}
+
+
+/* Botón de tres puntos */
+
+#admin-clientes .admin-cliente-menu-boton {
+
+    display: grid;
+    place-items: center;
+
+    width: 36px;
+    height: 36px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--r-xs);
+
+    background: var(--surface);
+
+    color: var(--brown);
+
+    font-size: 24px;
+    font-weight: 600;
+
+    line-height: 1;
+
+    cursor: pointer;
+
+    list-style: none;
+
+    user-select: none;
+
+    transition:
+
+        background-color 0.18s,
+
+        border-color 0.18s;
+
+}
+
+
+#admin-clientes .admin-cliente-menu-boton:hover {
+
+    background: var(--tint);
+
+    border-color: #CFC7B9;
+
+}
+
+
+#admin-clientes .admin-cliente-menu[open]>.admin-cliente-menu-boton {
+
+    background: var(--tint);
+
+    border-color: #CFC7B9;
+
+}
+
+
+/* ==========================================
+   13. CONTENEDOR DEL MENÚ DESPLEGABLE
+========================================== */
+
+#admin-clientes .admin-cliente-menu-opciones {
+
+    position: absolute;
+
+    top: calc(100% + 8px);
+    right: 0;
+
+    z-index: 20;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+
+    width: min(244px, calc(100vw - 80px));
+
+    padding: 6px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+
+    background: var(--surface);
+
+    box-shadow:
+
+        0 12px 30px rgba(52, 46, 39, 0.14);
+
+}
+
+
+/* Ocultar las opciones si el menú está cerrado */
+
+#admin-clientes .admin-cliente-menu:not([open])>.admin-cliente-menu-opciones {
+
+    display: none;
+
+}
+
+
+/* ==========================================
+   14. OPCIONES DEL MENÚ
+========================================== */
+
+#admin-clientes .admin-cliente-menu-opciones button {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 10px;
+
+    width: 100%;
+    min-height: 40px;
+
+    padding: 10px 12px;
+
+    border: 0;
+    border-radius: var(--r-xs);
+
+    background: transparent;
+
+    color: var(--ink);
+
+    font-size: 13px;
+    font-weight: 500;
+
+    text-align: left;
+
+    transition:
+
+        background-color 0.18s,
+
+        color 0.18s;
+
+}
+
+
+#admin-clientes .admin-cliente-menu-opciones button:hover:not(:disabled) {
+
+    background: var(--tint);
+
+}
+
+
+/* Separar el cambio de estado */
+
+#admin-clientes .admin-cliente-menu-opciones button:last-child {
+
+    margin-top: 4px;
+
+    border-top: 1px solid var(--border);
+
+}
+
+
+/* Desactivar cuenta */
+
+#admin-clientes .admin-cliente-menu-opciones button[data-accion="desactivar"] {
+
+    color: var(--danger);
+
+}
+
+
+#admin-clientes .admin-cliente-menu-opciones button[data-accion="desactivar"]:hover:not(:disabled) {
+
+    background: var(--danger-bg, #F8E9E4);
+
+}
+
+
+/* Activar cuenta */
+
+#admin-clientes .admin-cliente-menu-opciones button[data-accion="activar"] {
+
+    color: #4F5A45;
+
+}
+
+
+#admin-clientes .admin-cliente-menu-opciones button[data-accion="activar"]:hover:not(:disabled) {
+
+    background: var(--green-bg);
+
+}
+
+
+/* ==========================================
+   15. ICONOS DEL MENÚ
+========================================== */
+
+#admin-clientes .admin-cliente-menu-opciones button::before {
+
+    content: "";
+
+    display: block;
+
+    width: 17px;
+    height: 17px;
+
+    flex-shrink: 0;
+
+    background: currentColor;
+
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+
+}
+
+
+/* Icono editar datos */
+
+#admin-clientes .admin-cliente-menu-opciones button[data-accion="editar"]::before {
+
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m16 3 5 5M4 20l4-1 13-13-4-4L4 15l-1 6z'/%3E%3C/svg%3E");
+
+}
+
+
+/* Icono restablecer contraseña */
+
+#admin-clientes .admin-cliente-menu-opciones button[data-accion="restablecer"]::before {
+
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='5'/%3E%3Cpath d='m12 12 9 9m-5-5 3-3m-1 5 3-3'/%3E%3C/svg%3E");
+
+}
+
+
+/* Icono activar o desactivar */
+
+#admin-clientes .admin-cliente-menu-opciones button[data-accion="activar"]::before,
+
+#admin-clientes .admin-cliente-menu-opciones button[data-accion="desactivar"]::before {
+
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2v10M5 6a9 9 0 1 0 14 0'/%3E%3C/svg%3E");
+
+}
+
+/* ==========================================
+   16. CONTENEDOR DE PAGINACIÓN
+========================================== */
+
+#admin-clientes .admin-paginacion {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 16px;
+
+    margin-top: 24px;
+    padding-top: 20px;
+
+    border-top: 1px solid var(--border);
+
+}
+
+
+#admin-clientes .admin-pagina-info {
+
+    margin: 0;
+
+    color: var(--text-soft);
+
+    font-size: 13px;
+
+}
+
+
+/* ==========================================
+   17. CONTROLES DE PAGINACIÓN
+========================================== */
+
+#admin-clientes .admin-paginacion-controles {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 6px;
+
+}
+
+
+#admin-clientes .admin-paginas {
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 6px;
+
+}
+
+
+/* ==========================================
+   18. BOTONES NUMERADOS
+========================================== */
+
+#admin-clientes .admin-pagina-boton {
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    min-width: 36px;
+    height: 36px;
+
+    padding: 0 10px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--r-xs);
+
+    background: var(--surface);
+
+    color: var(--brown);
+
+    font-size: 13px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    transition:
+
+        background-color 0.18s,
+
+        color 0.18s,
+
+        border-color 0.18s;
+
+}
+
+
+/* Hover */
+
+#admin-clientes .admin-pagina-boton:hover:not(:disabled) {
+
+    background: var(--tint);
+
+    border-color: #CFC7B9;
+
+}
+
+
+/* Página seleccionada */
+
+#admin-clientes .admin-pagina-boton.activa,
+
+#admin-clientes .admin-pagina-boton[aria-current="page"] {
+
+    background: var(--brown);
+
+    border-color: var(--brown);
+
+    color: white;
+
+    font-weight: 600;
+
+}
+
+
+/* Hover de página seleccionada */
+
+#admin-clientes .admin-pagina-boton.activa:hover {
+
+    background: var(--brown-600);
+
+    border-color: var(--brown-600);
+
+    color: white;
+
+}
+
+
+/* Botones deshabilitados */
+
+#admin-clientes .admin-pagina-boton:disabled {
+
+    opacity: 0.4;
+
+    cursor: not-allowed;
+
+}
+
+
+/* Puntos suspensivos */
+
+#admin-clientes .admin-pagina-puntos {
+
+    display: grid;
+
+    place-items: center;
+
+    min-width: 20px;
+
+    color: var(--muted);
+
+    font-size: 14px;
+
+}
+
+
+/* ==========================================
+   19. MENSAJES Y LISTADO VACÍO
+========================================== */
+
+#admin-clientes #admin-gestion-mensaje:empty {
+
+    display: none;
+
+}
+
+
+#admin-clientes #admin-gestion-mensaje {
+
+    margin: 4px 0 10px;
+
+    font-size: 12px;
+
+}
+
+
+#admin-clientes .admin-lista-vacia {
+
+    margin: 0;
+
+    padding: 40px 20px;
+
+    border: 1px dashed var(--border);
+    border-radius: var(--r-md);
+
+    background: var(--sand);
+
+    text-align: center;
+
+    color: var(--text-soft);
+
+    font-size: 14px;
+
+}
+
+
+/* ==========================================
+   20. RESPETAR ATRIBUTO HIDDEN
+========================================== */
+
+#admin-clientes [hidden] {
+
+    display: none !important;
+
+}
+
+/* ==========================================
+   21. ACCESIBILIDAD
+========================================== */
+
+#admin-clientes .admin-cliente-encabezado:focus-visible,
+
+#admin-clientes .admin-cliente-menu-boton:focus-visible,
+
+#admin-clientes .admin-cliente-menu-opciones button:focus-visible,
+
+#admin-clientes .admin-pagina-boton:focus-visible {
+
+    outline: 2px solid var(--brown);
+
+    outline-offset: 3px;
+
+}
+
+
+/* ==========================================
+   22. RESPONSIVE - TABLETS
+========================================== */
+
+@media (max-width: 850px) {
+
+    #admin-clientes .admin-cliente-encabezado {
+
+        gap: 12px;
+
+        padding: 14px 16px;
+
+    }
+
+
+    #admin-clientes .admin-cliente-contenido {
+
+        padding: 16px;
+
+    }
+
+
+    #admin-clientes .admin-cliente-detalles {
+
+        gap: 16px;
+
+        padding: 16px;
+
+    }
+
+
+    #admin-clientes .admin-paginacion {
+
+        justify-content: center;
+
+    }
+
+
+    #admin-clientes .admin-pagina-info {
+
+        width: 100%;
+
+        text-align: center;
+
+    }
+
+}
+
+
+/* ==========================================
+   23. RESPONSIVE - CELULARES
+========================================== */
+
+@media (max-width: 550px) {
+
+    #admin-clientes .admin-listado-controles {
+
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 12px;
+
+    }
+
+
+    #admin-clientes .admin-listado-limite {
+
+        width: 100%;
+
+        justify-content: space-between;
+
+    }
+
+
+    #admin-clientes .admin-cliente-encabezado {
+
+        grid-template-columns:
+
+            38px minmax(0, 1fr) 20px;
+
+        grid-template-areas:
+
+            "avatar informacion flecha"
+            "avatar estado flecha";
+
+        gap: 5px 10px;
+
+        padding: 14px 12px;
+
+    }
+
+
+    #admin-clientes .admin-cliente-avatar {
+
+        width: 38px;
+        height: 38px;
+
+    }
+
+
+    #admin-clientes .admin-cliente-avatar .icon {
+
+        width: 19px;
+        height: 19px;
+
+    }
+
+
+    #admin-clientes .admin-cliente-nombre {
+
+        font-size: 14px;
+
+    }
+
+
+    #admin-clientes .admin-cliente-subtitulo {
+
+        font-size: 11px;
+
+    }
+
+
+    #admin-clientes .admin-cuenta-estado {
+
+        font-size: 11px;
+
+    }
+
+
+    #admin-clientes .admin-cliente-contenido {
+
+        padding: 14px 12px;
+
+    }
+
+
+    #admin-clientes .admin-cliente-contenido-titulo {
+
+        font-size: 14px;
+
+    }
+
+
+    #admin-clientes .admin-cliente-detalles {
+
+        grid-template-columns:
+
+            minmax(0, 1fr);
+
+        gap: 16px;
+
+        padding: 14px;
+
+    }
+
+
+    #admin-clientes .admin-pagina-boton {
+
+        min-width: 34px;
+        height: 36px;
+
+        padding: 0 8px;
+
+    }
+
+
+    #admin-clientes .admin-paginacion-controles,
+
+    #admin-clientes .admin-paginas {
+
+        gap: 4px;
+
+    }
+
+}
+
+
+/* ==========================================
+   24. REDUCIR ANIMACIONES
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #admin-clientes *,
+
+    #admin-clientes *::before,
+
+    #admin-clientes *::after {
+
+        animation: none !important;
+
+        transition: none !important;
+
     }
 
 }

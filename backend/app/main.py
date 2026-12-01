@@ -842,42 +842,52 @@ def registrar_cliente_admin(
     }
 
 
-# ==========================================
-# LISTAR CLIENTES Y APARTAMENTOS
-# ==========================================
-
 @app.get("/admin/clientes")
 def consultar_clientes_admin(
+
     buscar: str = "",
+
     estado: Literal[
         "todos",
         "activos",
         "inactivos"
     ] = "todos",
+
     limite: int = 100,
-    administrador: dict = Depends(requerir_admin)
+
+    pagina: int = 1,
+
+    administrador: dict = Depends(
+        requerir_admin
+    )
+
 ):
 
     try:
 
-        clientes = listar_clientes_admin(
+        resultado = listar_clientes_admin(
+
             buscar=buscar,
+
             estado=estado,
-            limite=limite
+
+            limite=limite,
+
+            pagina=pagina
+
         )
 
     except ValueError as error:
 
         raise HTTPException(
+
             status_code=400,
+
             detail=str(error)
+
         ) from error
 
-    return {
-        "total_mostrado": len(clientes),
-        "limite": min(max(limite, 1), 100),
-        "clientes": clientes
-    }
+    return resultado
 
 
 # ==========================================

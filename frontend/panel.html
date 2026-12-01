@@ -19,44 +19,44 @@
 
   <link
     rel="stylesheet"
-    href="/static/css/estilos.css?v=5"
+    href="/static/css/estilos.css?v=58"
   >
 
   <script
     src="/static/js/panel.js?v=5"
     defer
   ></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
 </head>
 
 <body class="pagina-app">
 
   <!-- BARRA SUPERIOR -->
 
-  <header class="barra">
+  <header class="barra app-header">
+    <div class="app-header__inner">
 
-    <a class="logo" href="/panel">
-      <span class="logo-simbolo">⌂</span>
-      nido
-    </a>
+    <a class="logo" href="/panel" aria-label="Nido"><span class="logo__mark"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-home"/></svg></span><span class="logo__word">nido</span></a>
 
     <nav
-      class="navegacion"
+      class="navegacion seg seg-nav"
       aria-label="Secciones de Nido"
     >
-      <a
-        class="activo"
+      <a class="activo seg__item"
         href="/panel"
         aria-current="page"
       >
-        ✦ Asistente
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sparkles"/></svg>Asistente
       </a>
 
-      <a href="/ambiente">
-        ☷ Mi ambiente
+      <a class="seg__item" href="/ambiente">
+        <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sliders"/></svg>Mi ambiente
       </a>
     </nav>
 
-    <div class="barra-derecha">
+    <div class="barra-derecha header-actions">
 
       <span id="usuario-actual">
         Mi hogar
@@ -66,12 +66,11 @@
         id="btn-salir"
         class="btn-borde"
         type="button"
-      >
-        Salir
-      </button>
+      ><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-logout"/></svg><span>Salir</span></button>
 
     </div>
 
+      </div>
   </header>
 
 
@@ -119,9 +118,7 @@
 
           <div class="chat-identidad">
 
-            <span class="chat-icono">
-              ✦
-            </span>
+            <span class="chat-icono"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sparkles"/></svg></span>
 
             <div>
 
@@ -137,11 +134,11 @@
           </div>
 
           <button
-            id="btn-nueva"
+            id="btn-nueva" aria-label="Nueva conversación"
             class="btn-texto"
             type="button"
           >
-            ＋ Nueva conversación
+            <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-square-pen"/></svg><span>Nueva conversación</span>
           </button>
 
         </div>
@@ -170,9 +167,7 @@
             class="chat-bienvenida"
           >
 
-            <span class="chat-icono grande">
-              ✦
-            </span>
+            <span class="chat-icono grande"><svg class="icon icon--lg" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sparkles"/></svg></span>
 
             <h3>
               ¿Qué hacemos en tu hogar?
@@ -252,9 +247,7 @@
               type="submit"
               aria-label="Enviar mensaje"
               disabled
-            >
-              ↑
-            </button>
+            ><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-arrow-up"/></svg></button>
 
           </form>
 
@@ -279,7 +272,7 @@
         <section class="foto-hogar">
 
           <span class="foto-chip">
-            ⌂ Salón
+            <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sofa"/></svg> Salón
           </span>
 
           <div class="foto-texto">
@@ -320,11 +313,12 @@
             class="btn-borde link-control"
             href="/ambiente"
           >
-            Ver y ajustar mi ambiente
+            <svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sliders"/></svg> Ver y ajustar mi ambiente
           </a>
 
         </section>
 
+      <p class="privacy-note"><svg class="icon icon--sm" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-shield"/></svg>Tu hogar es privado. Tus datos también.</p>
       </aside>
 
     </div>

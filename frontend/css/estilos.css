@@ -1,3 +1,5 @@
+@import url("/static/css/sistema-visual.css?v=58");
+
 /* ==========================================
         NIDO 2.0 - ESTILOS GENERALES
 ========================================== */
@@ -898,4 +900,80 @@ a {
         max-width: 90%;
     }
 
+}
+/* Fase 5.8: adaptación visual del asistente (hooks originales intactos). */
+.pagina-contenido { max-width:var(--container); margin:0 auto; padding:24px var(--pad-x) 56px; }
+.pagina-presentacion { align-items:flex-end; gap:24px; margin-bottom:28px; }
+.pagina-presentacion h1 { margin:8px 0 0; font-size:34px; font-weight:600; letter-spacing:-.025em; line-height:1.15; }
+.pagina-presentacion p:last-child { margin:8px 0 0; font-size:15px; color:var(--text-soft); }
+.etiqueta-hogar { padding:6px 12px; border:0; border-radius:var(--r-pill); background:var(--tint); color:var(--text-soft); font-size:12.5px; }
+.asistente-layout { grid-template-columns:minmax(0,1fr) 496px; gap:var(--gap); }
+.chat-tarjeta { min-width:0; height:clamp(640px,calc(100vh - 290px),780px); min-height:0; border-radius:var(--r-lg); }
+.chat-cabecera { gap:16px; padding:18px 26px; }
+.chat-identidad { gap:14px; }
+.chat-icono { width:42px; height:42px; border-radius:var(--r-sm); flex:none; }
+.chat-icono.grande { width:52px; height:52px; border-radius:16px; }
+.chat-identidad h2 { margin:0; font-size:16px; font-weight:600; line-height:1.25; }
+.chat-identidad p { display:flex; align-items:center; gap:7px; font-size:12.5px; }
+.punto-verde { width:6px; height:6px; flex:none; }
+.chat-scroll { padding:22px 26px; scroll-behavior:smooth; }
+.chat-mensajes { gap:20px; }
+.fila-usuario .burbuja { max-width:min(560px,85%); padding:16px 20px; border-radius:18px 18px 6px 18px; background:var(--tint); line-height:1.55; font-size:15px; }
+.fila-nido { display:grid; gap:14px; }
+.fila-nido::before { content:'Nido IA'; color:var(--brown); font-size:12px; font-weight:600; }
+.fila-nido .burbuja { background:none; padding:0; border-radius:0; max-width:70ch; font-size:15px; line-height:1.6; }
+.chat-bienvenida h3 { font-size:19px; font-weight:600; }
+.chat-bienvenida p { font-size:14px; color:var(--text-soft); }
+.chat-ejemplos { gap:10px; }
+.chat-ejemplos button { min-height:40px; padding:8px 16px; border-radius:var(--r-sm); font-size:13.5px; font-weight:500; background:var(--surface); transition:background-color .18s,border-color .18s; }
+.chat-ejemplos button:hover:not(:disabled) { background:var(--tint); border-color:#CFC7B9; }
+.chat-pie { padding:14px 26px 16px; border-top:0; }
+.mensaje-estado:empty { display:none; }
+.chat-form { align-items:center; gap:8px; padding:6px 6px 6px 18px; background:var(--sand); border-color:var(--border); border-radius:var(--r-md); transition:border-color .18s,box-shadow .18s; }
+.chat-form:focus-within { border-color:var(--brown); box-shadow:var(--ring); }
+.chat-form textarea { padding:10px 0; min-height:44px; font-size:15px; outline:0; }
+.chat-form textarea::placeholder { color:var(--placeholder); opacity:1; }
+.btn-enviar { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:var(--r-sm); background:none; color:var(--brown); transition:background-color .18s,transform .1s; }
+.btn-enviar:hover:not(:disabled) { background:var(--tint); }
+.btn-enviar:active:not(:disabled) { transform:translateY(1px); }
+.chat-pie small { text-align:left; font-size:12px; }
+.columna-hogar { display:grid; gap:var(--gap); min-width:0; }
+.foto-hogar { min-height:347px; padding:20px; border-radius:22px; background:linear-gradient(180deg,rgba(52,46,39,.1) 0%,rgba(52,46,39,0) 30%,rgba(52,46,39,.72) 100%),url('/static/assets/hero-salon.jpg') 50% 62%/cover; }
+.foto-chip { display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 14px; background:rgba(255,253,250,.94); font-size:12px; font-weight:600; color:var(--ink); }
+.foto-chip .icon { color:var(--brown); }
+.foto-texto small { font-size:11px; letter-spacing:.06em; color:rgba(255,255,255,.85); }
+.foto-texto h2 { font-size:30px; font-weight:500; letter-spacing:-.02em; line-height:1.15; margin:6px 0; }
+.foto-texto p { font-size:13.5px; color:rgba(255,255,255,.9); }
+.resumen-hogar { padding:22px; border-radius:var(--r-lg); }
+.resumen-titulo { align-items:baseline; }
+.resumen-titulo h2 { font-size:19px; font-weight:600; letter-spacing:-.01em; }
+.resumen-titulo span { font-size:12.5px; }
+.resumen-lista { margin:10px 0; }
+.resumen-fila { padding:14px 0; font-size:14px; align-items:center; }
+.resumen-fila strong { font-weight:500; overflow-wrap:anywhere; }
+.resumen-fila span { font-size:12.5px; }
+.resumen-fila:last-child { border-bottom:0; }
+body .link-control { width:100%; min-height:40px; padding:0 16px; font-size:13.5px; }
+@media(max-width:1180px) {
+  .asistente-layout { grid-template-columns:minmax(0,1fr); }
+  .chat-tarjeta { height:clamp(600px,78vh,740px); }
+  .columna-hogar { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .columna-hogar .privacy-note { grid-column:1/-1; }
+}
+@media(max-width:860px) {
+  .pagina-presentacion h1 { font-size:30px; }
+  .columna-hogar { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:640px) {
+  .pagina-contenido { padding-top:18px; }
+  .pagina-presentacion { flex-direction:column; align-items:flex-start; gap:16px; }
+  .pagina-presentacion h1 { font-size:27px; }
+  .asistente-layout { gap:var(--gap); }
+  .chat-tarjeta { height:78vh; min-height:560px; }
+  .chat-cabecera,.chat-scroll,.chat-pie { padding-left:16px; padding-right:16px; }
+  .chat-cabecera .btn-texto span { display:none; }
+  .chat-cabecera .btn-texto { padding:0 10px; }
+  .fila-usuario .burbuja { max-width:100%; }
+  .foto-hogar { min-height:300px; }
+  .foto-texto h2 { font-size:26px; }
 }
