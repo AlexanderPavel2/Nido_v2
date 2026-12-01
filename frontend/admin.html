@@ -14,11 +14,11 @@
 
     <link
         rel="stylesheet"
-        href="/static/css/admin.css?v=1"
+        href="/static/css/admin.css?v=4"
     >
 
     <script
-        src="/static/js/admin.js?v=1"
+        src="/static/js/admin.js?v=5"
         defer
     ></script>
 </head>
@@ -50,6 +50,53 @@
 
     </header>
 
+
+    <!-- ====================================== -->
+    <!-- FASE 5.7.4.2 - NAVEGACIÓN ADMINISTRATIVA -->
+    <!-- ====================================== -->
+
+    <nav
+        class="admin-navegacion"
+        aria-label="Navegación del panel"
+    >
+
+        <div class="admin-navegacion-contenido">
+
+            <span class="admin-navegacion-etiqueta">
+                Panel del negocio
+            </span>
+
+            <div class="admin-navegacion-enlaces">
+
+                <a
+                    href="#admin-resumen"
+                    data-admin-seccion="resumen"
+                    aria-current="location"
+                >
+                    Resumen
+                </a>
+
+                <a
+                    href="#admin-registro"
+                    data-admin-seccion="registro"
+                >
+                    Registrar cliente
+                </a>
+
+                <a
+                    href="#admin-clientes"
+                    data-admin-seccion="clientes"
+                >
+                    Clientes y cuentas
+                </a>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
     <main class="admin-contenido">
 
         <section class="admin-cabecera">
@@ -67,7 +114,50 @@
 
         </section>
 
-        <div class="admin-columnas">
+        <!-- ====================================== -->
+        <!-- RESUMEN DEL NEGOCIO -->
+        <!-- ====================================== -->
+
+        <section
+            id="admin-resumen"
+            class="admin-dashboard"
+            aria-label="Resumen del negocio"
+        >
+
+            <article class="admin-estadistica">
+                <span>Clientes registrados</span>
+                <strong id="estadistica-clientes">—</strong>
+                <small>Total de clientes</small>
+            </article>
+
+            <article class="admin-estadistica">
+                <span>Apartamentos</span>
+                <strong id="estadistica-apartamentos">—</strong>
+                <small>Vinculados a clientes</small>
+            </article>
+
+            <article class="admin-estadistica">
+                <span>Cuentas activas</span>
+                <strong id="estadistica-activas">—</strong>
+                <small>Accesos habilitados</small>
+            </article>
+
+            <article class="admin-estadistica">
+                <span>Cuentas inactivas</span>
+                <strong id="estadistica-inactivas">—</strong>
+                <small>Accesos deshabilitados</small>
+            </article>
+
+        </section>
+
+        <p
+            id="admin-dashboard-mensaje"
+            class="admin-mensaje"
+            role="status"
+            aria-live="polite"
+        ></p>
+
+        <div id="admin-registro" class="admin-columnas">
 
             <section class="admin-panel">
 
@@ -277,6 +367,308 @@
 
         </div>
 
+        <!-- ====================================== -->
+        <!-- GESTIÓN DE CLIENTES EXISTENTES -->
+        <!-- ====================================== -->
+
+        <section
+            id="admin-clientes"
+            class="admin-panel admin-gestion"
+            aria-labelledby="titulo-gestion"
+        >
+
+            <div class="admin-gestion-cabecera">
+
+                <div>
+                    <p class="admin-etiqueta">
+                        CARTERA DE CLIENTES
+                    </p>
+
+                    <h2 id="titulo-gestion">
+                        Clientes y apartamentos
+                    </h2>
+
+                    <p class="admin-descripcion">
+                        Consulta las cuentas, cambia su estado
+                        o restablece sus contraseñas.
+                    </p>
+                </div>
+
+                <span
+                    id="admin-total-clientes"
+                    class="admin-contador"
+                >
+                    0 resultados
+                </span>
+
+            </div>
+
+            <form
+                id="admin-form-buscar"
+                class="admin-form-buscar"
+            >
+
+                <div class="admin-campo-buscar">
+
+                    <label for="admin-busqueda">
+                        Buscar cliente
+                    </label>
+
+                    <input
+                        id="admin-busqueda"
+                        type="search"
+                        maxlength="100"
+                        placeholder="Nombre, usuario o apartamento"
+                    >
+
+                </div>
+
+                <div class="admin-campo-filtro">
+
+                    <label for="admin-filtro-estado">
+                        Estado de la cuenta
+                    </label>
+
+                    <select id="admin-filtro-estado">
+
+                        <option value="todos">
+                            Todas
+                        </option>
+
+                        <option value="activos">
+                            Activas
+                        </option>
+
+                        <option value="inactivos">
+                            Inactivas
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <button
+                    class="admin-boton admin-boton-buscar"
+                    type="submit"
+                >
+                    Buscar
+                </button>
+
+            </form>
+
+            <p
+                id="admin-gestion-mensaje"
+                class="admin-mensaje"
+                role="status"
+                aria-live="polite"
+            ></p>
+
+            <div
+                id="admin-clientes-listado"
+                class="admin-clientes-listado"
+            >
+                Cargando clientes...
+            </div>
+
+        </section>
+
+
+        <!-- ====================================== -->
+        <!-- RESTABLECER CONTRASEÑA -->
+        <!-- ====================================== -->
+
+        <dialog
+            id="admin-dialogo-clave"
+            class="admin-dialogo"
+            aria-labelledby="admin-dialogo-titulo"
+        >
+
+            <form id="admin-form-clave">
+
+                <h2 id="admin-dialogo-titulo">
+                    Restablecer contraseña
+                </h2>
+
+                <p class="admin-descripcion">
+                    Cuenta doméstica:
+                    <strong id="admin-cuenta-seleccionada"></strong>
+                </p>
+
+                <input
+                    id="admin-cuenta-id"
+                    type="hidden"
+                >
+
+                <label for="admin-clave-nueva">
+                    Nueva contraseña
+                </label>
+
+                <input
+                    id="admin-clave-nueva"
+                    type="password"
+                    minlength="12"
+                    maxlength="128"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <label for="admin-clave-confirmar">
+                    Confirmar contraseña
+                </label>
+
+                <input
+                    id="admin-clave-confirmar"
+                    type="password"
+                    minlength="12"
+                    maxlength="128"
+                    autocomplete="new-password"
+                    required
+                >
+
+                <p
+                    id="admin-dialogo-mensaje"
+                    class="admin-mensaje"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+                <div class="admin-dialogo-botones">
+
+                    <button
+                        id="admin-cancelar-clave"
+                        class="admin-boton-secundario"
+                        type="button"
+                    >
+                        Cancelar
+                    </button>
+
+                    <button
+                        id="admin-guardar-clave"
+                        class="admin-boton"
+                        type="submit"
+                    >
+                        Guardar contraseña
+                    </button>
+
+                </div>
+
+            </form>
+
+        </dialog>
+
+
+        <!-- ====================================== -->
+        <!-- EDITAR CLIENTE Y APARTAMENTO -->
+        <!-- ====================================== -->
+
+        <dialog
+            id="admin-dialogo-editar"
+            class="admin-dialogo"
+            aria-labelledby="admin-editar-titulo"
+        >
+
+            <form id="admin-form-editar">
+
+                <h2 id="admin-editar-titulo">
+                    Editar cliente
+                </h2>
+
+                <p class="admin-descripcion">
+                    Modifica los datos del cliente
+                    y el nombre de su apartamento.
+                </p>
+
+                <input
+                    type="hidden"
+                    id="admin-editar-id-cliente"
+                >
+
+                <input
+                    type="hidden"
+                    id="admin-editar-id-apartamento"
+                >
+
+                <p class="admin-descripcion">
+                    Apartamento:
+                    <strong id="admin-editar-codigo"></strong>
+                </p>
+
+                <label for="admin-editar-nombre">
+                    Nombre del cliente
+                </label>
+
+                <input
+                    id="admin-editar-nombre"
+                    type="text"
+                    minlength="2"
+                    maxlength="100"
+                    required
+                >
+
+                <label for="admin-editar-correo">
+                    Correo electrónico
+                </label>
+
+                <input
+                    id="admin-editar-correo"
+                    type="email"
+                    maxlength="120"
+                >
+
+                <label for="admin-editar-telefono">
+                    Teléfono
+                </label>
+
+                <input
+                    id="admin-editar-telefono"
+                    type="tel"
+                    maxlength="30"
+                >
+
+                <label for="admin-editar-apartamento">
+                    Nombre del apartamento
+                </label>
+
+                <input
+                    id="admin-editar-apartamento"
+                    type="text"
+                    minlength="2"
+                    maxlength="100"
+                    required
+                >
+
+                <p
+                    id="admin-editar-mensaje"
+                    class="admin-mensaje"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+                <div class="admin-dialogo-botones">
+
+                    <button
+                        id="admin-editar-cancelar"
+                        class="admin-boton-secundario"
+                        type="button"
+                    >
+                        Cancelar
+                    </button>
+
+                    <button
+                        id="admin-editar-guardar"
+                        class="admin-boton"
+                        type="submit"
+                    >
+                        Guardar cambios
+                    </button>
+
+                </div>
+
+            </form>
+
+        </dialog>
+
+                
     </main>
 
 </body>

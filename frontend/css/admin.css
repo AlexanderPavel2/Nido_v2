@@ -329,3 +329,532 @@ button:disabled {
     }
 
 }
+
+
+/* ==========================================
+   FASE 5.7.3 - GESTIÓN DE CLIENTES
+========================================== */
+
+.admin-gestion {
+    margin-top: 28px;
+}
+
+.admin-gestion-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.admin-gestion-cabecera h2 {
+    margin: 8px 0;
+    font-size: 23px;
+}
+
+.admin-contador {
+    flex-shrink: 0;
+    padding: 9px 13px;
+    border-radius: 999px;
+    background: #f0e9df;
+    color: var(--cafe);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+/* ==========================================
+   FILTROS DE BÚSQUEDA
+========================================== */
+
+.admin-panel form.admin-form-buscar {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(160px, 1fr) auto;
+    align-items: end;
+    gap: 13px;
+    margin: 24px 0 12px;
+}
+
+.admin-campo-buscar,
+.admin-campo-filtro {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+}
+
+.admin-campo-buscar label,
+.admin-campo-filtro label {
+    margin: 0;
+}
+
+.admin-form-buscar select {
+    width: 100%;
+    min-height: 45px;
+    padding: 10px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: white;
+    color: var(--texto);
+}
+
+.admin-panel .admin-boton-buscar {
+    width: auto;
+    min-height: 45px;
+    margin: 0;
+    padding-inline: 23px;
+}
+
+
+/* ==========================================
+   TARJETAS DE CLIENTES
+========================================== */
+
+.admin-clientes-listado {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 18px;
+}
+
+.admin-cliente-tarjeta {
+    min-width: 0;
+    padding: 21px;
+    border: 1px solid var(--borde);
+    border-radius: 14px;
+    background: #fcfaf6;
+}
+
+.admin-cliente-encabezado {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.admin-cliente-informacion {
+    min-width: 0;
+    flex: 1;
+}
+
+.admin-cliente-informacion h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.admin-cliente-informacion p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--gris);
+}
+
+.admin-cuenta-estado {
+    flex-shrink: 0;
+    padding: 8px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.admin-cuenta-estado.activa {
+    background: #e4f0e6;
+    color: var(--verde);
+}
+
+.admin-cuenta-estado.inactiva {
+    background: #f6e8e5;
+    color: var(--rojo);
+}
+
+.admin-cliente-detalles {
+    margin-top: 17px;
+}
+
+.admin-cliente-dato {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--borde);
+    font-size: 12px;
+}
+
+.admin-cliente-dato span {
+    color: var(--gris);
+}
+
+.admin-cliente-dato strong {
+    max-width: 60%;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.admin-cliente-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 18px;
+}
+
+.admin-cliente-acciones button {
+    flex: 1;
+    min-width: 150px;
+}
+
+.admin-boton-peligro {
+    color: var(--rojo);
+    border-color: #e8c4c0;
+}
+
+.admin-boton-peligro:hover {
+    background: #f9eae7;
+}
+
+.admin-lista-vacia {
+    grid-column: 1 / -1;
+    padding: 26px 12px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--gris);
+}
+
+
+/* ==========================================
+   DIÁLOGO DE CONTRASEÑA
+========================================== */
+
+.admin-dialogo {
+    width: min(440px, calc(100% - 28px));
+    max-height: 90dvh;
+    overflow-y: auto;
+    padding: 28px;
+    border: 1px solid var(--borde);
+    border-radius: 17px;
+    background: var(--papel);
+    color: var(--texto);
+    box-shadow: 0 18px 65px rgba(40, 30, 20, 0.18);
+}
+
+.admin-dialogo::backdrop {
+    background: rgba(30, 25, 20, 0.48);
+}
+
+.admin-dialogo h2 {
+    margin: 0 0 14px;
+    font-size: 23px;
+}
+
+.admin-dialogo form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.admin-dialogo label {
+    margin-top: 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.admin-dialogo input[type="password"] {
+    min-height: 45px;
+    width: 100%;
+    padding: 10px 13px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+}
+
+.admin-dialogo-botones {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.admin-dialogo-botones button {
+    flex: 1;
+}
+
+.admin-dialogo-botones .admin-boton {
+    width: auto;
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 900px) {
+
+    .admin-clientes-listado {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-panel form.admin-form-buscar {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .admin-campo-buscar {
+        grid-column: 1 / -1;
+    }
+
+}
+
+@media (max-width: 550px) {
+
+    .admin-gestion-cabecera {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-panel form.admin-form-buscar {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-campo-buscar {
+        grid-column: auto;
+    }
+
+    .admin-panel .admin-boton-buscar {
+        width: 100%;
+    }
+
+    .admin-cliente-tarjeta {
+        padding: 15px;
+    }
+
+    .admin-dialogo {
+        padding: 20px;
+    }
+
+    .admin-dialogo-botones {
+        flex-direction: column;
+    }
+
+}
+
+
+/* ==========================================
+   FASE 5.7.4 - DASHBOARD ADMINISTRATIVO
+========================================== */
+
+.admin-dashboard {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 26px;
+}
+
+.admin-estadistica {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 23px;
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    background: var(--papel);
+}
+
+.admin-estadistica span {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cafe);
+}
+
+.admin-estadistica strong {
+    font-size: 38px;
+    line-height: 1;
+    font-weight: 800;
+    color: var(--texto);
+}
+
+.admin-estadistica small {
+    font-size: 12px;
+    color: var(--gris);
+}
+
+#admin-dashboard-mensaje {
+    margin: 8px 0 0;
+}
+
+@media (max-width: 950px) {
+
+    .admin-dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .admin-dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-estadistica {
+        padding: 18px;
+    }
+
+}
+
+
+/* ==========================================
+   FASE 5.7.4.2 - NAVEGACIÓN DEL PANEL
+========================================== */
+
+.admin-navegacion {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    width: 100%;
+    background: var(--papel);
+    border-bottom: 1px solid var(--borde);
+    box-shadow: 0 4px 14px rgba(40, 30, 20, 0.04);
+}
+
+.admin-navegacion-contenido {
+    width: min(1180px, calc(100% - 36px));
+    min-height: 62px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.admin-navegacion-etiqueta {
+    flex-shrink: 0;
+    color: var(--cafe-oscuro);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.admin-navegacion-enlaces {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+
+.admin-navegacion-enlaces a {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 41px;
+    padding: 10px 15px;
+    border-radius: 10px;
+    color: var(--gris);
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+        background-color 0.2s,
+        color 0.2s;
+}
+
+.admin-navegacion-enlaces a:hover {
+    background: #f2ede6;
+    color: var(--cafe-oscuro);
+}
+
+.admin-navegacion-enlaces a[aria-current="location"] {
+    background: var(--cafe);
+    color: white;
+}
+
+.admin-navegacion-enlaces a:focus-visible {
+    outline: 2px solid var(--cafe-oscuro);
+    outline-offset: 3px;
+}
+
+/* Permite llegar a las secciones sin
+   que la barra tape sus encabezados. */
+
+#admin-resumen,
+#admin-registro,
+#admin-clientes {
+    scroll-margin-top: 90px;
+}
+
+/* Desplazamiento suave entre secciones. */
+
+html {
+    scroll-behavior: smooth;
+}
+
+
+/* ==========================================
+   TABLET
+========================================== */
+
+@media (max-width: 800px) {
+
+    .admin-navegacion-contenido {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .admin-navegacion-enlaces {
+        justify-content: space-between;
+        overflow-x: auto;
+        padding-bottom: 2px;
+    }
+
+    .admin-navegacion-enlaces a {
+        padding: 9px 12px;
+        font-size: 12px;
+    }
+
+    #admin-resumen,
+    #admin-registro,
+    #admin-clientes {
+        scroll-margin-top: 135px;
+    }
+
+}
+
+
+/* ==========================================
+   CELULARES
+========================================== */
+
+@media (max-width: 480px) {
+
+    .admin-navegacion-etiqueta {
+        font-size: 12px;
+    }
+
+    .admin-navegacion-enlaces {
+        gap: 4px;
+    }
+
+    .admin-navegacion-enlaces a {
+        flex: 1;
+        padding: 9px 6px;
+        font-size: 11px;
+        text-align: center;
+        white-space: normal;
+    }
+
+}
+
+
+/* Respetar preferencias de accesibilidad. */
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    .admin-navegacion-enlaces a {
+        transition: none;
+    }
+
+}

@@ -57,6 +57,19 @@ from backend.app.admin_provision import (
     crear_cliente_apartamento
 )
 
+from backend.app.admin_clientes import (
+    CuentaNoEncontrada,
+    listar_clientes_admin,
+    cambiar_estado_cuenta_admin,
+    restablecer_contrasena_cuenta_admin
+)
+
+from backend.app.admin_panel import (
+    ClienteNoEncontrado,
+    obtener_resumen_negocio,
+    actualizar_cliente_apartamento
+)
+
 from backend.app.domotica import ejecutar_accion
 
 from backend.app.ia import (
@@ -294,6 +307,53 @@ class RegistroClienteAdmin(BaseModel):
         max_length=128
     )
 
+
+# ==========================================
+# ESTADO DE CUENTA DOMÉSTICA
+# ==========================================
+
+class CambioEstadoCuentaAdmin(BaseModel):
+
+    activa: bool
+
+
+# ==========================================
+# NUEVA CONTRASEÑA DOMÉSTICA
+# ==========================================
+
+class NuevaContrasenaCuentaAdmin(BaseModel):
+
+    nueva_contrasena: SecretStr = Field(
+        min_length=12,
+        max_length=128
+    )
+
+
+# ==========================================
+# EDICIÓN DE CLIENTE Y APARTAMENTO
+# ==========================================
+
+class EditarClienteAdmin(BaseModel):
+
+    nombre_cliente: str = Field(
+        min_length=2,
+        max_length=100
+    )
+
+    nombre_apartamento: str = Field(
+        min_length=2,
+        max_length=100
+    )
+
+    correo: str | None = Field(
+        default=None,
+        max_length=120
+    )
+
+    telefono: str | None = Field(
+        default=None,
+        max_length=30
+    )
 
 # ==========================================
 # SEGURIDAD DE PETICIONES
@@ -779,6 +839,211 @@ def registrar_cliente_admin(
     return {
         "estado": "cliente_registrado",
         "cliente": cliente
+    }
+
+
+# ==========================================
+# LISTAR CLIENTES Y APARTAMENTOS
+# ==========================================
+
+@app.get("/admin/clientes")
+def consultar_clientes_admin(
+    buscar: str = "",
+    estado: Literal[
+        "todos",
+        "activos",
+        "inactivos"
+    ] = "todos",
+    limite: int = 100,
+    administrador: dict = Depends(requerir_admin)
+):
+
+    try:
+
+        clientes = listar_clientes_admin(
+            buscar=buscar,
+            estado=estado,
+            limite=limite
+        )
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        ) from error
+
+    return {
+        "total_mostrado": len(clientes),
+        "limite": min(max(limite, 1), 100),
+        "clientes": clientes
+    }
+
+
+# ==========================================
+# ACTIVAR O DESACTIVAR CUENTA
+# ==========================================
+
+@app.patch("/admin/cuentas/{id_cuenta}/estado")
+def modificar_estado_cuenta_admin(
+    id_cuenta: int,
+    datos: CambioEstadoCuentaAdmin,
+    request: Request,
+    administrador: dict = Depends(requerir_admin)
+):
+
+    verificar_peticion_de_control(request)
+
+    try:
+
+        resultado = cambiar_estado_cuenta_admin(
+            id_admin=administrador["id_admin"],
+            id_cuenta=id_cuenta,
+            activa=datos.activa
+        )
+
+    except CuentaNoEncontrada as error:
+
+        raise HTTPException(
+            status_code=404,
+            detail=str(error)
+        ) from error
+
+    except PermissionError as error:
+
+        raise HTTPException(
+            status_code=403,
+            detail=str(error)
+        ) from error
+
+    return {
+        "estado": "actualizado",
+        "cuenta": resultado
+    }
+
+
+# ==========================================
+# RESTABLECER CONTRASEÑA
+# ==========================================
+
+@app.post(
+    "/admin/cuentas/{id_cuenta}/restablecer-clave"
+)
+def cambiar_clave_cuenta_admin(
+    id_cuenta: int,
+    datos: NuevaContrasenaCuentaAdmin,
+    request: Request,
+    administrador: dict = Depends(requerir_admin)
+):
+
+    verificar_peticion_de_control(request)
+
+    try:
+
+        resultado = (
+            restablecer_contrasena_cuenta_admin(
+                id_admin=administrador["id_admin"],
+                id_cuenta=id_cuenta,
+                nueva_contrasena=(
+                    datos.nueva_contrasena
+                    .get_secret_value()
+                )
+            )
+        )
+
+    except CuentaNoEncontrada as error:
+
+        raise HTTPException(
+            status_code=404,
+            detail=str(error)
+        ) from error
+
+    except PermissionError as error:
+
+        raise HTTPException(
+            status_code=403,
+            detail=str(error)
+        ) from error
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        ) from error
+
+    return {
+        "estado": "contrasena_actualizada",
+        "cuenta": resultado
+    }
+
+
+# ==========================================
+# RESUMEN ADMINISTRATIVO
+# ==========================================
+
+@app.get("/admin/resumen")
+def resumen_admin(
+    administrador: dict = Depends(requerir_admin)
+):
+
+    return obtener_resumen_negocio()
+
+
+# ==========================================
+# EDITAR CLIENTE Y APARTAMENTO
+# ==========================================
+
+@app.patch(
+    "/admin/clientes/{id_cliente}"
+    "/apartamentos/{id_apartamento}"
+)
+def editar_cliente_admin(
+    id_cliente: int,
+    id_apartamento: int,
+    datos: EditarClienteAdmin,
+    request: Request,
+    administrador: dict = Depends(requerir_admin)
+):
+
+    verificar_peticion_de_control(request)
+
+    try:
+
+        resultado = actualizar_cliente_apartamento(
+            id_admin=administrador["id_admin"],
+            id_cliente=id_cliente,
+            id_apartamento=id_apartamento,
+            nombre_cliente=datos.nombre_cliente,
+            nombre_apartamento=datos.nombre_apartamento,
+            correo=datos.correo,
+            telefono=datos.telefono
+        )
+
+    except ClienteNoEncontrado as error:
+
+        raise HTTPException(
+            status_code=404,
+            detail=str(error)
+        ) from error
+
+    except PermissionError as error:
+
+        raise HTTPException(
+            status_code=403,
+            detail=str(error)
+        ) from error
+
+    except ValueError as error:
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        ) from error
+
+    return {
+        "estado": "cliente_actualizado",
+        "cliente": resultado
     }
 
 # ==========================================
