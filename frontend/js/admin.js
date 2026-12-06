@@ -96,7 +96,7 @@ async function comprobarSesion() {
         );
 
         $("admin-nombre").textContent = (
-            "Administrador: " + datos.usuario
+            datos.usuario
         );
 
     } catch (error) {
@@ -2130,6 +2130,9 @@ async function cargarResumenAdmin() {
         }
 
         $("admin-dashboard-mensaje").textContent = "";
+        mostrarEstadoCuentasAnalitico(datos);
+        void cargarRecientesAnalitico();
+        void cargarEnergiaResumen();
 
     } catch (error) {
 
@@ -2373,6 +2376,12 @@ function inicializarNavegacionAdmin() {
 
         },
 
+        energia: {
+            id: "admin-energia",
+            titulo: "Supervisión energética",
+            descripcion: "Consulta el consumo estimado de los hogares registrados."
+        },
+
         clientes: {
 
             id: "admin-clientes",
@@ -2436,6 +2445,10 @@ function inicializarNavegacionAdmin() {
 
         }
 
+
+        if (nombreVista === "energia") {
+            void cargarEnergiaAdmin();
+        }
 
         // Actualizar título.
 
@@ -2602,6 +2615,130 @@ function inicializarNavegacionAdmin() {
     actualizarDesdeURL();
 
 }
+
+// Propuesta 02 · Resumen analítico y supervisión de solo lectura.
+let anaPeriodo = "mes";
+let anaConsulta = 0;
+let anaMesConsulta = 0;
+let anaRecientesConsulta = 0;
+const anaNumero = (n, d = 2) => Number.isFinite(n) ? n.toLocaleString("es-PE", {minimumFractionDigits:d, maximumFractionDigits:d}) : "—";
+const anaUnidad = (n, u, d=2) => Number.isFinite(n) ? `${anaNumero(n,d)} ${u}` : "—";
+const anaTexto = (id, v) => { $(id).textContent = v; };
+function anaElemento(tag, clase, texto) {
+    const el = document.createElement(tag);
+    if (clase) el.className = clase;
+    if (texto !== undefined) el.textContent = texto;
+    return el;
+}
+function mostrarEstadoCuentasAnalitico(d) {
+    const a = d.cuentas_activas, i = d.cuentas_inactivas;
+    if (!Number.isFinite(a) || !Number.isFinite(i)) return;
+    const total = a+i, pct = total ? 100*a/total : 0;
+    anaTexto("ana-accounts", `${total} cuentas`);
+    anaTexto("ana-active", `${a} de ${total}`);
+    $("ana-account-progress").value = pct;
+    anaTexto("ana-active-pct", `${anaNumero(pct,1)} % habilitadas`);
+    anaTexto("ana-inactive", `${i} inactivas`);
+}
+async function cargarRecientesAnalitico() {
+    const id = ++anaRecientesConsulta;
+    const cont = $("ana-recent");
+    try {
+        const d = await solicitar("/admin/clientes?estado=todos&limite=5&pagina=1");
+        if(id !== anaRecientesConsulta) return;
+        cont.replaceChildren();
+        for(const c of d.clientes.slice(0,3)) {
+            const row = anaElemento("div","ana-recent-row");
+            const avatar = anaElemento("span","ana-avatar",(c.nombre_cliente || "?").charAt(0).toUpperCase());
+            const desc = anaElemento("div");
+            desc.append(anaElemento("strong",null,c.nombre_cliente),anaElemento("small",null,`${c.codigo_apartamento || "—"} · ${c.nombre_apartamento || "—"}`));
+            const state = anaElemento("span",`ana-state ${c.cuenta_activa === true ? "" : c.cuenta_activa === false ? "off" : "unknown"}`);
+            state.append(anaElemento("i"),document.createTextNode(c.cuenta_activa === true ? "Activa" : c.cuenta_activa === false ? "Inactiva" : "Sin cuenta"));
+            row.append(avatar,desc,state);cont.append(row);
+        }
+        if (!cont.children.length) cont.append(anaElemento("p","ana-muted","Todavía no hay clientes registrados."));
+    } catch(e) { if(id===anaRecientesConsulta) cont.textContent = `No se pudieron consultar los clientes: ${e.message}`; }
+}
+async function cargarEnergiaResumen() {
+    const id = ++anaMesConsulta;
+    anaTexto("ana-month-status","Consultando energía…");
+    try {
+        const d = await solicitar("/admin/energia?periodo=mes");
+        if(id!==anaMesConsulta) return;
+        anaTexto("ana-month-kwh",anaUnidad(d.consumo_kwh,"kWh"));
+        anaTexto("ana-month-w",anaUnidad(d.potencia_actual_w,"W",0));
+        anaTexto("ana-month-coverage",`${d.apartamentos_con_datos} de ${d.apartamentos_total}`);
+        anaTexto("ana-month-status",d.apartamentos_con_datos ? "" : "Sin registros energéticos en este mes.");
+    } catch(e) {
+        if(id!==anaMesConsulta) return;
+        for(const k of ["kwh","w","coverage"]) anaTexto(`ana-month-${k}`,"—");
+        anaTexto("ana-month-status",`Energía no disponible: ${e.message}`);
+    }
+}
+function renderEnergiaAdmin(d) {
+    const total = d.apartamentos_total;
+    anaTexto("ana-energy-total",anaUnidad(d.consumo_kwh,"kWh"));
+    anaTexto("ana-energy-power",anaUnidad(d.potencia_actual_w,"W",0));
+    anaTexto("ana-energy-coverage",`${d.apartamentos_con_datos} / ${total}`);
+    anaTexto("ana-energy-mean",anaUnidad(d.consumo_medio_kwh,"kWh"));
+    anaTexto("ana-chart-total",anaUnidad(d.consumo_kwh,"kWh"));
+    anaTexto("ana-chart-sub",d.periodo === "hoy" ? "Consumo por hora" : "Consumo por día");
+    const chart=$("ana-chart"); chart.replaceChildren();
+    const max = Math.max(0.000001,...d.historial.map(x=>x.consumo_kwh ?? 0));
+    for(const x of d.historial) {
+        const col=anaElemento("div","ana-chart-col");
+        const track=anaElemento("div","ana-chart-track");
+        if(Number.isFinite(x.consumo_kwh)) {
+            const bar=anaElemento("span"); bar.style.height=`${x.consumo_kwh/max*100}%`; bar.title=anaUnidad(x.consumo_kwh,"kWh",4);track.append(bar);
+        }
+        col.append(anaElemento("span",null,anaNumero(x.consumo_kwh,2)),track,anaElemento("span",null,x.etiqueta)); chart.append(col);
+    }
+    if(!d.historial.some(x=>Number.isFinite(x.consumo_kwh))) chart.replaceChildren(anaElemento("p","ana-muted","Sin registros en este periodo."));
+    const colors=["#76604A","#68745C","#C9B79E","#A49A8E","#B2B9A7"];
+    let offset=0; const slices=[]; const legend=$("ana-legend"); legend.replaceChildren();
+    for(const [i,x] of d.distribucion.entries()) {
+        const c=colors[i%colors.length], end=Math.min(100,offset+x.participacion_pct);
+        if(end>offset) slices.push(`${c} ${offset}% ${end}%`); offset=end;
+        const row=anaElemento("div"), dot=anaElemento("i");dot.style.color=c;
+        row.append(dot,anaElemento("span",null,x.grupo),anaElemento("strong",null,x.consumo_kwh===null?"—":`${anaNumero(x.participacion_pct,1)} %`));legend.append(row);
+    }
+    if(offset<100) slices.push(`#E8E0D3 ${offset}% 100%`);
+    $("ana-donut").style.background=`conic-gradient(${slices.join(",")})`;
+    anaTexto("ana-donut-total",anaNumero(d.consumo_kwh));
+    const rows=$("ana-energy-rows");rows.replaceChildren();
+    for(const h of d.apartamentos) {
+        const tr=anaElemento("tr");
+        for(const value of [h.codigo,anaNumero(h.consumo_kwh),anaNumero(h.potencia_actual_w,0),h.tarifa?"Configurada":"Sin tarifa"]) tr.append(anaElemento("td",null,value));
+        rows.append(tr);
+    }
+    if(!d.apartamentos.length){const tr=anaElemento("tr");const td=anaElemento("td",null,"No hay apartamentos registrados.");td.colSpan=4;tr.append(td);rows.append(tr);}
+    anaTexto("ana-tariffs",`${d.con_tarifa} / ${total}`);
+    anaTexto("ana-budgets",`${d.con_presupuesto} / ${total}`);
+    anaTexto("ana-no-tariff",`${total-d.con_tarifa} hogares`);
+    anaTexto("ana-energy-date",`Actualizado: ${new Date(d.fin_ms).toLocaleString("es-PE",{timeZone:"America/Lima"})}`);
+    anaTexto("ana-energy-status",d.apartamentos_con_potencia < total ? `Potencia disponible para ${d.apartamentos_con_potencia} de ${total} hogares.` : "Consumo estimado · Consulta de solo lectura");
+}
+async function cargarEnergiaAdmin() {
+    const id=++anaConsulta;
+    const period=anaPeriodo;
+    $("ana-energy-content").hidden=true;
+    anaTexto("ana-energy-status","Consultando registros energéticos…");
+    try {
+        const d=await solicitar(`/admin/energia?periodo=${period}`);
+        if(id!==anaConsulta) return;
+        renderEnergiaAdmin(d);$("ana-energy-content").hidden=false;
+    } catch(e) { if(id===anaConsulta) anaTexto("ana-energy-status",`No se pudo cargar la energía: ${e.message}`); }
+}
+for(const b of document.querySelectorAll("[data-ana-period]")) b.addEventListener("click",()=>{
+    anaPeriodo=b.dataset.anaPeriod;
+    for(const x of document.querySelectorAll("[data-ana-period]")) x.setAttribute("aria-pressed",String(x===b));
+    void cargarEnergiaAdmin();
+});
+$("ana-refresh").addEventListener("click",cargarEnergiaAdmin);
+for(const a of document.querySelectorAll("[data-ana-go]")) a.addEventListener("click",e=>{
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey) return;
+    e.preventDefault();document.querySelector(`[data-admin-seccion="${a.dataset.anaGo}"]`).click();
+});
 
 // ==========================================
 // INICIAR PANEL

@@ -1,0 +1,266 @@
+/* Nido: temas del usuario. Cargar después de todos los CSS de página. */
+:root[data-nido-tema="salvia"] {
+    --bg: #F2F5EF;
+    --surface: #FCFDF9;
+    --sand: #EDF1E9;
+    --tint: #E6EDE0;
+    --tint-2: #D8E2D2;
+    --border: #D4DFCF;
+    --brown: #506849;
+    --brown-600: #43593D;
+    --brown-700: #354731;
+    --ink: #29372A;
+    --muted: #64745E;
+    --text-soft: #576751;
+    --placeholder: #64725E;
+    --switch-off: #9BAC92;
+    --ring: 0 0 0 3px color-mix(in srgb, var(--brown) 30%, transparent);
+}
+
+:root[data-nido-tema="arena"] {
+    --bg: #FBF4E8;
+    --surface: #FFFCF6;
+    --sand: #F8EDDD;
+    --tint: #F5E6D2;
+    --tint-2: #EEDAC1;
+    --border: #E7D5BF;
+    --brown: #97603F;
+    --brown-600: #805035;
+    --brown-700: #67402B;
+    --ink: #493526;
+    --muted: #826B55;
+    --text-soft: #765E48;
+    --placeholder: #806B55;
+    --switch-off: #C4AA8D;
+    --ring: 0 0 0 3px color-mix(in srgb, var(--brown) 30%, transparent);
+}
+
+:root[data-nido-tema="azul"] {
+    --bg: #F1F4F7;
+    --surface: #FCFDFE;
+    --sand: #EAF0F5;
+    --tint: #E5EBF1;
+    --tint-2: #D9E3EC;
+    --border: #D3DDE5;
+    --brown: #49667E;
+    --brown-600: #3D566D;
+    --brown-700: #31465A;
+    --ink: #293847;
+    --muted: #64758A;
+    --text-soft: #596A7A;
+    --placeholder: #647386;
+    --switch-off: #A0B2C3;
+    --ring: 0 0 0 3px color-mix(in srgb, var(--brown) 30%, transparent);
+}
+
+:root[data-nido-tema="nocturno"] {
+    --bg: #222722;
+    --surface: #2C322C;
+    --sand: #303830;
+    --tint: #363F34;
+    --tint-2: #414D3E;
+    --border: #485247;
+    --brown: #B6C4A7;
+    --brown-600: #CAD5BD;
+    --brown-700: #DBE4D0;
+    --ink: #F1EEE5;
+    --muted: #AAB7A4;
+    --text-soft: #BCC5B7;
+    --placeholder: #B1BCAD;
+    --switch-off: #657260;
+    --ring: 0 0 0 3px color-mix(in srgb, var(--brown) 30%, transparent);
+}
+
+:root[data-nido-tema="nocturno"] {
+    color-scheme: dark;
+    --green: #B1C6A1;
+    --green-bg: #344334;
+    --warn: #F0CD86;
+    --warn-bg: #4B3B25;
+    --danger: #FFADA0;
+    --danger-bg: #4C302E;
+    --shadow-pop: 0 14px 34px -10px #0009;
+}
+
+/* Superficies heredadas con colores fijos. */
+:root[data-nido-tema]:not([data-nido-tema="original"]) .foto-chip,
+:root[data-nido-tema]:not([data-nido-tema="original"]) .pill--photo {
+    background: var(--surface);
+    color: var(--ink);
+}
+
+:root[data-nido-tema]:not([data-nido-tema="original"]) .amb-historial-resultado {
+    background: var(--tint);
+}
+
+:root[data-nido-tema]:not([data-nido-tema="original"]) :is(.amb-historial-resultado.exito, .badge--ok, .alert--ok) {
+    background: var(--green-bg);
+    color: var(--green);
+}
+
+:root[data-nido-tema]:not([data-nido-tema="original"]) .amb-historial-resultado.error {
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+:root[data-nido-tema]:not([data-nido-tema="original"]) .energia-page :is(.en-recommend, .en-savings) {
+    border-color: var(--border);
+}
+
+:root[data-nido-tema="nocturno"] :is(.btn--primary, .logo__mark, .skip-link, .en-primary, .room-card[aria-selected="true"], .room-card[aria-selected="true"] .room-card__check, .amb-pestanas button:is(.activo, [aria-pressed="true"]), .amb-pestanas button:is(.activo, [aria-pressed="true"]) > .icon) {
+    color: #222722;
+}
+
+:root[data-nido-tema="nocturno"] .btn--danger {
+    background: #A63D2F;
+    color: white;
+}
+
+:root[data-nido-tema="nocturno"] .toast {
+    background: var(--tint);
+    color: var(--ink);
+}
+
+:root[data-nido-tema="nocturno"] :is(.temp-box.is-invalid, .field--error .input) {
+    background: var(--danger-bg);
+}
+
+:root[data-nido-tema="nocturno"] .table tbody tr:hover {
+    background: var(--tint);
+}
+
+/* Gráfico SVG existente: adaptar ejes, etiquetas y barras al tema sin alterar datos. */
+:root[data-nido-tema] .en-chart text[fill="#6F6659"] {
+    fill: var(--text-soft);
+}
+
+:root[data-nido-tema] .en-chart text[fill="#81786C"] {
+    fill: var(--muted);
+}
+
+:root[data-nido-tema] .en-chart [fill="#76604A"] {
+    fill: var(--brown);
+}
+
+:root[data-nido-tema] .en-chart line[stroke="#DED8CD"] {
+    stroke: var(--border);
+}
+
+/* Controles de selección, exclusivos de Configuración. */
+.cfg-page .cfg-theme {
+    display: block;
+    width: 100%;
+    color: var(--ink);
+    background: var(--surface);
+    text-align: left;
+    position: relative;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+}
+
+.cfg-page .cfg-theme:hover:not(:disabled) {
+    border-color: var(--brown);
+}
+
+.cfg-page .cfg-theme[aria-pressed="true"] {
+    border-color: var(--brown);
+    box-shadow: 0 0 0 1px var(--brown);
+}
+
+.cfg-page .cfg-theme[aria-pressed="true"]::after {
+    content: "✓";
+    position: absolute;
+    right: 12px;
+    bottom: 10px;
+    color: var(--brown);
+    font-weight: 700;
+}
+
+.cfg-page .cfg-theme strong {
+    display: block;
+    padding-right: 18px;
+}
+
+.cfg-page .cfg-theme-actions {
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.cfg-page #cfg-tema-estado {
+    min-height: 42px;
+}
+
+
+/* ==========================================
+   NIDO - NAVEGACIÓN ENTRE PÁGINAS
+========================================== */
+
+html {
+    background-color: var(--bg);
+}
+
+@view-transition {
+    navigation: none;
+}
+
+/* ==========================================
+   NIDO - SKELETON LOADING
+========================================== */
+
+#tarjetas-dispositivos.nido-cargando:empty::before,
+#tarjetas-dispositivos.nido-cargando:empty::after {
+
+    content: "";
+
+    display: block;
+    min-height: 155px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+
+    background:
+        linear-gradient(
+            var(--tint-2),
+            var(--tint-2)
+        ) 18px 18px / 38px 38px no-repeat,
+
+        linear-gradient(
+            var(--tint-2),
+            var(--tint-2)
+        ) 70px 22px / 45% 10px no-repeat,
+
+        linear-gradient(
+            var(--tint),
+            var(--tint)
+        ) 70px 42px / 30% 8px no-repeat,
+
+        linear-gradient(
+            var(--tint),
+            var(--tint)
+        ) center 100px / 85% 26px no-repeat,
+
+        var(--surface);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+    #tarjetas-dispositivos.nido-cargando:empty::before,
+    #tarjetas-dispositivos.nido-cargando:empty::after {
+
+        animation: nido-pulso 1.3s ease-in-out infinite;
+
+    }
+
+    @keyframes nido-pulso {
+
+        0%, 100% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.6;
+        }
+
+    }
+
+}

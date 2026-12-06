@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="es">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,50 +10,166 @@
   <link rel="stylesheet" href="/static/css/energia.css?v=7.2">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
-  <script src="/static/js/energia.js?v=7.2" defer></script>
+  <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700&amp;display=swap"
+    rel="stylesheet">
+  <script src="/static/js/menu-hogar.js?v=2" defer></script>
+  <script src="/static/js/energia.js?v=8" defer></script>
+  <!-- PERSONALIZACIÓN DE APARIENCIA -->
+
+  <link rel="stylesheet" href="/static/css/temas.css?v=3">
+
+  <script src="/static/js/temas.js?v=2" defer></script>
 </head>
+
 <body class="pagina-app energia-page">
   <a class="skip-link" href="#main">Saltar al contenido</a>
-  <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><symbol id="energia-i-zap" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-7l1-8z"/></symbol><symbol id="energia-i-wallet" viewBox="0 0 24 24"><path d="M3 8V5l14-3v3M3 5h15a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V5m18 6h-6a3 3 0 0 0 0 6h6m-5-3h.01"/></symbol><symbol id="energia-i-leaf" viewBox="0 0 24 24"><path d="M20 4c-10-2-17 4-15 12 2 7 15 4 15-12ZM4 21l11-11"/></symbol><symbol id="energia-i-snow" viewBox="0 0 24 24"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4m10 14-1-4 4-1M4 14l4 1-1 4M17 5l-1 4 4 1"/></symbol><symbol id="energia-i-fan" viewBox="0 0 24 24"><path d="M10 10C3 4 12 0 14 5c1 2 0 4-1 5m1 1c8-3 10 7 4 8-3 0-5-2-5-5m-3 0c-1 8-11 5-8 0 1-3 5-3 8-2"/><circle cx="12" cy="12" r="2"/></symbol><symbol id="energia-i-door" viewBox="0 0 24 24"><path d="M4 21h16M6 21V3h12v18m-5-9h1"/></symbol><symbol id="energia-i-info" viewBox="0 0 24 24"><path d="M12 11v5m0-8h.01"/><circle cx="12" cy="12" r="9"/></symbol></svg>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
+    <symbol id="energia-i-zap" viewBox="0 0 24 24">
+      <path d="m13 2-9 12h7l-1 8 10-12h-7l1-8z" />
+    </symbol>
+    <symbol id="energia-i-wallet" viewBox="0 0 24 24">
+      <path d="M3 8V5l14-3v3M3 5h15a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V5m18 6h-6a3 3 0 0 0 0 6h6m-5-3h.01" />
+    </symbol>
+    <symbol id="energia-i-leaf" viewBox="0 0 24 24">
+      <path d="M20 4c-10-2-17 4-15 12 2 7 15 4 15-12ZM4 21l11-11" />
+    </symbol>
+    <symbol id="energia-i-snow" viewBox="0 0 24 24">
+      <path
+        d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 3 3-3M9 20l3-3 3 3M4 10l4-1-1-4m10 14-1-4 4-1M4 14l4 1-1 4M17 5l-1 4 4 1" />
+    </symbol>
+    <symbol id="energia-i-fan" viewBox="0 0 24 24">
+      <path d="M10 10C3 4 12 0 14 5c1 2 0 4-1 5m1 1c8-3 10 7 4 8-3 0-5-2-5-5m-3 0c-1 8-11 5-8 0 1-3 5-3 8-2" />
+      <circle cx="12" cy="12" r="2" />
+    </symbol>
+    <symbol id="energia-i-door" viewBox="0 0 24 24">
+      <path d="M4 21h16M6 21V3h12v18m-5-9h1" />
+    </symbol>
+    <symbol id="energia-i-info" viewBox="0 0 24 24">
+      <path d="M12 11v5m0-8h.01" />
+      <circle cx="12" cy="12" r="9" />
+    </symbol>
+  </svg>
   <header class="barra app-header">
-<div class="app-header__inner">
-<a aria-label="Nido" class="logo" href="/panel"><span class="logo__mark"><svg aria-hidden="true" class="icon icon--lg" focusable="false">
-<use href="/static/assets/nido-icons.svg#i-home"></use>
-</svg></span><span class="logo__word">nido</span></a>
-<nav aria-label="Secciones de Nido" class="navegacion seg seg-nav">
-<a class="seg__item" href="/panel">
-<svg aria-hidden="true" class="icon" focusable="false">
-<use href="/static/assets/nido-icons.svg#i-sparkles"></use>
-</svg>Asistente
+    <div class="app-header__inner">
+      <a aria-label="Nido" class="logo" href="/panel"><span class="logo__mark"><svg aria-hidden="true"
+            class="icon icon--lg" focusable="false">
+            <use href="/static/assets/nido-icons.svg#i-home"></use>
+          </svg></span><span class="logo__word">nido</span></a>
+      <nav aria-label="Secciones de Nido" class="navegacion seg seg-nav">
+        <a class="seg__item" href="/panel">
+          <svg aria-hidden="true" class="icon" focusable="false">
+            <use href="/static/assets/nido-icons.svg#i-sparkles"></use>
+          </svg>Asistente
         </a>
-<a class="seg__item" href="/ambiente">
-<svg aria-hidden="true" class="icon" focusable="false">
-<use href="/static/assets/nido-icons.svg#i-sliders"></use>
-</svg>Mi ambiente
+        <a class="seg__item" href="/ambiente">
+          <svg aria-hidden="true" class="icon" focusable="false">
+            <use href="/static/assets/nido-icons.svg#i-sliders"></use>
+          </svg>Mi ambiente
         </a>
-<a aria-current="page" class="seg__item activo" href="/energia">
-<svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24">
-<path d="m13 2-9 12h7l-1 8 10-12h-7l1-8z"></path>
-</svg>
+        <a aria-current="page" class="seg__item activo" href="/energia">
+          <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor" stroke-linecap="round"
+            stroke-linejoin="round" stroke-width="1.65" viewbox="0 0 24 24">
+            <path d="m13 2-9 12h7l-1 8 10-12h-7l1-8z"></path>
+          </svg>
 
           Energía
 
         </a>
-</nav>
-<div class="barra-derecha header-actions">
-<span id="usuario-actual">
-          Mi hogar
-        </span>
-<button class="btn-borde" id="btn-salir" type="button"><svg aria-hidden="true" class="icon icon--sm" focusable="false">
-<use href="/static/assets/nido-icons.svg#i-logout"></use>
-</svg><span>Salir</span></button>
-</div>
-</div>
-</header>
+      </nav>
+
+      <div class="barra-derecha header-actions">
+
+        <details class="menu hogar-menu" id="menu-hogar">
+
+          <summary class="home-switch hogar-trigger">
+
+            <svg class="icon" aria-hidden="true">
+              <use href="/static/assets/nido-icons.svg#i-home" />
+            </svg>
+
+            <span>Mi hogar</span>
+
+            <span class="avatar hogar-avatar" data-hogar-inicial>
+              ?
+            </span>
+
+            <svg class="icon hogar-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+              <path d="m6 9 6 6 6-6" />
+
+            </svg>
+
+          </summary>
+
+          <div class="menu__panel hogar-desplegable">
+
+            <div class="hogar-perfil">
+
+              <span class="avatar hogar-avatar" data-hogar-inicial>
+                ?
+              </span>
+
+              <div class="hogar-informacion">
+
+                <strong id="usuario-actual" data-hogar-nombre>
+                  Mi hogar
+                </strong>
+
+                <small>Cuenta del hogar</small>
+
+                <small data-hogar-codigo>
+                  —
+                </small>
+
+              </div>
+
+            </div>
+
+            <div class="menu__sep"></div>
+
+            <a id="btn-configuracion" class="menu__item" href="/configuracion">
+
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+                <circle cx="12" cy="12" r="3" />
+
+                <path d="M12 2v3m0 14v3M2 12h3m14 0h3
+                             M5 5l2 2m10 10 2 2
+                             M5 19l2-2M17 7l2-2" />
+
+              </svg>
+
+              <span>Configuración</span>
+
+            </a>
+
+            <button id="btn-salir" class="menu__item menu__item--danger" type="button">
+
+              <svg class="icon" aria-hidden="true">
+                <use href="/static/assets/nido-icons.svg#i-logout" />
+              </svg>
+
+              <span>Cerrar sesión</span>
+
+            </button>
+
+          </div>
+
+        </details>
+
+      </div>
+
+    </div>
+  </header>
   <main id="main" class="pagina-contenido energia-content">
     <section class="pagina-presentacion energia-intro">
-      <div><p class="sobrelinea">UN HOGAR MÁS EFICIENTE</p><h1>Consumo energético</h1><p>Conoce cómo utilizan la electricidad los dispositivos de tu hogar.</p></div>
+      <div>
+        <p class="sobrelinea">UN HOGAR MÁS EFICIENTE</p>
+        <h1>Consumo energético</h1>
+        <p>Conoce cómo utilizan la electricidad los dispositivos de tu hogar.</p>
+      </div>
       <span class="etiqueta-hogar" id="apartamento">Mi hogar</span>
     </section>
     <div class="en-toolbar">
@@ -61,48 +178,173 @@
         <button class="seg__item" type="button" data-periodo="semana" aria-pressed="false">Esta semana</button>
         <button class="seg__item is-active" type="button" data-periodo="mes" aria-pressed="true">Este mes</button>
       </div>
-      <div class="en-actions"><span class="en-label">Consumo estimado</span><button type="button" class="btn-borde" id="actualizar"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-refresh"/></svg> Actualizar</button></div>
+      <div class="en-actions"><span class="en-label">Consumo estimado</span><button type="button" class="btn-borde"
+          id="actualizar"><svg class="icon" aria-hidden="true" focusable="false">
+            <use href="/static/assets/nido-icons.svg#i-refresh" />
+          </svg> Actualizar</button></div>
     </div>
     <p id="estado-carga" class="en-status" role="status" aria-live="polite">Consultando información energética...</p>
     <div id="contenido-energia" hidden>
       <section class="en-metrics" aria-label="Indicadores de consumo">
-        <article class="en-card en-metric"><div class="en-metric-top"><span class="en-icon gold"><svg class="icon" aria-hidden="true" focusable="false"><use href="#energia-i-zap"/></svg></span><span id="consumo-label">Consumo mensual</span></div><strong id="consumo-total">—</strong><p id="comparacion" class="en-muted">Sin comparación disponible</p></article>
-        <article class="en-card en-metric"><div class="en-metric-top"><span class="en-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#energia-i-wallet"/></svg></span> Costo estimado</div><strong id="costo-total">—</strong><p id="detalle-costo" class="en-muted">Costo eléctrico variable</p></article>
-        <article class="en-card en-metric"><div class="en-metric-top"><span class="en-icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-activity"/></svg></span> Potencia actual</div><strong id="potencia-total">—</strong><p id="detalle-potencia" class="en-muted">Potencia estimada</p></article>
-        <article class="en-card en-metric"><div class="en-metric-top"><span class="en-icon sage"><svg class="icon" aria-hidden="true" focusable="false"><use href="#energia-i-leaf"/></svg></span><span id="ahorro-label">Ahorro estimado</span></div><strong id="ahorro-total">—</strong><p id="detalle-ahorro" class="en-muted">Sin comparación disponible</p></article>
+        <article class="en-card en-metric">
+          <div class="en-metric-top"><span class="en-icon gold"><svg class="icon" aria-hidden="true" focusable="false">
+                <use href="#energia-i-zap" />
+              </svg></span><span id="consumo-label">Consumo mensual</span></div><strong id="consumo-total">—</strong>
+          <p id="comparacion" class="en-muted">Sin comparación disponible</p>
+        </article>
+        <article class="en-card en-metric">
+          <div class="en-metric-top"><span class="en-icon"><svg class="icon" aria-hidden="true" focusable="false">
+                <use href="#energia-i-wallet" />
+              </svg></span> Costo estimado</div><strong id="costo-total">—</strong>
+          <p id="detalle-costo" class="en-muted">Costo eléctrico variable</p>
+        </article>
+        <article class="en-card en-metric">
+          <div class="en-metric-top"><span class="en-icon"><svg class="icon" aria-hidden="true" focusable="false">
+                <use href="/static/assets/nido-icons.svg#i-activity" />
+              </svg></span> Potencia actual</div><strong id="potencia-total">—</strong>
+          <p id="detalle-potencia" class="en-muted">Potencia estimada</p>
+        </article>
+        <article class="en-card en-metric">
+          <div class="en-metric-top"><span class="en-icon sage"><svg class="icon" aria-hidden="true" focusable="false">
+                <use href="#energia-i-leaf" />
+              </svg></span><span id="ahorro-label">Ahorro estimado</span></div><strong id="ahorro-total">—</strong>
+          <p id="detalle-ahorro" class="en-muted">Sin comparación disponible</p>
+        </article>
       </section>
       <section class="en-grid" aria-label="Gráficos de consumo">
         <article class="en-card">
-          <div class="en-card-head"><div><h2>Historial de consumo</h2><p id="chart-sub" class="en-muted">Energía por intervalo</p></div><strong id="chart-total" class="en-chart-total">—</strong></div>
-          <div class="en-chart-scroll"><div id="grafico-historial" class="en-chart" role="img" aria-label="Historial de consumo"></div></div>
-          <div class="en-chart-footer"><span><i class="en-dot"></i> Energía estimada</span><span id="peak">—</span></div><p class="en-footnote">— indica que aún no hay registros para ese intervalo.</p>
+          <div class="en-card-head">
+            <div>
+              <h2>Historial de consumo</h2>
+              <p id="chart-sub" class="en-muted">Energía por intervalo</p>
+            </div><strong id="chart-total" class="en-chart-total">—</strong>
+          </div>
+          <div class="en-chart-scroll">
+            <div id="grafico-historial" class="en-chart" role="img" aria-label="Historial de consumo"></div>
+          </div>
+          <div class="en-chart-footer"><span><i class="en-dot"></i> Energía estimada</span><span id="peak">—</span>
+          </div>
+          <p class="en-footnote">— indica que aún no hay registros para ese intervalo.</p>
         </article>
         <article class="en-card">
-          <div class="en-card-head"><div><h2>Consumo por dispositivo</h2><p class="en-muted">Distribución de energía del periodo</p></div></div>
-          <div class="en-distribution"><div class="en-donut" id="grafico-dispositivos" role="img" aria-label="Distribución energética"><div><strong id="donut-total">—</strong><span>kWh totales</span></div></div><div class="en-legend" id="lista-dispositivos"></div></div>
+          <div class="en-card-head">
+            <div>
+              <h2>Consumo por dispositivo</h2>
+              <p class="en-muted">Distribución de energía del periodo</p>
+            </div>
+          </div>
+          <div class="en-distribution">
+            <div class="en-donut" id="grafico-dispositivos" role="img" aria-label="Distribución energética">
+              <div><strong id="donut-total">—</strong><span>kWh totales</span></div>
+            </div>
+            <div class="en-legend" id="lista-dispositivos"></div>
+          </div>
         </article>
       </section>
       <section class="en-grid en-lower">
-        <article class="en-card"><div class="en-card-head"><div><h2>Dispositivos del hogar</h2><p class="en-muted">Estado actual y consumo individual del periodo</p></div><span id="device-count" class="en-label">—</span></div>
-          <div class="en-table-wrap"><table class="en-table"><thead><tr><th scope="col">Dispositivo</th><th scope="col">Estado</th><th scope="col">Potencia</th><th scope="col">Consumo</th><th scope="col">Costo</th></tr></thead><tbody id="devices"></tbody></table></div>
+        <article class="en-card">
+          <div class="en-card-head">
+            <div>
+              <h2>Dispositivos del hogar</h2>
+              <p class="en-muted">Estado actual y consumo individual del periodo</p>
+            </div><span id="device-count" class="en-label">—</span>
+          </div>
+          <div class="en-table-wrap">
+            <table class="en-table">
+              <thead>
+                <tr>
+                  <th scope="col">Dispositivo</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col">Potencia</th>
+                  <th scope="col">Consumo</th>
+                  <th scope="col">Costo</th>
+                </tr>
+              </thead>
+              <tbody id="devices"></tbody>
+            </table>
+          </div>
           <p class="en-footnote">La potencia incluye el reposo y, cuando corresponde, el movimiento de la puerta.</p>
         </article>
         <div class="en-sidecards">
-          <article class="en-card"><div class="en-card-head"><div><h2>Presupuesto mensual</h2><p class="en-muted">Controla tu objetivo de gasto</p></div><button id="editar-presupuesto" type="button" class="en-link" aria-expanded="false" aria-controls="form-presupuesto">Editar</button></div>
-            <div class="en-budget-row"><strong id="gasto-presupuesto">—</strong><span id="limite-presupuesto" class="en-muted">Sin configurar</span></div>
-            <div class="en-progress" id="progreso-presupuesto" role="progressbar" aria-label="Presupuesto utilizado" aria-valuemin="0" aria-valuemax="100"><div id="barra-presupuesto"></div></div>
-            <div class="en-budget-bottom"><span id="porcentaje-presupuesto">—</span><span id="restante-presupuesto">—</span></div><p class="en-footnote" id="estado-presupuesto">Sin configurar</p>
-            <form id="form-presupuesto" hidden><label for="presupuesto">Límite mensual (S/)</label><div class="en-form-row"><input id="presupuesto" type="number" min="0.01" max="1000000" step="0.01" required placeholder="150.00"><button class="en-primary" type="submit">Guardar</button></div></form><p id="mensaje-presupuesto" class="en-form-status" role="status"></p>
+          <article class="en-card">
+            <div class="en-card-head">
+              <div>
+                <h2>Presupuesto mensual</h2>
+                <p class="en-muted">Controla tu objetivo de gasto</p>
+              </div><a class="en-link"
+   href="/configuracion#energia">
+
+    Configurar
+
+</a>
+            </div>
+            <div class="en-budget-row"><strong id="gasto-presupuesto">—</strong><span id="limite-presupuesto"
+                class="en-muted">Sin configurar</span></div>
+            <div class="en-progress" id="progreso-presupuesto" role="progressbar" aria-label="Presupuesto utilizado"
+              aria-valuemin="0" aria-valuemax="100">
+              <div id="barra-presupuesto"></div>
+            </div>
+            <div class="en-budget-bottom"><span id="porcentaje-presupuesto">—</span><span
+                id="restante-presupuesto">—</span></div>
+            <p class="en-footnote" id="estado-presupuesto">Sin configurar</p>
+
+
           </article>
-          <article class="en-card en-recommend"><div class="en-recommend-head"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-sparkles"/></svg><h2>Recomendación de Nido</h2></div><p id="recommendation">Aún no hay información suficiente.</p><div class="en-savings"><strong id="potential">—</strong><span id="potential-note">Ahorro potencial, no garantizado.</span></div></article>
+          <article class="en-card en-recommend">
+            <div class="en-recommend-head"><svg class="icon" aria-hidden="true" focusable="false">
+                <use href="/static/assets/nido-icons.svg#i-sparkles" />
+              </svg>
+              <h2>Recomendación de Nido</h2>
+            </div>
+            <p id="recommendation">Aún no hay información suficiente.</p>
+            <div class="en-savings"><strong id="potential">—</strong><span id="potential-note">Ahorro potencial, no
+                garantizado.</span></div>
+          </article>
         </div>
       </section>
       <section class="en-grid en-lower en-extra">
-        <article class="en-card"><div class="en-card-head"><div><h2>Consumo por ambiente</h2><p class="en-muted">Energía acumulada por estancia</p></div></div><div id="lista-ambientes" class="en-rooms"></div></article>
-        <article class="en-card"><div class="en-card-head"><div><h2>Proyección mensual</h2><p class="en-muted">Estimación al finalizar el mes</p></div><span class="en-icon sage"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-activity"/></svg></span></div><strong class="en-projection" id="proyeccion-total">—</strong><p class="en-muted" id="detalle-proyeccion">Se requieren al menos 24 horas de registro.</p></article>
+        <article class="en-card">
+          <div class="en-card-head">
+            <div>
+              <h2>Consumo por ambiente</h2>
+              <p class="en-muted">Energía acumulada por estancia</p>
+            </div>
+          </div>
+          <div id="lista-ambientes" class="en-rooms"></div>
+        </article>
+        <article class="en-card">
+          <div class="en-card-head">
+            <div>
+              <h2>Proyección mensual</h2>
+              <p class="en-muted">Estimación al finalizar el mes</p>
+            </div><span class="en-icon sage"><svg class="icon" aria-hidden="true" focusable="false">
+                <use href="/static/assets/nido-icons.svg#i-activity" />
+              </svg></span>
+          </div><strong class="en-projection" id="proyeccion-total">—</strong>
+          <p class="en-muted" id="detalle-proyeccion">Se requieren al menos 24 horas de registro.</p>
+        </article>
       </section>
-      <section class="en-card en-config" id="configuracion-energia"><div><h2>Tarifa eléctrica</h2><p class="en-muted" id="tarifa-vigente">Consultando tarifa...</p><p class="en-footnote">Usa el precio variable por kWh de tu recibo.</p></div><form id="form-tarifa"><label for="precio-kwh">Precio por kWh (S/)</label><div class="en-form-row"><input type="number" id="precio-kwh" min="0.0001" max="100" step="any" required placeholder="0.80"><button class="en-primary" type="submit">Guardar tarifa</button></div><label class="en-check" id="opcion-retroactiva"><input type="checkbox" id="aplicar-inicio"> Aplicar la primera tarifa desde el inicio del registro energético.</label><p id="estado-tarifa" class="en-form-status" role="status"></p></form></section>
-      <footer class="en-footer"><svg class="icon" aria-hidden="true" focusable="false"><use href="#energia-i-info"/></svg><div><p id="detalle-registro"></p><p>Valores estimados por el simulador. Los costos no incluyen cargos fijos, impuestos ni otros conceptos del recibo eléctrico.</p></div></footer>
+      <section class="en-card en-config" id="configuracion-energia">
+    <div>
+        <h2>Tarifa eléctrica</h2>
+        <p class="en-muted" id="tarifa-vigente">Consultando tarifa...</p>
+        <p class="en-footnote">Los costos se estiman con las tarifas registradas.</p>
+    </div>
+    <div class="en-actions">
+        <a class="btn-borde" href="/configuracion#energia">Configurar tarifa</a>
+    </div>
+</section>
+      <footer class="en-footer"><svg class="icon" aria-hidden="true" focusable="false">
+          <use href="#energia-i-info" />
+        </svg>
+        <div>
+          <p id="detalle-registro"></p>
+          <p>Valores estimados por el simulador. Los costos no incluyen cargos fijos, impuestos ni otros conceptos del
+            recibo eléctrico.</p>
+        </div>
+      </footer>
     </div>
   </main>
-</body></html>
+</body>
+
+</html>

@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="theme-color" content="#f8f6f1">
+        <title>Nido | Configuración</title>
+        <link rel="stylesheet" href="/static/css/estilos.css?v=58">
+        <link rel="stylesheet" href="/static/css/configuracion.css?v=1">
+        <script src="/static/js/menu-hogar.js?v=2" defer></script>
+        <script src="/static/js/configuracion.js?v=4" defer></script>
+        <!-- PERSONALIZACIÓN DE APARIENCIA -->
+
+        <link rel="stylesheet" href="/static/css/temas.css?v=3">
+
+        <script src="/static/js/temas.js?v=2" defer></script>
+</head>
+
+<body class="pagina-app cfg-page"><a class="skip-link" href="#contenido">Saltar al contenido</a>
+        <header class="barra app-header">
+                <div class="app-header__inner">
+                        <a aria-label="Nido" class="logo" href="/panel"><span class="logo__mark"><svg aria-hidden="true"
+                                                class="icon icon--lg" focusable="false">
+                                                <use href="/static/assets/nido-icons.svg#i-home"></use>
+                                        </svg></span><span class="logo__word">nido</span></a>
+                        <nav aria-label="Secciones de Nido" class="navegacion seg seg-nav">
+                                <a class="seg__item" href="/panel">
+                                        <svg aria-hidden="true" class="icon" focusable="false">
+                                                <use href="/static/assets/nido-icons.svg#i-sparkles"></use>
+                                        </svg>Asistente
+                                </a>
+                                <a class="seg__item" href="/ambiente">
+                                        <svg aria-hidden="true" class="icon" focusable="false">
+                                                <use href="/static/assets/nido-icons.svg#i-sliders"></use>
+                                        </svg>Mi ambiente
+                                </a>
+                                <a class="seg__item" href="/energia">
+                                        <svg aria-hidden="true" class="icon" fill="none" stroke="currentColor"
+                                                stroke-linecap="round" stroke-linejoin="round" stroke-width="1.65"
+                                                viewbox="0 0 24 24">
+                                                <path d="M13 2 4 14h7l-1 8 10-12h-7l1-8z"></path>
+                                        </svg>
+
+                                        Energía
+
+                                </a>
+                        </nav>
+                        <div class="barra-derecha header-actions">
+                                <details class="menu hogar-menu" id="menu-hogar">
+                                        <summary class="home-switch hogar-trigger"><svg aria-hidden="true" class="icon">
+                                                        <use href="/static/assets/nido-icons.svg#i-home"></use>
+                                                </svg><span>Mi hogar</span><span class="avatar hogar-avatar"
+                                                        data-hogar-inicial="">?</span><svg aria-hidden="true"
+                                                        class="icon hogar-flecha" viewbox="0 0 24 24">
+                                                        <path d="m6 9 6 6 6-6"></path>
+                                                </svg></summary>
+                                        <div class="menu__panel hogar-desplegable">
+                                                <div class="hogar-perfil"><span class="avatar hogar-avatar"
+                                                                data-hogar-inicial="">?</span>
+                                                        <div class="hogar-informacion"><strong data-hogar-nombre=""
+                                                                        id="usuario-actual">Mi
+                                                                        hogar</strong><small>Cuenta del
+                                                                        hogar</small><small
+                                                                        data-hogar-codigo="">—</small></div>
+                                                </div>
+                                                <div class="menu__sep"></div><a aria-current="page" class="menu__item"
+                                                        href="/configuracion"><svg aria-hidden="true" class="icon"
+                                                                viewbox="0 0 24 24">
+                                                                <circle cx="12" cy="12" r="3"></circle>
+                                                                <path
+                                                                        d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2">
+                                                                </path>
+                                                        </svg><span>Configuración</span></a><button
+                                                        class="menu__item menu__item--danger" id="btn-salir"
+                                                        type="button"><svg aria-hidden="true" class="icon">
+                                                                <use href="/static/assets/nido-icons.svg#i-logout">
+                                                                </use>
+                                                        </svg><span>Cerrar sesión</span></button>
+                                        </div>
+                                </details>
+                        </div>
+                </div>
+        </header>
+        <main id="contenido" class="cfg-main">
+                <div class="cfg-intro">
+                        <p class="eyebrow">PERSONALIZA TU EXPERIENCIA</p>
+                        <h1>Configuración de tu hogar.</h1>
+                        <p>Administra tu cuenta y adapta Nido a tu manera de vivir.</p>
+                </div>
+                <p id="cfg-estado" role="status" class="cfg-nota">Cargando información de tu cuenta…</p>
+                <div class="cfg-layout">
+                        <aside class="cfg-card cfg-side" aria-label="Secciones de configuración">
+                                <p class="eyebrow">PREFERENCIAS</p><button type="button" class="cfg-tab"
+                                        data-seccion="perfil" aria-controls="cfg-perfil" aria-pressed="true"><svg
+                                                class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                                <circle cx="12" cy="8" r="4" />
+                                                <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+                                        </svg><span><strong>Mi perfil</strong><small>Datos de tu
+                                                        cuenta</small></span><span aria-hidden="true"
+                                                class="cfg-chevron">›</span></button><button type="button"
+                                        class="cfg-tab" data-seccion="seguridad" aria-controls="cfg-seguridad"
+                                        aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                                <rect x="4" y="10" width="16" height="11" rx="2" />
+                                                <path d="M8 10V6a4 4 0 0 1 8 0v4" />
+                                        </svg><span><strong>Seguridad</strong><small>Acceso y
+                                                        contraseña</small></span><span aria-hidden="true"
+                                                class="cfg-chevron">›</span></button><button type="button"
+                                        class="cfg-tab" data-seccion="apariencia" aria-controls="cfg-apariencia"
+                                        aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path
+                                                        d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 .8-2.8H18a3 3 0 0 0 3-3C21 6.8 17 3 12 3Z" />
+                                                <circle cx="7.5" cy="10" r=".7" />
+                                                <circle cx="11" cy="6.5" r=".7" />
+                                                <circle cx="16" cy="7.5" r=".7" />
+                                        </svg><span><strong>Apariencia</strong><small>Colores de
+                                                        Nido</small></span><span aria-hidden="true"
+                                                class="cfg-chevron">›</span></button><button type="button"
+                                        class="cfg-tab" data-seccion="energia" aria-controls="cfg-energia"
+                                        aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                                <path d="m13 2-9 12h7l-1 8 10-12h-7z" />
+                                        </svg><span><strong>Preferencias energéticas</strong><small>Tarifa y
+                                                        presupuesto</small></span><span aria-hidden="true"
+                                                class="cfg-chevron">›</span></button>
+                                <p class="cfg-privacidad">Tu hogar es privado. Tus datos también.</p>
+                        </aside>
+                        <div class="cfg-content">
+                                <section id="cfg-perfil" data-panel="perfil" class="cfg-card">
+                                        <div class="cfg-card-head"><span class="cfg-icon"><svg class="icon"
+                                                                viewBox="0 0 24 24" aria-hidden="true">
+                                                                <circle cx="12" cy="8" r="4" />
+                                                                <path d="M4 21v-2a8 8 0 0 1 16 0v2" />
+                                                        </svg></span>
+                                                <div>
+                                                        <h2>Mi perfil</h2>
+                                                        <p>Actualiza el nombre del arrendador y de tu hogar.</p>
+                                                </div>
+                                        </div>
+                                        <div class="cfg-profile"><span class="avatar hogar-avatar"
+                                                        data-hogar-inicial>?</span>
+                                                <div><strong data-hogar-nombre>Mi hogar</strong>
+                                                        <p data-hogar-codigo>—</p>
+                                                </div>
+                                        </div>
+                                        <form id="cfg-form-perfil">
+
+                                                <div class="cfg-fields">
+
+                                                        <!-- NOMBRE VISIBLE -->
+                                                        <label>
+                                                                Nombre visible
+
+                                                                <span class="cfg-field-input">
+
+                                                                        <input id="cfg-nombre" required minlength="2"
+                                                                                maxlength="100" readonly
+                                                                                autocomplete="name">
+
+                                                                        <svg class="cfg-field-icon cfg-edit-icon"
+                                                                                viewBox="0 0 24 24" aria-hidden="true">
+
+                                                                                <path
+                                                                                        d="m16 3 5 5M4 20l4-1 13-13-5-5L3 14z" />
+
+                                                                        </svg>
+
+                                                                        <svg class="cfg-field-icon cfg-lock-icon"
+                                                                                viewBox="0 0 24 24" aria-hidden="true">
+
+                                                                                <rect x="4" y="10" width="16"
+                                                                                        height="11" rx="2" />
+                                                                                <path d="M8 10V6a4 4 0 0 1 8 0v4" />
+
+                                                                        </svg>
+
+                                                                </span>
+
+                                                        </label>
+
+
+                                                        <!-- NOMBRE DEL HOGAR -->
+                                                        <label>
+                                                                Nombre del hogar
+
+                                                                <span class="cfg-field-input">
+
+                                                                        <input id="cfg-hogar" required minlength="2"
+                                                                                maxlength="100" readonly>
+
+                                                                        <svg class="cfg-field-icon cfg-edit-icon"
+                                                                                viewBox="0 0 24 24" aria-hidden="true">
+
+                                                                                <path
+                                                                                        d="m16 3 5 5M4 20l4-1 13-13-5-5L3 14z" />
+
+                                                                        </svg>
+
+                                                                        <svg class="cfg-field-icon cfg-lock-icon"
+                                                                                viewBox="0 0 24 24" aria-hidden="true">
+
+                                                                                <rect x="4" y="10" width="16"
+                                                                                        height="11" rx="2" />
+                                                                                <path d="M8 10V6a4 4 0 0 1 8 0v4" />
+
+                                                                        </svg>
+
+                                                                </span>
+
+                                                        </label>
+
+
+                                                        <!-- USUARIO DE ACCESO -->
+                                                        <label>
+                                                                Usuario de acceso
+
+                                                                <span class="cfg-field-input">
+
+                                                                        <input id="cfg-usuario" readonly>
+
+                                                                        <svg class="cfg-field-icon cfg-lock-icon"
+                                                                                viewBox="0 0 24 24" aria-hidden="true">
+
+                                                                                <rect x="4" y="10" width="16"
+                                                                                        height="11" rx="2" />
+                                                                                <path d="M8 10V6a4 4 0 0 1 8 0v4" />
+
+                                                                        </svg>
+
+                                                                </span>
+
+                                                                <small>Gestionado por administración.</small>
+
+                                                        </label>
+
+
+                                                        <!-- CÓDIGO DEL APARTAMENTO -->
+                                                        <label>
+                                                                Código del apartamento
+
+                                                                <span class="cfg-field-input">
+
+                                                                        <input id="cfg-codigo" readonly>
+
+                                                                        <svg class="cfg-field-icon cfg-lock-icon"
+                                                                                viewBox="0 0 24 24" aria-hidden="true">
+
+                                                                                <rect x="4" y="10" width="16"
+                                                                                        height="11" rx="2" />
+                                                                                <path d="M8 10V6a4 4 0 0 1 8 0v4" />
+
+                                                                        </svg>
+
+                                                                </span>
+
+                                                                <small>Solo lectura.</small>
+
+                                                        </label>
+
+                                                </div>
+
+                                                <p class="cfg-nota" id="cfg-perfil-estado" role="status"
+                                                        aria-live="polite">Cargando perfil…</p>
+                                                <div class="cfg-actions"><button id="cfg-guardar-perfil"
+                                                                class="btn btn--primary" type="submit" disabled>Guardar
+                                                                cambios</button></div>
+                                        </form>
+                                </section>
+
+                                <section id="cfg-seguridad" data-panel="seguridad" class="cfg-card" hidden>
+
+                                        <div class="cfg-card-head">
+
+                                                <span class="cfg-icon">
+
+                                                        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+
+                                                                <rect x="4" y="10" width="16" height="11" rx="2" />
+
+                                                                <path d="M8 10V6a4 4 0 0 1 8 0v4" />
+
+                                                        </svg>
+
+                                                </span>
+
+                                                <div>
+                                                        <h2>Cambiar contraseña</h2>
+
+                                                        <p>Protege el acceso de tu hogar a Nido.</p>
+                                                </div>
+
+                                        </div>
+
+                                        <form id="cfg-form-seguridad">
+
+                                                <div class="cfg-fields">
+
+                                                        <label class="cfg-wide">
+
+                                                                Contraseña actual
+
+                                                                <input id="cfg-clave-actual" type="password"
+                                                                        autocomplete="current-password" maxlength="128"
+                                                                        placeholder="Ingresa tu contraseña actual"
+                                                                        required disabled>
+
+                                                        </label>
+
+                                                        <label>
+
+                                                                Nueva contraseña
+
+                                                                <input id="cfg-clave-nueva" type="password"
+                                                                        autocomplete="new-password" minlength="12"
+                                                                        maxlength="128"
+                                                                        placeholder="Mínimo 12 caracteres" required
+                                                                        disabled>
+
+                                                        </label>
+
+                                                        <label>
+
+                                                                Confirmar nueva contraseña
+
+                                                                <input id="cfg-clave-confirmar" type="password"
+                                                                        autocomplete="new-password" minlength="12"
+                                                                        maxlength="128"
+                                                                        placeholder="Repite la contraseña" required
+                                                                        disabled>
+
+                                                        </label>
+
+                                                </div>
+
+                                                <label class="cfg-mostrar-claves">
+
+                                                        <input id="cfg-ver-claves" type="checkbox" disabled>
+
+                                                        <span>Mostrar contraseñas</span>
+
+                                                </label>
+
+                                                <p class="cfg-nota">
+
+                                                        La contraseña debe tener entre
+                                                        12 y 128 caracteres.
+
+                                                        El cambio afectará a todos los habitantes
+                                                        que comparten esta cuenta.
+
+                                                </p>
+
+                                                <p id="cfg-seguridad-estado" class="cfg-nota" role="status"
+                                                        aria-live="polite">
+                                                </p>
+
+                                                <div class="cfg-actions">
+
+                                                        <button id="cfg-guardar-clave" type="submit"
+                                                                class="btn btn--primary" disabled>
+
+                                                                Actualizar contraseña
+
+                                                        </button>
+
+                                                </div>
+
+                                        </form>
+
+                                </section>
+
+                                <section id="cfg-apariencia" data-panel="apariencia" class="cfg-card" hidden><div class="cfg-card-head"><span class="cfg-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1-3.7 1.5 1.5 0 0 1 .8-2.8H18a3 3 0 0 0 3-3C21 6.8 17 3 12 3Z"/><circle cx="7.5" cy="10" r=".7"/><circle cx="11" cy="6.5" r=".7"/><circle cx="16" cy="7.5" r=".7"/></svg></span><div><h2>Apariencia de Nido</h2><p>Elige la tonalidad de todas las páginas de tu hogar.</p></div></div><div class="cfg-themes"><button class="cfg-theme" type="button" data-cfg-tema="original" aria-pressed="false" disabled><span class="cfg-swatch" style="--sw-bg:#F8F6F1;--sw-card:#FFFDFA;--sw-accent:#76604A"><i></i><span></span><span></span></span><strong>Nido original</strong></button><button class="cfg-theme" type="button" data-cfg-tema="salvia" aria-pressed="false" disabled><span class="cfg-swatch" style="--sw-bg:#F2F5EF;--sw-card:#FCFDF9;--sw-accent:#506849"><i></i><span></span><span></span></span><strong>Verde salvia</strong></button><button class="cfg-theme" type="button" data-cfg-tema="arena" aria-pressed="false" disabled><span class="cfg-swatch" style="--sw-bg:#FBF4E8;--sw-card:#FFFCF6;--sw-accent:#97603F"><i></i><span></span><span></span></span><strong>Arena cálida</strong></button><button class="cfg-theme" type="button" data-cfg-tema="azul" aria-pressed="false" disabled><span class="cfg-swatch" style="--sw-bg:#F1F4F7;--sw-card:#FCFDFE;--sw-accent:#49667E"><i></i><span></span><span></span></span><strong>Azul sereno</strong></button><button class="cfg-theme" type="button" data-cfg-tema="nocturno" aria-pressed="false" disabled><span class="cfg-swatch" style="--sw-bg:#222722;--sw-card:#2C322C;--sw-accent:#B6C4A7"><i></i><span></span><span></span></span><strong>Modo nocturno</strong></button></div><p class="cfg-nota" id="cfg-tema-estado" role="status" aria-live="polite">Cargando apariencia…</p><div class="cfg-actions cfg-theme-actions"><button id="cfg-restaurar-tema" class="btn btn--outline" type="button" disabled>Restaurar original</button><button id="cfg-guardar-tema" class="btn btn--primary" type="button" disabled>Guardar apariencia</button></div></section>
+                                <section id="cfg-energia" data-panel="energia" hidden>
+    <div class="cfg-energy">
+        <article class="cfg-card">
+            <div class="cfg-card-head">
+                <span class="cfg-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></span>
+                <div><h2>Tarifa eléctrica</h2><p>Precio variable por kWh de tu recibo.</p></div>
+            </div>
+            <div class="cfg-value" id="cfg-tarifa-valor">—</div>
+            <p class="cfg-energy-detail" id="cfg-tarifa-vigencia">Consultando vigencia…</p>
+            <form id="cfg-form-tarifa">
+                <label>Precio por kWh (S/)
+                    <input type="number" id="cfg-tarifa" step="any" max="100" required disabled placeholder="0.80">
+                </label>
+                <label id="cfg-retroactiva" class="cfg-energy-check" hidden>
+                    <input type="checkbox" id="cfg-aplicar-inicio" disabled>
+                    <span>Aplicar la primera tarifa desde el inicio del registro energético.</span>
+                </label>
+                <p class="cfg-nota">Los cambios posteriores se aplican desde su registro. Las tarifas históricas se conservan.</p>
+                <p id="cfg-tarifa-estado" class="cfg-energy-message" role="status" aria-live="polite"></p>
+                <div class="cfg-actions"><button id="cfg-guardar-tarifa" class="btn btn--primary" type="submit" disabled>Guardar tarifa</button></div>
+            </form>
+        </article>
+        <article class="cfg-card">
+            <div class="cfg-card-head">
+                <span class="cfg-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 8V5l14-3v3m4 6h-6a3 3 0 0 0 0 6h6m-5-3h.01"/></svg></span>
+                <div><h2>Presupuesto mensual</h2><p>Tu objetivo de gasto eléctrico.</p></div>
+            </div>
+            <div class="cfg-value" id="cfg-presupuesto-valor">—</div>
+            <p class="cfg-energy-detail" id="cfg-presupuesto-periodo">Consultando periodo…</p>
+            <form id="cfg-form-presupuesto">
+                <label>Presupuesto (S/)
+                    <input type="number" id="cfg-presupuesto" min="0.01" max="1000000" step="0.01" required disabled placeholder="150.00">
+                </label>
+                <div class="cfg-nota"><p id="cfg-gasto">Gasto acumulado: —</p><p id="cfg-presupuesto-restante">Disponible: —</p><div class="cfg-energy-progress" id="cfg-progreso" role="progressbar" aria-label="Presupuesto utilizado" aria-valuemin="0" aria-valuemax="100"><span id="cfg-progreso-barra"></span></div><p id="cfg-presupuesto-porcentaje">—</p></div>
+                <p id="cfg-presupuesto-estado" class="cfg-energy-message" role="status" aria-live="polite"></p>
+                <div class="cfg-actions"><button id="cfg-guardar-presupuesto" class="btn btn--primary" type="submit" disabled>Guardar presupuesto</button></div>
+            </form>
+        </article>
+    </div>
+    <p id="cfg-energia-estado" role="status" class="cfg-nota">Consultando preferencias energéticas…</p>
+    <div class="cfg-energy-links"><button type="button" id="cfg-recargar-energia" class="btn btn--outline" disabled>Actualizar datos</button><a href="/energia" class="cfg-link">Ir al dashboard energético →</a></div>
+</section>
+                        </div>
+                </div>
+        </main>
+</body>
+
+</html>

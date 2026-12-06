@@ -8,16 +8,17 @@
 
     <title>Nido | Panel administrativo</title>
 
-    <link rel="stylesheet" href="/static/css/admin.css?v=62">
+    <link rel="stylesheet" href="/static/css/admin.css?v=63">
 
-    <script src="/static/js/admin.js?v=8" defer></script>
+    <script src="/static/js/admin.js?v=9" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700&amp;display=swap"
         rel="stylesheet">
 </head>
 
-<body>
+<body class="admin-analitico">
+    <a class="skip-link" href="#admin-vista-titulo">Saltar al contenido</a>
 
     <header class="admin-barra app-header">
         <div class="app-header__inner">
@@ -30,23 +31,19 @@
             <nav class="admin-navegacion" aria-label="Navegación del panel">
 
                 <div class="admin-navegacion-contenido">
+                    <p class="ana-nav-label">GESTIÓN DEL NEGOCIO</p>
 
 
 
                     <div class="admin-navegacion-enlaces">
 
-                        <a href="#admin-resumen" data-admin-seccion="resumen" aria-current="location">
-                            Resumen
-                        </a>
+                        <a href="#admin-resumen" data-admin-seccion="resumen" aria-current="location"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-activity" /></svg><span>Resumen</span></a>
 
-                        <a href="#admin-registro" data-admin-seccion="registro">
-                            Registrar cliente
-                        </a>
+                        <a href="#admin-registro" data-admin-seccion="registro"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-user" /></svg><span>Registrar cliente</span></a>
 
-                        <a href="#admin-clientes" data-admin-seccion="clientes">
-                            Clientes y cuentas
-                        </a>
+                        <a href="#admin-clientes" data-admin-seccion="clientes"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-users" /></svg><span>Clientes y cuentas</span></a>
 
+                    <a href="#admin-energia" data-admin-seccion="energia"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-plug" /></svg><span>Energía</span></a>
                     </div>
 
                 </div>
@@ -54,9 +51,9 @@
             </nav>
             <div class="admin-barra-derecha header-actions">
 
-                <span id="admin-nombre">
+                <div class="ana-profile"><span class="ana-avatar"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-user" /></svg></span><div><strong>Administrador</strong><span id="admin-nombre">
                     Verificando sesión...
-                </span>
+                </span></div></div>
 
                 <button id="admin-btn-salir" class="admin-boton-secundario" type="button"><svg class="icon icon--sm"
                         aria-hidden="true" focusable="false">
@@ -98,7 +95,8 @@
         <!-- RESUMEN DEL NEGOCIO -->
         <!-- ====================================== -->
 
-        <section id="admin-resumen" class="admin-dashboard" aria-label="Resumen del negocio">
+        <section id="admin-resumen" class="ana-summary" aria-label="Resumen del negocio">
+            <div class="admin-dashboard">
 
             <article class="admin-estadistica">
                 <div class="admin-stat-icon icon-chip"><svg class="icon" aria-hidden="true" focusable="false">
@@ -144,6 +142,30 @@
                 </div>
             </article>
 
+            </div>
+            <div class="ana-grid">
+                <article class="admin-panel ana-energy-highlight">
+                    <div class="ana-head"><div><h2>Energía de los apartamentos</h2><p>Este mes · consumo estimado</p></div><span class="ana-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-plug" /></svg></span></div>
+                    <p class="ana-muted">Consumo acumulado</p><strong class="ana-big" id="ana-month-kwh">—</strong>
+                    <div class="ana-line"><span>Potencia actual</span><strong id="ana-month-w">—</strong></div>
+                    <div class="ana-line"><span>Hogares con registros</span><strong id="ana-month-coverage">—</strong></div>
+                    <p class="ana-muted" id="ana-month-status" role="status"></p>
+                    <a class="ana-button" href="#admin-energia" data-ana-go="energia">Ver detalle energético <svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-chevron-right" /></svg></a>
+                </article>
+                <article class="admin-panel">
+                    <div class="ana-head"><div><h2>Estado de las cuentas</h2><p>Distribución de accesos domésticos</p></div><span class="ana-tag" id="ana-accounts">—</span></div>
+                    <div class="ana-line"><span class="ana-state"><i></i> Activas</span><strong id="ana-active">—</strong></div>
+                    <progress id="ana-account-progress" max="100" aria-label="Porcentaje de cuentas activas"></progress>
+                    <div class="ana-between ana-muted"><span id="ana-active-pct">—</span><span id="ana-inactive">—</span></div>
+                    <div class="ana-note"><strong>Un hogar, una cuenta.</strong><p>Los residentes comparten el mismo apartamento y sus dispositivos.</p></div>
+                </article>
+            </div>
+            <div class="ana-grid">
+                <article class="admin-panel"><div class="ana-head"><div><h2>Clientes recientes</h2><p>Últimos registros de la cartera</p></div><a class="ana-button" href="#admin-clientes" data-ana-go="clientes">Ver todos</a></div><div id="ana-recent" aria-live="polite"><p class="ana-muted">Consultando clientes…</p></div></article>
+                <article class="admin-panel"><div class="ana-head"><div><h2>Accesos rápidos</h2><p>Gestiona Nido desde un solo lugar.</p></div></div><div class="ana-quick">
+                <a href="#admin-registro" data-ana-go="registro"><span class="ana-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-user" /></svg></span><span><strong>Registrar nuevo cliente</strong><small>Crear apartamento y cuenta doméstica</small></span><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-chevron-right" /></svg></a><a href="#admin-clientes" data-ana-go="clientes"><span class="ana-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-users" /></svg></span><span><strong>Gestionar cuentas</strong><small>Consultar, editar y cambiar estado</small></span><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-chevron-right" /></svg></a><a href="#admin-energia" data-ana-go="energia"><span class="ana-tile"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-plug" /></svg></span><span><strong>Supervisión energética</strong><small>Consultar el consumo agregado</small></span><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-chevron-right" /></svg></a>
+                </div></article>
+            </div>
         </section>
 
         <p id="admin-dashboard-mensaje" class="admin-mensaje" role="status" aria-live="polite"></p>
@@ -571,6 +593,27 @@
         <!-- ====================================== -->
         <!-- RESTABLECER CONTRASEÑA -->
         <!-- ====================================== -->
+
+        <section id="admin-energia" class="ana-energy" hidden aria-label="Supervisión energética">
+            <div class="ana-toolbar"><div><p class="ana-muted">Supervisión agregada de apartamentos vinculados a clientes.</p><p class="ana-muted" id="ana-energy-date"></p></div><div class="ana-filters" role="group" aria-label="Periodo de consulta"><button type="button" data-ana-period="hoy" aria-pressed="false">Hoy</button><button type="button" data-ana-period="semana" aria-pressed="false">Semana</button><button type="button" data-ana-period="mes" aria-pressed="true">Este mes</button><button type="button" id="ana-refresh">Actualizar</button></div></div>
+            <p id="ana-energy-status" role="status" class="ana-muted"></p>
+            <div id="ana-energy-content" hidden>
+            <div class="admin-dashboard ana-energy-metrics">
+<article class="admin-estadistica"><div class="admin-stat-icon icon-chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-plug" /></svg></div><div class="admin-stat-text"><span>Consumo agregado</span><strong id="ana-energy-total">—</strong><small>Energía del periodo</small></div></article>
+<article class="admin-estadistica"><div class="admin-stat-icon icon-chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-activity" /></svg></div><div class="admin-stat-text"><span>Potencia actual</span><strong id="ana-energy-power">—</strong><small>Potencia instantánea estimada</small></div></article>
+<article class="admin-estadistica"><div class="admin-stat-icon icon-chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-home" /></svg></div><div class="admin-stat-text"><span>Apartamentos con datos</span><strong id="ana-energy-coverage">—</strong><small>Cobertura del periodo</small></div></article>
+<article class="admin-estadistica"><div class="admin-stat-icon icon-chip"><svg class="icon" aria-hidden="true" focusable="false"><use href="/static/assets/nido-icons.svg#i-activity" /></svg></div><div class="admin-stat-text"><span>Consumo medio</span><strong id="ana-energy-mean">—</strong><small>Solo hogares con registros</small></div></article>
+            </div>
+            <div class="ana-grid">
+                <article class="admin-panel"><div class="ana-head"><div><h2>Evolución del consumo</h2><p id="ana-chart-sub">Consumo por intervalo</p></div><strong id="ana-chart-total">—</strong></div><div class="ana-chart-scroll"><div class="ana-chart" id="ana-chart" aria-label="Historial de consumo"></div></div><p class="ana-muted">— Sin registros en el intervalo · kWh estimados</p></article>
+                <article class="admin-panel"><div class="ana-head"><div><h2>Distribución por dispositivo</h2><p>Participación del consumo agregado</p></div></div><div class="ana-donut" id="ana-donut"><div><strong id="ana-donut-total">—</strong><small>kWh totales</small></div></div><div id="ana-legend" class="ana-legend"></div></article>
+            </div>
+            <div class="ana-grid">
+                <article class="admin-panel"><div class="ana-head"><div><h2>Consumo por apartamento</h2><p>Identificado por código del hogar</p></div></div><div class="ana-table-wrap"><table class="ana-table"><thead><tr><th>Apartamento</th><th>Consumo (kWh)</th><th>Potencia (W)</th><th>Tarifa</th></tr></thead><tbody id="ana-energy-rows"></tbody></table></div></article>
+                <article class="admin-panel"><div class="ana-head"><div><h2>Configuración energética</h2><p>Estado de configuración de los hogares</p></div></div><div class="ana-line"><span>Con tarifa vigente</span><strong id="ana-tariffs">—</strong></div><div class="ana-line"><span>Con presupuesto mensual</span><strong id="ana-budgets">—</strong></div><div class="ana-line"><span>Sin tarifa</span><strong id="ana-no-tariff">—</strong></div><div class="ana-note">La tarifa y el presupuesto siguen siendo configuraciones de cada hogar. Esta sección es de solo lectura.</div></article>
+            </div><p class="ana-muted">Los valores se estiman a partir de los perfiles de potencia del simulador, no de medidores físicos. El consumo incluye solo intervalos registrados; los periodos sin datos no se consideran consumo cero.</p>
+            </div>
+        </section>
 
         <dialog id="admin-dialogo-clave" class="admin-dialogo" aria-labelledby="admin-dialogo-titulo">
 

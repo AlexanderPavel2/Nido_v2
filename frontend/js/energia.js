@@ -10,7 +10,7 @@ const meta = {
   luz_sala: {name:"Luz de sala", icon:"bulb", color:"#A7AE98"},
   puerta_principal: {name:"Puerta principal", icon:"door", color:"#939BA1"}
 };
-let periodo = "mes", busy = false, cuenta = null, lastBudget = null;
+let periodo = "mes", busy = false, cuenta = null;
 const val = n => typeof n === "number" && Number.isFinite(n);
 const fmt = (n,d=2) => val(n) ? n.toLocaleString("es-PE", {minimumFractionDigits:d, maximumFractionDigits:d}) : "—";
 const money = n => val(n) ? `S/ ${fmt(n)}` : "—";
@@ -32,7 +32,7 @@ function svgIcon(key) {
 function status(id,message,error=false) { text(id,message); $(id).classList.toggle("en-error",error); }
 function lock(value) {
   busy=value;
-  document.querySelectorAll("[data-periodo],#actualizar,#btn-salir,#editar-presupuesto,#form-tarifa input,#form-tarifa button,#form-presupuesto input,#form-presupuesto button").forEach(x=>x.disabled=value);
+  document.querySelectorAll("[data-periodo],#actualizar,#btn-salir").forEach(x=>x.disabled=value);
 }
 async function api(path,options={}) {
   const r=await fetch(path,{...options,credentials:"same-origin",cache:"no-store",headers:{Accept:"application/json",...options.headers}});
@@ -130,16 +130,14 @@ function recommend(r,t) {
   text("potential-note",`Escenario de 30 días: 1 h menos al día a ${fmt(power-standby,0)} W evitados${t.configurada?", con la tarifa vigente":"; sin tarifa configurada"}.`);
 }
 function renderBudget(b) {
-  lastBudget=b; text("gasto-presupuesto",money(b.gasto_soles));text("limite-presupuesto",b.configurado?`de ${money(b.limite_soles)}`:"Sin configurar");
+  text("gasto-presupuesto",money(b.gasto_soles));text("limite-presupuesto",b.configurado?`de ${money(b.limite_soles)}`:"Sin configurar");
   const p=b.porcentaje_utilizado,progress=$("progreso-presupuesto"),bar=$("barra-presupuesto");
   bar.style.width=`${val(p)?clamp(p):0}%`;bar.style.background=val(p)&&p>=100?"var(--danger)":val(p)&&p>=80?"var(--warn)":"var(--green)";
   if(val(p)){progress.setAttribute("aria-valuenow",String(clamp(p)));progress.setAttribute("aria-valuetext",`${fmt(p,1)}% utilizado`);}else{progress.removeAttribute("aria-valuenow");progress.setAttribute("aria-valuetext","Sin datos suficientes");}
   text("porcentaje-presupuesto",val(p)?`${fmt(p,1)} % utilizado`:"—");text("restante-presupuesto",val(b.restante_soles)?`${money(Math.abs(b.restante_soles))} ${b.restante_soles<0?"de exceso":"disponibles"}`:"—");
   text("estado-presupuesto",({sin_configurar:"Establece tu presupuesto mensual.",sin_datos:"Falta tarifa o registro de consumo.",normal:"Tu gasto está dentro del presupuesto.",advertencia:"Te acercas al límite mensual.",limite_alcanzado:"Has alcanzado el límite mensual."})[b.estado]||"Sin datos");
-  if($("form-presupuesto").hidden) $("presupuesto").value=b.configurado?b.limite_soles:"";
 }
 function renderTariff(t) {
-  $("precio-kwh").value=t.configurada?t.precio_kwh:"";$("opcion-retroactiva").hidden=t.configurada;$("aplicar-inicio").checked=false;
   text("tarifa-vigente",t.configurada?`Tarifa vigente: S/ ${fmt(t.precio_kwh,4)} por kWh`:"Todavía no tienes una tarifa configurada.");
 }
 async function load() {
@@ -148,25 +146,12 @@ async function load() {
     const q=`?periodo=${periodo}`;
     const [a,r,h,c,p,t,b,d]=await Promise.all([api("/auth/estado"),api("/energia/resumen"+q),api("/energia/historial"+q),api("/energia/comparacion"+q),api("/energia/proyeccion"),api("/energia/tarifa"),api("/energia/presupuesto"),api("/dispositivos")]);
     if(a.id_apartamento!==r.id_apartamento||a.id_apartamento!==d.id_apartamento)throw new Error("La sesión cambió. Recarga la página.");
-    cuenta=a;text("usuario-actual",a.usuario||"Mi hogar");text("apartamento",`Apartamento ${a.id_apartamento}`);
+    cuenta=a;actualizarMenuHogar(cuenta);text("apartamento",`Apartamento ${a.id_apartamento}`);
     const states=d.dispositivos||[];renderMetrics(r,c,p,t,states);renderChart(h,r);renderDevices(r,states);renderBudget(b);renderTariff(t);recommend(r,t);
     $("contenido-energia").hidden=false;status("estado-carga",`Última actualización: ${new Date().toLocaleTimeString("es-PE",{timeZone:"America/Lima"})} · Consumo estimado`);
   }catch(e){$("contenido-energia").hidden=true;status("estado-carga",`No se pudo cargar el dashboard: ${e.message}`,true);}finally{lock(false);}
 }
-function toggleBudget(open) {
-  $("form-presupuesto").hidden=!open;$("editar-presupuesto").setAttribute("aria-expanded",String(open));text("editar-presupuesto",open?"Cancelar":"Editar");
-  if(open){$("presupuesto").value=lastBudget?.configurado?lastBudget.limite_soles:"";$("presupuesto").focus();}
-}
-async function save(path,payload,messageId,success) {
-  if(busy)return;lock(true);status(messageId,"Guardando...");let saved=false;
-  try{await api(path,{method:"PUT",headers:{"Content-Type":"application/json","X-Nido-Request":"frontend"},body:JSON.stringify(payload)});status(messageId,success);saved=true;if(path.endsWith("presupuesto"))toggleBudget(false);}
-  catch(e){status(messageId,e.message,true);}finally{lock(false);}
-  if(saved)await load();
-}
 document.querySelectorAll("[data-periodo]").forEach(btn=>btn.addEventListener("click",()=>{if(busy)return;periodo=btn.dataset.periodo;document.querySelectorAll("[data-periodo]").forEach(b=>{b.classList.toggle("is-active",b===btn);b.setAttribute("aria-pressed",String(b===btn));});load();}));
 $("actualizar").addEventListener("click",load);
-$("editar-presupuesto").addEventListener("click",()=>toggleBudget($("form-presupuesto").hidden));
-$("form-presupuesto").addEventListener("submit",e=>{e.preventDefault();const limite=Number($("presupuesto").value);if(!val(limite)||limite<=0||limite>1000000)return status("mensaje-presupuesto","Introduce un presupuesto válido.",true);save("/energia/presupuesto",{limite_soles:limite},"mensaje-presupuesto","Presupuesto guardado correctamente.");});
-$("form-tarifa").addEventListener("submit",e=>{e.preventDefault();const precio=Number($("precio-kwh").value);if(!val(precio)||precio<=0||precio>100)return status("estado-tarifa","Introduce una tarifa válida.",true);save("/energia/tarifa",{precio_kwh:precio,aplicar_desde_inicio:!$("opcion-retroactiva").hidden&&$("aplicar-inicio").checked},"estado-tarifa","Tarifa guardada correctamente.");});
 $("btn-salir").addEventListener("click",async()=>{if(busy)return;lock(true);try{await api("/auth/salir",{method:"POST",headers:{"X-Nido-Request":"frontend"}});if(cuenta){const id=`${cuenta.id_apartamento}_${cuenta.usuario}`;try{sessionStorage.removeItem(`nido2_sesion_${id}`);sessionStorage.removeItem(`nido2_mensajes_${id}`);}catch{}}location.replace("/login");}catch(e){status("estado-carga",e.message,true);}finally{lock(false);}});
 load();
