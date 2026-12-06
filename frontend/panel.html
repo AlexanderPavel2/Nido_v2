@@ -12,11 +12,17 @@
 
   <link rel="stylesheet" href="/static/css/estilos.css?v=58">
 
+  <script src="/static/js/menu-hogar.js?v=2" defer></script>
   <script src="/static/js/panel.js?v=5" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Work+Sans:wght@300;400;500;600;700&amp;display=swap"
     rel="stylesheet">
+  <!-- PERSONALIZACIÓN DE APARIENCIA -->
+
+  <link rel="stylesheet" href="/static/css/temas.css?v=3">
+
+  <script src="/static/js/temas.js?v=2" defer></script>
 </head>
 
 <body class="pagina-app">
@@ -61,18 +67,91 @@
 
       </nav>
 
+
       <div class="barra-derecha header-actions">
 
-        <span id="usuario-actual">
-          Mi hogar
-        </span>
+        <details class="menu hogar-menu" id="menu-hogar">
 
-        <button id="btn-salir" class="btn-borde" type="button"><svg class="icon icon--sm" aria-hidden="true"
-            focusable="false">
-            <use href="/static/assets/nido-icons.svg#i-logout" />
-          </svg><span>Salir</span></button>
+          <summary class="home-switch hogar-trigger">
+
+            <svg class="icon" aria-hidden="true">
+              <use href="/static/assets/nido-icons.svg#i-home" />
+            </svg>
+
+            <span>Mi hogar</span>
+
+            <span class="avatar hogar-avatar" data-hogar-inicial>
+              ?
+            </span>
+
+            <svg class="icon hogar-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+              <path d="m6 9 6 6 6-6" />
+
+            </svg>
+
+          </summary>
+
+          <div class="menu__panel hogar-desplegable">
+
+            <div class="hogar-perfil">
+
+              <span class="avatar hogar-avatar" data-hogar-inicial>
+                ?
+              </span>
+
+              <div class="hogar-informacion">
+
+                <strong id="usuario-actual" data-hogar-nombre>
+                  Mi hogar
+                </strong>
+
+                <small>Cuenta del hogar</small>
+
+                <small data-hogar-codigo>
+                  —
+                </small>
+
+              </div>
+
+            </div>
+
+            <div class="menu__sep"></div>
+
+            <a id="btn-configuracion" class="menu__item" href="/configuracion">
+
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+
+                <circle cx="12" cy="12" r="3" />
+
+                <path d="M12 2v3m0 14v3M2 12h3m14 0h3
+                             M5 5l2 2m10 10 2 2
+                             M5 19l2-2M17 7l2-2" />
+
+              </svg>
+
+              <span>Configuración</span>
+
+            </a>
+
+            <button id="btn-salir" class="menu__item menu__item--danger" type="button">
+
+              <svg class="icon" aria-hidden="true">
+                <use href="/static/assets/nido-icons.svg#i-logout" />
+              </svg>
+
+              <span>Cerrar sesión</span>
+
+            </button>
+
+          </div>
+
+        </details>
 
       </div>
+
 
     </div>
   </header>

@@ -275,7 +275,9 @@ def ejecutar_accion(
     id_apartamento: int,
     clave: str,
     accion: str,
-    valor: float | None = None
+    valor: float | None = None,
+    *,
+    estado_esperado: dict | None = None
 ) -> dict:
 
     # 1. Validar identificadores
@@ -325,6 +327,10 @@ def ejecutar_accion(
             anterior = json.loads(
                 fila["estado_json"]
             )
+
+            # Revalidar recomendaciones dentro de la misma transacción.
+            if estado_esperado is not None and anterior != estado_esperado:
+                raise ValueError("El dispositivo cambió. Solicita una recomendación nueva.")
 
             # 5. Calcular el estado nuevo
             nuevo = calcular_nuevo_estado(

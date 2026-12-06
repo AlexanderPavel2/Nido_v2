@@ -155,6 +155,7 @@ def autenticar_cuenta(
 # COMPROBAR QUE LA CUENTA SIGUE ACTIVA
 # ==========================================
 
+
 def obtener_cuenta_activa(
     id_cuenta: int,
     id_apartamento: int
@@ -173,22 +174,50 @@ def obtener_cuenta_activa(
                 c.id_cuenta,
                 c.id_apartamento,
                 c.usuario,
-                a.nombre AS apartamento
+                a.nombre AS apartamento,
+                a.codigo AS codigo_apartamento,
+                cl.nombre AS nombre_cliente
 
             FROM cuentas AS c
 
             JOIN apartamentos AS a
-              ON a.id_apartamento = c.id_apartamento
+                ON a.id_apartamento = c.id_apartamento
+
+            LEFT JOIN clientes_apartamentos AS ca
+                ON ca.id_apartamento = a.id_apartamento
+
+            LEFT JOIN clientes AS cl
+                ON cl.id_cliente = ca.id_cliente
 
             WHERE c.id_cuenta = ?
               AND c.id_apartamento = ?
               AND c.activa = 1
+
         """, (
             id_cuenta,
             id_apartamento
         )).fetchone()
 
-    return dict(fila) if fila else None
+    if fila is None:
+        return None
+
+    cuenta = dict(fila)
+
+    nombre = (
+        cuenta["nombre_cliente"]
+        or cuenta["usuario"]
+    ).strip()
+
+    cuenta["nombre_visible"] = nombre
+
+    cuenta["inicial"] = (
+        nombre[0].upper()
+        if nombre
+        else "?"
+    )
+
+    return cuenta
+
 
 
 # ==========================================

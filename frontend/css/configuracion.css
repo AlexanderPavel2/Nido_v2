@@ -1,0 +1,526 @@
+/* Nido · Configuración. Estilos exclusivos de esta página. */
+.cfg-page {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+}
+
+.cfg-main {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 32px var(--pad-x) 48px;
+}
+
+.cfg-intro {
+    margin-bottom: 24px;
+}
+
+.cfg-intro h1 {
+    font-size: clamp(26px, 3vw, 36px);
+    font-weight: 600;
+    line-height: 1.18;
+    letter-spacing: -1px;
+    margin: 8px 0;
+}
+
+.cfg-intro>p:last-child,
+.cfg-card-head p,
+.cfg-profile p {
+    color: var(--text-soft);
+}
+
+.cfg-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.cfg-card {
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    padding: 24px;
+}
+
+.cfg-side {
+    padding: 16px;
+}
+
+.cfg-side>.eyebrow {
+    padding: 8px 10px 12px;
+}
+
+.cfg-tab {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    border: 0;
+    padding: 13px 10px;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--text-soft);
+}
+
+.cfg-tab>span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+}
+
+.cfg-tab strong,
+.cfg-tab small {
+    display: block;
+}
+
+.cfg-tab strong {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.cfg-tab small {
+    font-size: 12px;
+}
+
+.cfg-tab[aria-pressed=true],
+.cfg-tab:hover {
+    background: var(--tint);
+    color: var(--brown);
+}
+
+.cfg-chevron {
+    font-size: 20px;
+}
+
+.cfg-privacidad {
+    color: var(--text-soft);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    padding: 16px 10px 4px;
+    margin-top: 12px;
+}
+
+.cfg-card-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 20px;
+    margin-bottom: 22px;
+}
+
+.cfg-card-head h2 {
+    font-size: 21px;
+    font-weight: 600;
+}
+
+.cfg-card-head p {
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.cfg-icon {
+    display: grid;
+    place-items: center;
+    background: var(--tint);
+    color: var(--brown);
+    width: 46px;
+    height: 46px;
+    flex: none;
+    border-radius: var(--r-sm);
+}
+
+.cfg-profile {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.cfg-profile .hogar-avatar {
+    width: 62px;
+    height: 62px;
+    font-size: 24px;
+}
+
+.cfg-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.cfg-wide {
+    grid-column: 1/-1;
+}
+
+.cfg-card label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.cfg-card label small {
+    font-weight: 400;
+    color: var(--text-soft);
+}
+
+.cfg-card input {
+    min-width: 0;
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--border);
+    background: var(--sand);
+    border-radius: var(--r-sm);
+    padding: 10px 12px;
+    color: var(--ink);
+}
+
+.cfg-card input:disabled {
+    opacity: .65;
+}
+
+.cfg-nota {
+    font-size: 13px;
+    color: var(--text-soft);
+    background: var(--tint);
+    border-radius: var(--r-sm);
+    padding: 12px 14px;
+    margin: 18px 0;
+    overflow-wrap: anywhere;
+}
+
+.cfg-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+.cfg-actions button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.cfg-themes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.cfg-theme {
+    border: 1px solid var(--border);
+    padding: 10px;
+    border-radius: var(--r-sm);
+    font-size: 13px;
+}
+
+.cfg-swatch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    padding: 10px;
+    margin-bottom: 8px;
+    background: var(--sw-bg);
+    border-radius: 8px;
+}
+
+.cfg-swatch i {
+    height: 8px;
+    width: 65%;
+    background: var(--sw-accent);
+    grid-column: 1/-1;
+    border-radius: 8px;
+}
+
+.cfg-swatch span {
+    height: 34px;
+    background: var(--sw-card);
+    border: 1px solid var(--sw-accent);
+    border-radius: 6px;
+}
+
+.cfg-energy {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.cfg-value {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.cfg-link {
+    color: var(--brown);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.cfg-page .hogar-desplegable a {
+    text-decoration: none;
+}
+
+@media(max-width:900px) {
+    .cfg-layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .cfg-side {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+    }
+
+    .cfg-side>.eyebrow,
+    .cfg-privacidad {
+        grid-column: 1/-1;
+    }
+}
+
+@media(max-width:560px) {
+    .cfg-main {
+        padding: 22px 16px 32px;
+    }
+
+    .cfg-card {
+        padding: 16px;
+    }
+
+    .cfg-fields,
+    .cfg-energy {
+        grid-template-columns: 1fr;
+    }
+
+    .cfg-themes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cfg-tab {
+        gap: 7px;
+        padding: 10px 6px;
+    }
+
+    .cfg-tab small,
+    .cfg-chevron {
+        display: none;
+    }
+
+    .cfg-tab strong {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+}
+
+
+/* ==========================================
+   ICONOS DE LOS CAMPOS DEL PERFIL
+========================================== */
+
+.cfg-field-input {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.cfg-field-input input {
+    padding-right: 44px;
+}
+
+
+/* ESTILO DE LOS ICONOS */
+
+.cfg-field-icon {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+
+    width: 17px;
+    height: 17px;
+
+    transform: translateY(-50%);
+
+    fill: none;
+    stroke: var(--text-soft);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    pointer-events: none;
+}
+
+
+/* CAMPOS EDITABLES */
+
+.cfg-field-input input:not([readonly]) {
+    background: var(--surface);
+    cursor: text;
+}
+
+.cfg-field-input input:not([readonly])~.cfg-edit-icon {
+    display: block;
+}
+
+.cfg-field-input input:not([readonly])~.cfg-lock-icon {
+    display: none;
+}
+
+
+/* CAMPOS DE SOLO LECTURA */
+
+.cfg-field-input input[readonly] {
+    background: var(--tint);
+    cursor: default;
+}
+
+.cfg-field-input input[readonly]~.cfg-edit-icon {
+    display: none;
+}
+
+.cfg-field-input input[readonly]~.cfg-lock-icon {
+    display: block;
+}
+
+
+/* CAMPO SELECCIONADO */
+
+.cfg-field-input input:not([readonly]):focus {
+    border-color: var(--brown);
+    outline: 2px solid var(--tint-2);
+}
+
+.cfg-field-input input:focus~.cfg-edit-icon {
+    stroke: var(--brown);
+}
+
+
+/* ==========================================
+   CONFIGURACIÓN - MOSTRAR CONTRASEÑAS
+========================================== */
+
+.cfg-card .cfg-mostrar-claves {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+
+    width: fit-content;
+    max-width: 100%;
+
+    margin: 12px 0 20px auto;
+    padding: 5px 0;
+
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-soft);
+
+    cursor: pointer;
+}
+
+.cfg-card .cfg-mostrar-claves input {
+    appearance: auto;
+
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
+    min-height: 0;
+
+    margin: 0;
+    padding: 0;
+
+    accent-color: var(--brown);
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.cfg-mostrar-claves span {
+    line-height: 1.4;
+}
+
+.cfg-card .cfg-mostrar-claves:hover {
+    color: var(--brown);
+}
+
+#cfg-seguridad-estado {
+    overflow-wrap: anywhere;
+}
+
+/* Fase 7: preferencias energéticas */
+.cfg-energy-detail {
+    color: var(--text-soft);
+    font-size: 12px;
+    margin: -8px 0 18px;
+}
+
+.cfg-card .cfg-energy-check {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 9px;
+    margin-top: 15px;
+    color: var(--text-soft);
+    font-size: 12px;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.cfg-card .cfg-energy-check[hidden] {
+    display: none;
+}
+
+.cfg-card .cfg-energy-check input {
+    appearance: auto;
+    width: 15px;
+    height: 15px;
+    min-height: 0;
+    padding: 0;
+    margin: 2px 0 0;
+    flex: none;
+    accent-color: var(--brown);
+}
+
+.cfg-energy-message {
+    font-size: 13px;
+    color: var(--green);
+    overflow-wrap: anywhere;
+    margin-top: 12px;
+}
+
+.cfg-energy-message:empty {
+    display: none;
+}
+
+.cfg-page .cfg-energy-error {
+    color: var(--danger);
+}
+
+.cfg-energy-progress {
+    height: 8px;
+    border-radius: 20px;
+    background: var(--tint-2);
+    overflow: hidden;
+    margin: 12px 0 8px;
+}
+
+.cfg-energy-progress span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--green);
+    border-radius: inherit;
+}
+
+.cfg-energy-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}

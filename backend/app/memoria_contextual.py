@@ -258,10 +258,13 @@ def registrar_interaccion(
                 ]
 
             tipo = (
-                "conversacion"
-                if estado == "conversacion"
+                "energia" if estado == "consulta_energia"
+                else "conversacion" if estado == "conversacion"
                 else "domotica"
             )
+            if tipo == "energia":
+                # No asociar una consulta energética con una orden anterior.
+                ultimo = None
 
             anterior.append({
                 "tipo": tipo,
@@ -273,6 +276,9 @@ def registrar_interaccion(
                     )
                 )[:1000]
             })
+
+            if tipo == "energia" and isinstance(resultado.get("recomendacion_energia"), dict):
+                anterior[-1]["recomendacion_energia"] = resultado["recomendacion_energia"]
 
             historial = anterior[
                 -MAX_INTERACCIONES:

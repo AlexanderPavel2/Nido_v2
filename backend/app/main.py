@@ -13,12 +13,14 @@ from fastapi import (
     Depends,
     FastAPI,
     HTTPException,
-    Request
+    Request,
+    Response
 )
 
 from fastapi.responses import (
     FileResponse,
-    RedirectResponse
+    RedirectResponse,
+    HTMLResponse
 )
 
 from fastapi.staticfiles import StaticFiles
@@ -48,6 +50,11 @@ from backend.app.energia.rutas import (
     crear_router_energia
 )
 
+from backend.app.configuracion_usuario import (
+    crear_router_configuracion_usuario,
+    apariencia_cuenta
+)
+
 from backend.app.admin_db import (
     inicializar_bd_administracion
 )
@@ -75,6 +82,7 @@ from backend.app.admin_panel import (
 )
 
 from backend.app.domotica import ejecutar_accion
+from backend.app.energia.asistente import resolver_energia
 
 from backend.app.ia import (
     interpretar_mensaje,
@@ -433,6 +441,17 @@ app.include_router(
 )
 
 # ==========================================
+# REGISTRAR API DE CONFIGURACIÓN DEL USUARIO
+# ==========================================
+
+app.include_router(
+    crear_router_configuracion_usuario(
+        requerir_cuenta,
+        verificar_peticion_de_control
+    )
+)
+
+# ==========================================
 # VERIFICAR ADMINISTRADOR
 # ==========================================
 
@@ -457,6 +476,7 @@ def requerir_admin(
 # PÁGINAS PRIVADAS
 # ==========================================
 
+
 def pagina_privada(
     request: Request,
     nombre: str
@@ -474,12 +494,77 @@ def pagina_privada(
             status_code=303
         )
 
-    return FileResponse(
-        str(RUTA_FRONTEND / nombre),
+    # Páginas que utilizan temas personalizados.
+    paginas_personalizadas = {
+        "panel.html",
+        "ambiente.html",
+        "energia.html",
+        "configuracion.html"
+    }
+
+    if nombre not in paginas_personalizadas:
+
+        return FileResponse(
+            str(RUTA_FRONTEND / nombre),
+            headers={
+                "Cache-Control": "no-store"
+            }
+        )
+
+    # Recuperar el tema antes de enviar el HTML.
+    try:
+
+        apariencia = apariencia_cuenta(cuenta)
+
+        tema = apariencia.get(
+            "tema",
+            "original"
+        )
+
+    except HTTPException as error:
+
+        if error.status_code == 401:
+
+            return RedirectResponse(
+                "/login",
+                status_code=303
+            )
+
+        if error.status_code != 503:
+            raise
+
+        tema = None
+
+    # Validar las tonalidades permitidas.
+    temas_permitidos = {
+        "original",
+        "salvia",
+        "arena",
+        "azul",
+        "nocturno"
+    }
+
+    # Leer la página solicitada.
+    contenido = (
+        RUTA_FRONTEND / nombre
+    ).read_text(encoding="utf-8")
+
+    # Incorporar la apariencia directamente al HTML.
+    if tema in temas_permitidos:
+
+        contenido = contenido.replace(
+            '<html lang="es">',
+            f'<html lang="es" data-nido-tema="{tema}">',
+            1
+        )
+
+    return HTMLResponse(
+        content=contenido,
         headers={
             "Cache-Control": "no-store"
         }
     )
+
 
 
 # ==========================================
@@ -688,6 +773,20 @@ def energia_web(request: Request):
         request,
         "energia.html"
     )
+
+
+# ==========================================
+# CONFIGURACIÓN DEL USUARIO
+# ==========================================
+
+@app.get("/configuracion", include_in_schema=False)
+def configuracion_web(request: Request):
+
+    return pagina_privada(
+        request,
+        "configuracion.html"
+    )
+
 
 # ==========================================
 # PÁGINA DE LOGIN ADMINISTRATIVO
@@ -1026,6 +1125,36 @@ def resumen_admin(
 
 
 # ==========================================
+# SUPERVISIÓN ENERGÉTICA ADMINISTRATIVA
+# ==========================================
+
+@app.get("/admin/energia")
+def energia_admin(
+
+    response: Response,
+
+    periodo: Literal[
+        "hoy",
+        "semana",
+        "mes"
+    ] = "mes",
+
+    administrador: dict = Depends(
+        requerir_admin
+    )
+
+):
+
+    from backend.app.energia.admin_energia import (
+        obtener_supervision_energia
+    )
+
+    response.headers["Cache-Control"] = "no-store"
+
+    return obtener_supervision_energia(periodo)
+
+
+# ==========================================
 # EDITAR CLIENTE Y APARTAMENTO
 # ==========================================
 
@@ -1127,6 +1256,7 @@ def login_local(
 # ESTADO DE SESIÓN
 # ==========================================
 
+
 @app.get("/auth/estado")
 def auth_estado(
     cuenta: dict = Depends(requerir_cuenta)
@@ -1135,8 +1265,15 @@ def auth_estado(
     return {
         "autenticado": True,
         "metodo": "local",
+        "id_cuenta": cuenta["id_cuenta"],
         "usuario": cuenta["usuario"],
-        "id_apartamento": cuenta["id_apartamento"]
+        "id_apartamento": cuenta["id_apartamento"],
+
+        "nombre_cliente": cuenta["nombre_cliente"],
+        "nombre_visible": cuenta["nombre_visible"],
+        "inicial": cuenta["inicial"],
+        "apartamento": cuenta["apartamento"],
+        "codigo_apartamento": cuenta["codigo_apartamento"]
     }
 
 
@@ -1556,6 +1693,15 @@ def conversar(
         apartamento,
         sesion_id
     )
+
+    # Consultas energéticas antes del intérprete domótico.
+    # Si existe una orden pendiente, no reutilizar una recomendación antigua.
+    contexto_energia = memoria if not pendiente else {**memoria, "historial": []}
+    resultado_energia = resolver_energia(mensaje, apartamento, contexto_energia)
+    if resultado_energia is not None:
+        if pendiente:
+            eliminar_pendiente(apartamento, sesion_id)
+        return devolver_y_recordar(apartamento, sesion_id, mensaje, resultado_energia)
 
     # --------------------------------------
     # CANCELACIÓN

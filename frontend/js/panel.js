@@ -245,12 +245,12 @@ function iniciarConversacionLocal() {
 
     });
 
-        // Saludar solamente cuando no existen mensajes.
+    // Saludar solamente cuando no existen mensajes.
     if (mensajes.length === 0) {
 
         agregarMensaje(
-        "nido",
-        SALUDO_INICIAL
+            "nido",
+            SALUDO_INICIAL
         );
 
     }
@@ -561,7 +561,7 @@ function nuevaConversacion() {
         claves.mensajes
     );
 
-        agregarMensaje(
+    agregarMensaje(
         "nido",
         SALUDO_INICIAL
     );
@@ -637,9 +637,7 @@ async function comenzar() {
             "/auth/estado"
         );
 
-        $("usuario-actual").textContent = (
-            cuenta.usuario
-        );
+        actualizarMenuHogar(cuenta);
 
         $("apartamento-actual").textContent = (
             `Apartamento ${cuenta.id_apartamento}`
